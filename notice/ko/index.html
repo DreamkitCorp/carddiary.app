@@ -9,12 +9,16 @@
     <meta property="og:description" content="카드다이어리 - 공지사항">
     <link rel="preconnect" href="https://fonts.gstatic.com">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    <script>try{var t=new URLSearchParams(location.search).get("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
     <style>
         /* 예전 carddiary.me 공지 페이지 모양 그대로 + 다크 모드 */
         :root { --bg: #fff; --text: #2B2B2B; --sub: #8c8c8c; --date: #b5b5b5; --line: #f1f1f1; --line-strong: #eaeaea; --link: #0a84ff; }
+        /* 앱이 ?theme=dark|light 로 앱 다크 모드 설정을 알려 주면 그걸 따르고, 없으면 기기 설정을 따른다 */
         @media (prefers-color-scheme: dark) {
-            :root { --bg: #000; --text: #f2f2f2; --sub: #9a9a9a; --date: #6e6e6e; --line: #1f1f1f; --line-strong: #2a2a2a; --link: #4da3ff; }
+            :root:not([data-theme="light"]) { --bg: #000; --text: #f2f2f2; --sub: #9a9a9a; --date: #6e6e6e; --line: #1f1f1f; --line-strong: #2a2a2a; --link: #4da3ff; color-scheme: dark; }
         }
+        :root[data-theme="dark"] { --bg: #000; --text: #f2f2f2; --sub: #9a9a9a; --date: #6e6e6e; --line: #1f1f1f; --line-strong: #2a2a2a; --link: #4da3ff; color-scheme: dark; }
+        :root[data-theme="light"] { color-scheme: light; }
         html { overflow-x: hidden; }
         body { background: var(--bg); color: var(--text); margin: 0; padding: 0; font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-font-smoothing: antialiased; }
         .wrap { max-width: 720px; margin: 0 auto; padding: 10px 5% calc(30px + env(safe-area-inset-bottom)); }
