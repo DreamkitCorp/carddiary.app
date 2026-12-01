@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Card Diary - Notice</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <meta property="og:title" content="Card Diary - Notice">
+    <meta property="og:description" content="Card Diary - Notice">
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    <script>try{var t=new URLSearchParams(location.search).get("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+    <style>
+        /* 예전 carddiary.me 공지 페이지 모양 그대로 + 다크 모드 */
+        :root { --bg: #fff; --text: #2B2B2B; --sub: #8c8c8c; --date: #b5b5b5; --line: #f1f1f1; --line-strong: #eaeaea; --link: #0a84ff; }
+        /* 앱이 ?theme=dark|light 로 앱 다크 모드 설정을 알려 주면 그걸 따르고, 없으면 기기 설정을 따른다 */
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) { --bg: #000; --text: #f2f2f2; --sub: #9a9a9a; --date: #6e6e6e; --line: #1f1f1f; --line-strong: #2a2a2a; --link: #4da3ff; color-scheme: dark; }
+        }
+        :root[data-theme="dark"] { --bg: #000; --text: #f2f2f2; --sub: #9a9a9a; --date: #6e6e6e; --line: #1f1f1f; --line-strong: #2a2a2a; --link: #4da3ff; color-scheme: dark; }
+        :root[data-theme="light"] { color-scheme: light; }
+        html { overflow-x: hidden; }
+        body { background: var(--bg); color: var(--text); margin: 0; padding: 0; font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-font-smoothing: antialiased; }
+        .wrap { max-width: 720px; margin: 0 auto; padding: 10px 5% calc(30px + env(safe-area-inset-bottom)); }
+        .top_title { font-size: 34px; font-weight: 700; margin: 10px 0 0; letter-spacing: -0.02em; }
+        .items { margin-top: 10px; border-bottom: 2px solid var(--line-strong); }
+        .item { border-top: 1px solid var(--line); }
+        details summary { list-style: none; cursor: pointer; padding: 20px 0; display: flex; align-items: baseline; gap: 12px; }
+        details summary::-webkit-details-marker { display: none; }
+        details summary::before { content: ''; flex: none; width: 6px; height: 6px; border-right: 2px solid var(--sub); border-bottom: 2px solid var(--sub); transform: rotate(-45deg); margin-right: 2px; transition: transform .15s; position: relative; top: -2px; }
+        details[open] summary::before { transform: rotate(45deg); }
+        .subject { flex: 1; font-size: 16px; font-weight: 700; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+        .date { flex: none; font-size: 12px; color: var(--date); font-variant-numeric: tabular-nums; }
+        .body { font-size: 14px; line-height: 1.7; color: var(--sub); margin: -6px 0 22px 20px; overflow-wrap: anywhere; }
+        .body a { color: var(--link); }
+        .state { font-size: 14px; color: var(--sub); padding: 28px 0; margin: 0; text-align: center; }
+        .state.loading { letter-spacing: .2em; }
+        .retry { font: inherit; color: var(--link); background: none; border: 0; padding: 4px; text-decoration: underline; cursor: pointer; }
+        .copyright { font-size: 12px; color: var(--sub); margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <h1 class="top_title">Notice</h1>
+        <div class="items" id="notice-items" aria-live="polite"></div>
+        <div class="copyright">© <b>Dreamkit.</b> All rights reserved.</div>
+    </div>
+    <script src="../notice.js"></script>
+</body>
+</html>
