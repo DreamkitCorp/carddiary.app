@@ -132,7 +132,7 @@ class CloudKitStore {
         apiTokenAuth: {
           apiToken: CONFIG.apiToken,
           persist: true,
-          signInButton: { id: 'apple-sign-in-button', theme: 'black' },
+          signInButton: { id: 'apple-sign-in-button', theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'white' : 'black' },
           signOutButton: { id: 'apple-sign-out-button', theme: 'white' },
         },
       }],
