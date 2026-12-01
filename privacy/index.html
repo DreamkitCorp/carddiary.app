@@ -40,6 +40,7 @@
   <li><strong>일기 글·사진·태그·감정·날씨·장소</strong>는 이용자의 기기 안에만 저장됩니다.</li>
   <li><strong>iCloud 동기화</strong>를 켜면 이용자 본인의 iCloud 비공개 저장공간(Apple CloudKit)에 저장되어 이용자의 다른 기기와 맞춰집니다. 이 저장공간은 이용자의 Apple 계정에 속하며 회사는 볼 수 없습니다.</li>
   <li><strong>백업 파일</strong>은 이용자가 직접 내보낼 때만 만들어지고, 이용자가 고른 곳에 저장됩니다.</li>
+  <li><strong>웹 버전</strong>(carddiary.app/web)은 Apple 계정으로 로그인해 이용자 본인의 iCloud에서 일기를 바로 열고 저장합니다. 로그인 상태와, 다음에 빨리 열기 위한 일기 사본은 이용자의 브라우저에만 남고 로그아웃하면 지워집니다. 웹에서 일기에 넣은 <strong>사진</strong>은 Apple의 사진 보관 서버가 웹 브라우저의 직접 전송을 받지 않아, 회사가 Cloudflare에서 운영하는 중계 서버를 거쳐 이용자의 iCloud로 그대로 전달됩니다. 중계 서버는 사진을 저장하거나 기록하지 않고 열어 보지 않으며, 전달이 끝나면 남는 것이 없습니다.</li>
 </ul>
 
 <h2>2. 기기 권한</h2>
@@ -70,7 +71,7 @@
 <p>Pro 구독·구매는 Apple이 처리합니다. 회사는 카드·결제 정보를 받지 않으며, 구매 상태는 Apple이 기기에 보관한 구매 정보로 확인합니다.</p>
 
 <h2>6. 처리 위탁과 국외 이전</h2>
-<p>이용 통계(3번)는 Google LLC(미국, 1600 Amphitheatre Parkway, Mountain View, CA 94043)에, 1:1 문의(4번)는 Cloudflare, Inc.(미국, 101 Townsend St, San Francisco, CA 94107)에 맡겨 미국 등 한국 밖 서버에서 처리될 수 있습니다. 앱을 쓰는 동안 암호화된 네트워크로 전송되며, 이전을 원하지 않으면 앱을 지워 전송을 멈출 수 있습니다. iCloud와 WeatherKit은 이용자와 Apple 사이의 서비스로, Apple 개인정보처리방침이 적용됩니다.</p>
+<p>이용 통계(3번)는 Google LLC(미국, 1600 Amphitheatre Parkway, Mountain View, CA 94043)에, 1:1 문의(4번)는 Cloudflare, Inc.(미국, 101 Townsend St, San Francisco, CA 94107)에 맡겨 미국 등 한국 밖 서버에서 처리될 수 있습니다. 앱을 쓰는 동안 암호화된 네트워크로 전송되며, 이전을 원하지 않으면 앱을 지워 전송을 멈출 수 있습니다. 웹 버전에서 올리는 사진(1번)은 전달되는 순간에만 Cloudflare의 네트워크를 지나며, 암호화된 연결로 전송되고 저장되지 않습니다. iCloud와 WeatherKit은 이용자와 Apple 사이의 서비스로, Apple 개인정보처리방침이 적용됩니다.</p>
 
 <h2>7. 보관과 삭제</h2>
 <ul>
@@ -107,6 +108,7 @@
   <li>Diary text, photos, tags, moods, weather and places are stored only on your device.</li>
   <li>If you turn on iCloud sync, they are stored in your own private iCloud database (Apple CloudKit) to sync your devices. It belongs to your Apple Account and we cannot access it.</li>
   <li>Backup files are created only when you export them, and saved where you choose.</li>
+  <li>The <strong>web version</strong> (carddiary.app/web) signs in with your Apple Account and opens and saves diaries directly in your own iCloud. Your sign-in, and a copy of your diaries kept so the page opens faster next time, stay only in your browser and are removed when you sign out. Because Apple's photo storage does not accept uploads straight from web browsers, <strong>photos</strong> you add on the web pass through a relay we run on Cloudflare and go straight on to your iCloud. The relay does not store, log or look at them, and nothing remains once the transfer ends.</li>
 </ul>
 
 <h2>2. Device permissions</h2>
@@ -132,7 +134,7 @@
 <p>Purchases are processed by Apple. We do not receive card or payment details; purchase status is checked from the purchase information Apple keeps on your device.</p>
 
 <h2>6. Processors and international transfer</h2>
-<p>Usage statistics are processed by Google LLC (1600 Amphitheatre Parkway, Mountain View, CA 94043, USA) and 1:1 inquiries are stored with Cloudflare, Inc. (101 Townsend St, San Francisco, CA 94107, USA); both may be processed outside Korea over encrypted connections while you use the app. You can stop this by deleting the app. iCloud and WeatherKit are services between you and Apple and are covered by Apple's privacy policy.</p>
+<p>Usage statistics are processed by Google LLC (1600 Amphitheatre Parkway, Mountain View, CA 94043, USA) and 1:1 inquiries are stored with Cloudflare, Inc. (101 Townsend St, San Francisco, CA 94107, USA); both may be processed outside Korea over encrypted connections while you use the app. You can stop this by deleting the app. Photos uploaded from the web version (section 1) only pass through Cloudflare's network during the transfer, over encrypted connections, and are not stored. iCloud and WeatherKit are services between you and Apple and are covered by Apple's privacy policy.</p>
 
 <h2>7. Retention and deletion</h2>
 <ul>
