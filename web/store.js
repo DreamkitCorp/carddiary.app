@@ -132,7 +132,7 @@ class CloudKitStore {
         apiTokenAuth: {
           apiToken: CONFIG.apiToken,
           persist: true,
-          signInButton: { id: 'apple-sign-in-button', theme: 'black' },
+          signInButton: { id: 'apple-sign-in-button', theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'white' : 'black' },
           signOutButton: { id: 'apple-sign-out-button', theme: 'white' },
         },
       }],
@@ -145,7 +145,17 @@ class CloudKitStore {
 
   // 로그인 버튼이 화면에 붙은 뒤 다시 불러야 애플 버튼이 그려진다.
   async showSignIn() { await this.container.setUpAuth(); }
-  whenSignedIn() { return this.container.whenUserSignsIn(); }
+  // 애플 로그인 창이 닫힌 뒤 신호가 안 올 때가 있어서, 창으로 돌아오면 로그인 상태를 다시 확인한다.
+  whenSignedIn() {
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = () => { if (!done) { done = true; window.removeEventListener('focus', check); clearInterval(timer); resolve(); } };
+      const check = async () => { try { if (await this.container.setUpAuth()) finish(); } catch { /* 다음에 다시 */ } };
+      this.container.whenUserSignsIn().then(finish, () => {});
+      window.addEventListener('focus', check);
+      const timer = setInterval(() => { if (document.visibilityState === 'visible') check(); }, 4000);
+    });
+  }
   whenSignedOut() { return this.container.whenUserSignsOut(); }
   async signOut() {
     // 애플이 그려 주는 로그아웃 버튼을 눌러야 세션이 정리된다.
