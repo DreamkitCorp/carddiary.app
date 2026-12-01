@@ -124,6 +124,7 @@ class CloudKitStore {
   async init() {
     if (!CONFIG.apiToken) throw Object.assign(new Error('no-token'), { code: 'NO_TOKEN' });
     await loadScript('https://cdn.apple-cloudkit.com/ck/2/cloudkit.js');
+    if (CONFIG.webPhotos) routePhotoUploadsThroughRelay();
     window.CloudKit.configure({
       locale: navigator.language?.startsWith('ko') ? 'ko-kr' : 'en-us',
       containers: [{
@@ -200,12 +201,30 @@ class CloudKitStore {
 
   async createDiary(input, photos, onProgress) {
     const { id, fields } = buildDiaryRecord({ ...input, photoCount: photos.length });
-    photos.forEach((blob, i) => { fields[`photo${i}`] = { value: blob }; });
+    // 타입 없는 Blob 으로 올려야 사전 확인(CORS preflight)을 피한다
+    photos.forEach((blob, i) => { fields[`photo${i}`] = { value: new Blob([blob]) }; });
     onProgress?.('upload');
     const res = await this.db.saveRecords([{ recordType: 'DiaryCream', recordName: id, fields }], { zoneID: { zoneName: CONFIG.diaryZone } });
     if (res.hasErrors) throw res.errors[0];
     return diaryFromRecord(res.records[0]);
   }
+}
+
+// 애플 사진 보관 서버(*.icloud-content.com)는 icloud.com 밖의 웹 요청에 답을 주지 않는다.
+// 그래서 CloudKit JS 가 사진을 올리는 요청만 우리 중계 서버(relay/)로 돌린다. 중계 서버는 사진을 그대로 넘기고 저장하지 않는다.
+function routePhotoUploadsThroughRelay() {
+  if (!CONFIG.relayURL || XMLHttpRequest.prototype.__cdRelay) return;
+  const open = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function (method, url, ...rest) {
+    try {
+      const u = new URL(String(url), location.href);
+      if (/\.icloud-content\.com$/i.test(u.hostname) && /\/singleFileUpload$/.test(u.pathname)) {
+        url = `${CONFIG.relayURL}/upload?u=${encodeURIComponent(u.href)}`;
+      }
+    } catch { /* 주소가 아니면 그대로 */ }
+    return open.call(this, method, url, ...rest);
+  };
+  XMLHttpRequest.prototype.__cdRelay = true;
 }
 
 function loadScript(src) {

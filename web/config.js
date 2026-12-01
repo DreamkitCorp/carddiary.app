@@ -25,4 +25,8 @@ export const CONFIG = {
   diaryZone: 'DiaryCreamsZone',
   monthZone: 'MonthCreamsZone',
   maxPhotos: 15,
+  // 애플 사진 보관 서버(cws.icloud-content.com)가 icloud.com 밖의 웹 요청을 막아서(2026-12),
+  // 사진은 우리 중계 서버(relay/, Cloudflare Worker)를 거쳐 iCloud 로 간다. 중계 서버는 저장하지 않는다.
+  relayURL: 'https://carddiary-upload-relay.dreamkitcorp.workers.dev',
+  webPhotos: true,
 };
