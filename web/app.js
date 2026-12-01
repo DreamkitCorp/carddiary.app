@@ -396,7 +396,7 @@ async function saveDraft() {
       { date, title: dr.title.trim(), body: dr.body.trim(), emoji: dr.emoji, isFavorite: dr.isFavorite },
       dr.photos.map((p) => p.blob),
     );
-    state.diaries.push(diary); index();
+    state.diaries.push(diary); index(); refresh();
     dr.photos.forEach((p) => URL.revokeObjectURL(p.url));
     state.draft = null;
     toast(T.saved);
@@ -448,18 +448,49 @@ function route() {
 window.addEventListener('hashchange', route);
 
 // ---------- 시작 ----------
+function applyData({ diaries, months }) {
+  state.diaries = diaries;
+  state.months = new Map(months.map((m) => [m.id, m]));
+  index(); state.loaded = true;
+}
+
+function loadFailed(e) {
+  console.error(e);
+  if (e.code === 'NO_ZONE') viewWelcome({ title: T.noZoneTitle, body: T.noZoneBody, actions: `<button class="btn" data-act="retry">${T.retry}</button>` });
+  else viewWelcome({ title: T.errTitle, body: T.errBody, actions: `<button class="btn" data-act="retry">${T.retry}</button>` });
+}
+
+// 백그라운드로 iCloud 와 맞춘 뒤, 바뀐 게 있으면 지금 화면을 다시 그린다 (쓰는 중인 화면은 건드리지 않는다).
+let syncing = null;
+function refresh(full = false) {
+  if (syncing) return syncing;
+  syncing = store.sync({ full }).then((data) => {
+    if (data.changed || full) { applyData(data); if (!location.hash.startsWith('#/new')) route(); }
+  }).catch((e) => console.warn('sync', e)).finally(() => { syncing = null; });
+  return syncing;
+}
+
+// 사진 주소는 시간이 지나면 만료된다. 사본의 사진이 안 열리면 한 번 전부 새로 받는다.
+let photoRefreshed = false;
+window.addEventListener('error', (e) => {
+  const t = e.target;
+  if (photoRefreshed || !(t instanceof HTMLImageElement) || !/icloud-content\.com/.test(t.src)) return;
+  photoRefreshed = true;
+  refresh(true);
+}, true);
+
 async function load() {
+  // 1) 이 브라우저에 둔 사본이 있으면 바로 보여 주고, 2) 뒤에서 바뀐 것만 받아 맞춘다.
+  if (store.loadCached) {
+    const cached = await store.loadCached().catch(() => null);
+    if (cached) { applyData(cached); route(); refresh(); return; }
+  }
   app.innerHTML = `<main class="loading"><div class="spinner" aria-hidden="true"></div><p>${T.loading}</p><p class="small" id="loadCount"></p></main>`;
   try {
-    const { diaries, months } = await store.loadAll((n) => { const el = $('#loadCount'); if (el) el.textContent = T.loaded(n); });
-    state.diaries = diaries;
-    state.months = new Map(months.map((m) => [m.id, m]));
-    index(); state.loaded = true; route();
-  } catch (e) {
-    console.error(e);
-    if (e.code === 'NO_ZONE') viewWelcome({ title: T.noZoneTitle, body: T.noZoneBody, actions: `<button class="btn" data-act="retry">${T.retry}</button>` });
-    else viewWelcome({ title: T.errTitle, body: T.errBody, actions: `<button class="btn" data-act="retry">${T.retry}</button>` });
-  }
+    const onProgress = (n) => { const el = $('#loadCount'); if (el) el.textContent = T.loaded(n); };
+    const data = store.sync ? await store.sync({ onProgress }) : await store.loadAll(onProgress);
+    applyData(data); route();
+  } catch (e) { loadFailed(e); }
 }
 
 async function start() {

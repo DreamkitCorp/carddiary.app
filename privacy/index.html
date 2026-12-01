@@ -40,7 +40,7 @@
   <li><strong>일기 글·사진·태그·감정·날씨·장소</strong>는 이용자의 기기 안에만 저장됩니다.</li>
   <li><strong>iCloud 동기화</strong>를 켜면 이용자 본인의 iCloud 비공개 저장공간(Apple CloudKit)에 저장되어 이용자의 다른 기기와 맞춰집니다. 이 저장공간은 이용자의 Apple 계정에 속하며 회사는 볼 수 없습니다.</li>
   <li><strong>백업 파일</strong>은 이용자가 직접 내보낼 때만 만들어지고, 이용자가 고른 곳에 저장됩니다.</li>
-  <li><strong>웹 버전</strong>(carddiary.app/web)은 Apple 계정으로 로그인해 이용자 본인의 iCloud에서 일기를 바로 열고 저장합니다. 로그인 상태는 이용자의 브라우저에만 남습니다. 웹에서 일기에 넣은 <strong>사진</strong>은 Apple의 사진 보관 서버가 웹 브라우저의 직접 전송을 받지 않아, 회사가 Cloudflare에서 운영하는 중계 서버를 거쳐 이용자의 iCloud로 그대로 전달됩니다. 중계 서버는 사진을 저장하거나 기록하지 않고 열어 보지 않으며, 전달이 끝나면 남는 것이 없습니다.</li>
+  <li><strong>웹 버전</strong>(carddiary.app/web)은 Apple 계정으로 로그인해 이용자 본인의 iCloud에서 일기를 바로 열고 저장합니다. 로그인 상태와, 다음에 빨리 열기 위한 일기 사본은 이용자의 브라우저에만 남고 로그아웃하면 지워집니다. 웹에서 일기에 넣은 <strong>사진</strong>은 Apple의 사진 보관 서버가 웹 브라우저의 직접 전송을 받지 않아, 회사가 Cloudflare에서 운영하는 중계 서버를 거쳐 이용자의 iCloud로 그대로 전달됩니다. 중계 서버는 사진을 저장하거나 기록하지 않고 열어 보지 않으며, 전달이 끝나면 남는 것이 없습니다.</li>
 </ul>
 
 <h2>2. 기기 권한</h2>
@@ -98,7 +98,7 @@
   <li>Diary text, photos, tags, moods, weather and places are stored only on your device.</li>
   <li>If you turn on iCloud sync, they are stored in your own private iCloud database (Apple CloudKit) to sync your devices. It belongs to your Apple Account and we cannot access it.</li>
   <li>Backup files are created only when you export them, and saved where you choose.</li>
-  <li>The <strong>web version</strong> (carddiary.app/web) signs in with your Apple Account and opens and saves diaries directly in your own iCloud. Your sign-in stays in your browser. Because Apple's photo storage does not accept uploads straight from web browsers, <strong>photos</strong> you add on the web pass through a relay we run on Cloudflare and go straight on to your iCloud. The relay does not store, log or look at them, and nothing remains once the transfer ends.</li>
+  <li>The <strong>web version</strong> (carddiary.app/web) signs in with your Apple Account and opens and saves diaries directly in your own iCloud. Your sign-in, and a copy of your diaries kept so the page opens faster next time, stay only in your browser and are removed when you sign out. Because Apple's photo storage does not accept uploads straight from web browsers, <strong>photos</strong> you add on the web pass through a relay we run on Cloudflare and go straight on to your iCloud. The relay does not store, log or look at them, and nothing remains once the transfer ends.</li>
 </ul>
 
 <h2>2. Device permissions</h2>
