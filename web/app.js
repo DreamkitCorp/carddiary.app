@@ -161,6 +161,7 @@ function homeRight() {
 }
 
 function fab() {
+  if (!CONFIG.writeEnabled) return '';
   return `<a class="fab" href="#/new" aria-label="${T.write}">${ICON.pencil}<span>${T.write}</span></a>`;
 }
 
@@ -199,7 +200,7 @@ function viewHome() {
     ${topBar({ title: yearNav, right: homeRight() })}
     ${badge()}
     <main class="page">
-      ${cards.length ? `<section class="month-grid">${cards.join('')}</section>` : `<div class="empty"><p>${T.emptyYear}</p><a class="btn" href="#/new">${T.writeFirst}</a></div>`}
+      ${cards.length ? `<section class="month-grid">${cards.join('')}</section>` : `<div class="empty"><p>${T.emptyYear}</p>${CONFIG.writeEnabled ? `<a class="btn" href="#/new">${T.writeFirst}</a>` : ''}</div>`}
     </main>
     ${fab()}`;
 }
@@ -226,7 +227,7 @@ function viewMonth(key) {
     ${topBar({ back: '#/', title: `<span class="month-title">${MONTHS_LONG[m - 1]} / ${y}</span>` })}
     ${badge()}
     <main class="page narrow">
-      ${list.length ? `<ul class="rows">${list.map(rowHTML).join('')}</ul>` : `<div class="empty"><p>${T.emptyMonth}</p><a class="btn" href="#/new?d=${y}-${String(m).padStart(2, '0')}-01">${T.writeFirst}</a></div>`}
+      ${list.length ? `<ul class="rows">${list.map(rowHTML).join('')}</ul>` : `<div class="empty"><p>${T.emptyMonth}</p>${CONFIG.writeEnabled ? `<a class="btn" href="#/new?d=${y}-${String(m).padStart(2, '0')}-01">${T.writeFirst}</a>` : ''}</div>`}
     </main>
     ${fab()}`;
 }
@@ -436,7 +437,7 @@ function route() {
   if (seg[0] === 'm' && seg[1]) return viewMonth(seg[1]);
   if (seg[0] === 'd' && seg[1]) return viewDiary(decodeURIComponent(seg[1]));
   if (seg[0] === 'search') return viewSearch(params.get('q') || '');
-  if (seg[0] === 'new') return viewNew(params);
+  if (seg[0] === 'new') { if (CONFIG.writeEnabled) return viewNew(params); location.hash = '#/'; return; }
   if (seg[0] !== undefined) { location.hash = '#/'; return; }
   return viewHome();
 }
