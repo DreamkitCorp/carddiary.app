@@ -10,12 +10,8 @@ const TOKENS = {
   production: 'b04cab1e5a8861c0fc48e2efcad5972da536a21602a3e5287fb156c6846ee3cf',
 };
 
-// 새 일기 쓰기는 실제 공간 확인이 끝날 때까지 숨긴다. ?write 로 열면 그 창에서만 켜진다.
-let writeEnabled = false;
-try {
-  if (params.has('write')) sessionStorage.setItem('cd-write', '1');
-  writeEnabled = writeEnabled || sessionStorage.getItem('cd-write') === '1';
-} catch { /* 저장소를 못 쓰면 기본값 */ }
+// 새 일기 쓰기: 웹·아이폰 앱 확인 끝(2026-12-02, 레인 승인)으로 모두에게 켠다.
+const writeEnabled = true;
 
 export const CONFIG = {
   containerIdentifier: 'iCloud.FuYuan.inkDiary',
