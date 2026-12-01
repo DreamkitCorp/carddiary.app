@@ -25,4 +25,6 @@ export const CONFIG = {
   diaryZone: 'DiaryCreamsZone',
   monthZone: 'MonthCreamsZone',
   maxPhotos: 15,
+  // 애플 사진 보관 서버(cws.icloud-content.com)가 icloud.com 밖의 웹 요청을 막아서(2026-12) 웹에서는 사진을 못 올린다.
+  webPhotos: false,
 };

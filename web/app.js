@@ -18,6 +18,7 @@ const T = KO ? {
   titlePh: '제목', bodyPh: '오늘 하루는 어땠나요?', addPhoto: '사진 추가', cover: '대표',
   feeling: '오늘의 기분', favorite: '즐겨찾기', date: '날짜', removePhoto: '사진 빼기',
   webNote: '웹에서 쓴 일기는 아이폰 앱에서 기본 글꼴로 보여요. 웹에서는 새 일기만 쓸 수 있어요.',
+  webNoteNoPhoto: '웹에서는 글과 기분만 쓸 수 있어요. 사진은 아이폰 앱에서 일기를 열어 넣어 주세요. 웹에서 쓴 일기는 앱에서 기본 글꼴로 보여요.',
   saved: '저장했어요. 아이폰 앱에도 곧 나타나요.', saveFail: '저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.',
   emptyDraft: '제목이나 내용을 써 주세요.', tooMany: (n) => `사진은 ${n}장까지 넣을 수 있어요.`,
   photoFail: '이 사진은 열 수 없었어요. JPG·PNG 로 바꿔 다시 넣어 주세요.',
@@ -43,6 +44,7 @@ const T = KO ? {
   titlePh: 'Title', bodyPh: 'How was your day?', addPhoto: 'Add photos', cover: 'Cover',
   feeling: 'Mood', favorite: 'Favorite', date: 'Date', removePhoto: 'Remove photo',
   webNote: 'Diaries written on the web use the default font in the app. You can only add new diaries on the web.',
+  webNoteNoPhoto: 'On the web you can write text and pick a mood. Add photos from the iPhone app. Web diaries use the default font in the app.',
   saved: 'Saved. It will appear in the iPhone app shortly.', saveFail: 'Couldn’t save. Please try again in a moment.',
   emptyDraft: 'Write a title or some text.', tooMany: (n) => `You can add up to ${n} photos.`,
   photoFail: 'Couldn’t open this photo. Try a JPG or PNG.', leave: 'Your draft will be lost. Leave?',
@@ -330,11 +332,11 @@ function viewNew(params) {
       <fieldset class="emoji-pick"><legend>${T.feeling}</legend>
         ${Object.entries(EMOJI).map(([k, v]) => `<button type="button" class="emo-btn ${dr.emoji === k ? 'on' : ''}" data-emoji="${k}" aria-pressed="${dr.emoji === k}" aria-label="${k.replace('emoji_', '').replace(/_/g, ' ')}"><span aria-hidden="true">${v}</span></button>`).join('')}
       </fieldset>
-      <div class="photos" id="photos"></div>
+      ${CONFIG.webPhotos ? '<div class="photos" id="photos"></div>' : ''}
       <input class="c-title" id="cTitle" placeholder="${T.titlePh}" value="${esc(dr.title)}" maxlength="200">
       <textarea class="c-body" id="cBody" placeholder="${T.bodyPh}" rows="10">${esc(dr.body)}</textarea>
-      <p class="note">${T.webNote}</p>
-      <input type="file" id="cFile" accept="image/*" multiple hidden>
+      <p class="note">${CONFIG.webPhotos ? T.webNote : T.webNoteNoPhoto}</p>
+      ${CONFIG.webPhotos ? '<input type="file" id="cFile" accept="image/*" multiple hidden>' : ''}
     </main>`;
   renderPhotos();
   const body = $('#cBody');
@@ -342,11 +344,13 @@ function viewNew(params) {
   body.addEventListener('input', () => { dr.body = body.value; grow(); }); grow();
   $('#cTitle').addEventListener('input', (e) => { dr.title = e.target.value; });
   $('#cDate').addEventListener('change', (e) => { dr.date = e.target.value; });
+  if (CONFIG.webPhotos) {
   $('#cFile').addEventListener('change', (e) => { addPhotos([...e.target.files]); e.target.value = ''; });
   const main = $('.compose');
   main.addEventListener('dragover', (e) => { e.preventDefault(); main.classList.add('drop'); });
   main.addEventListener('dragleave', () => main.classList.remove('drop'));
   main.addEventListener('drop', (e) => { e.preventDefault(); main.classList.remove('drop'); addPhotos([...e.dataTransfer.files].filter((f) => f.type.startsWith('image/'))); });
+  }
   $('#cTitle').focus();
 }
 

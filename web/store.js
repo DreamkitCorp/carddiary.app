@@ -200,7 +200,8 @@ class CloudKitStore {
 
   async createDiary(input, photos, onProgress) {
     const { id, fields } = buildDiaryRecord({ ...input, photoCount: photos.length });
-    photos.forEach((blob, i) => { fields[`photo${i}`] = { value: blob }; });
+    // 타입 없는 Blob 으로 올려야 사전 확인(CORS preflight)을 피한다
+    photos.forEach((blob, i) => { fields[`photo${i}`] = { value: new Blob([blob]) }; });
     onProgress?.('upload');
     const res = await this.db.saveRecords([{ recordType: 'DiaryCream', recordName: id, fields }], { zoneID: { zoneName: CONFIG.diaryZone } });
     if (res.hasErrors) throw res.errors[0];
