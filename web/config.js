@@ -7,7 +7,7 @@ const env = params.get('env') === 'dev' ? 'development' : 'production';
 
 const TOKENS = {
   development: '72374a183247c88d2d3e8aa9ac95dd1d5a1b6ce69b6047b2faf834cbca47fcea',
-  production: '',
+  production: 'b04cab1e5a8861c0fc48e2efcad5972da536a21602a3e5287fb156c6846ee3cf',
 };
 
 // 새 일기 쓰기는 실제 공간 확인이 끝날 때까지 숨긴다. ?write 로 열면 그 창에서만 켜진다.
