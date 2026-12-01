@@ -6,7 +6,7 @@ const KO = navigator.language?.toLowerCase().startsWith('ko') ?? true;
 const T = KO ? {
   tagline: '아이폰 카드 다이어리에 쓴 일기를\n웹에서 그대로 보고, 새로 쓸 수 있어요.',
   signinHint: '카드 다이어리 앱과 같은 Apple 계정으로 로그인해 주세요.',
-  privacy: '일기는 내 iCloud 에서 바로 열려요. 카드 다이어리 서버에는 저장되지 않아요.',
+  privacy: '일기는 내 iCloud 에서 바로 열려요. 카드 다이어리 서버에는 저장되지 않아요. 웹에서 넣은 사진은 우리 중계 서버를 잠깐 지나 iCloud 로 가고, 남지 않아요.',
   needSync: '아이폰 앱의 설정 → iCloud 동기화가 켜져 있어야 보여요.',
   loading: '일기를 불러오는 중이에요', loaded: (n) => `${n}개 불러옴`,
   write: '일기 쓰기', search: '검색', signOut: '로그아웃', back: '뒤로',
@@ -34,7 +34,7 @@ const T = KO ? {
 } : {
   tagline: 'Read the diaries you wrote in Card Diary on iPhone,\nand write new ones, right on the web.',
   signinHint: 'Sign in with the same Apple Account you use in the app.',
-  privacy: 'Your diaries open straight from your iCloud. Nothing is stored on Card Diary servers.',
+  privacy: 'Your diaries open straight from your iCloud. Nothing is stored on Card Diary servers. Photos you add on the web pass through our relay on their way to iCloud and are not kept.',
   needSync: 'iCloud sync must be on in the iPhone app (Settings → iCloud).',
   loading: 'Loading your diaries', loaded: (n) => `${n} loaded`,
   write: 'Write', search: 'Search', signOut: 'Sign out', back: 'Back',
