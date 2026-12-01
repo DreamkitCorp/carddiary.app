@@ -1,0 +1,264 @@
+// 데이터 층: 사용자의 iCloud(CloudKit 개인 저장소)를 직접 읽고 쓴다. 우리 서버는 거치지 않는다.
+// 앱(iOS)의 구조를 그대로 따른다 — CardDiary/Realm/SyncHelper.swift, CloudKitEngine.swift 참고.
+//   존: DiaryCreamsZone(일기), MonthCreamsZone(월 카드 표지)
+//   일기 레코드 DiaryCream: content(JSON {title, content}), createDate, timeZone, emoji, isFavorite,
+//     weather(JSON), location(JSON 배열), tags("a,b"), coverIndex, isDeleted, photo0~14(+ photoN_CreamAsset 파일 이름)
+//   contentData(아이폰 전용 꾸밈 형식)는 읽지도 쓰지도 않는다. 비어 있으면 앱이 content 로 보여 준다.
+import { CONFIG } from './config.js';
+
+const SWIFT_REF_DATE = 978307200; // 2001-01-01 (Swift JSONEncoder 기본 날짜 기준)
+
+const DIARY_KEYS = [
+  'id', 'isDeleted', 'createDate', 'timeZone', 'modifyDate', 'content', 'weather', 'location',
+  'isFavorite', 'emoji', 'coverIndex', 'tags',
+  ...Array.from({ length: 15 }, (_, i) => [`photo${i}`, `photo${i}_CreamAsset`]).flat(),
+];
+
+function parseJSON(s, fallback) {
+  if (!s || typeof s !== 'string') return fallback;
+  try { return JSON.parse(s); } catch { return fallback; }
+}
+
+function assetURL(v) {
+  if (!v || !v.downloadURL) return null;
+  return v.downloadURL.replace('${f}', 'photo');
+}
+
+// CloudKit 레코드 → 화면에서 쓰는 일기 객체
+export function diaryFromRecord(rec) {
+  const f = rec.fields || {};
+  const val = (k) => (f[k] ? f[k].value : undefined);
+  const content = parseJSON(val('content'), { title: '', content: '' }) || {};
+  const weather = parseJSON(val('weather'), null);
+  const locs = parseJSON(val('location'), []);
+  const loc = Array.isArray(locs) && locs.length ? locs[0] : null;
+  const photos = [];
+  for (let i = 0; i < 15; i++) {
+    const url = assetURL(val(`photo${i}`));
+    const path = val(`photo${i}_CreamAsset`) || '';
+    if (url) photos.push({ index: i, url, isVideo: /\.mp4$/i.test(path) });
+  }
+  const coverIndex = Number(val('coverIndex') || 0);
+  photos.sort((a, b) => a.index - b.index);
+  const cover = photos.find((p) => p.index === coverIndex && !p.isVideo) || photos.find((p) => !p.isVideo) || null;
+  return {
+    id: rec.recordName,
+    isDeleted: !!Number(val('isDeleted') || 0),
+    createDate: new Date(Number(val('createDate') || rec.created?.timestamp || Date.now())),
+    timeZone: val('timeZone') || undefined,
+    title: (content.title || '').trim(),
+    body: content.content || '',
+    emoji: val('emoji') || '',
+    isFavorite: !!Number(val('isFavorite') || 0),
+    weather: weather && weather.icon ? weather : null,
+    place: loc ? (loc.nickName || loc.shortLocation || loc.city || '') : '',
+    tags: (val('tags') || '').split(',').map((t) => t.trim()).filter(Boolean),
+    photos,
+    cover,
+  };
+}
+
+export function monthFromRecord(rec) {
+  const f = rec.fields || {};
+  const val = (k) => (f[k] ? f[k].value : undefined);
+  return {
+    id: rec.recordName, // "2024-7"
+    isDeleted: !!Number(val('isDeleted') || 0),
+    coverColor: val('coverColor') || '',
+    coverURL: assetURL(val('coverImg')),
+  };
+}
+
+// 사진을 앱과 비슷한 크기의 JPEG 로 줄인다 (긴 변 2048px).
+export async function toJpeg(file, maxSide = 2048, quality = 0.88) {
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+  const w = Math.round(bmp.width * scale);
+  const h = Math.round(bmp.height * scale);
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  canvas.getContext('2d').drawImage(bmp, 0, 0, w, h);
+  bmp.close?.();
+  return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error('jpeg'))), 'image/jpeg', quality));
+}
+
+function uuid() {
+  return (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+  })).toUpperCase();
+}
+
+// 새 일기 레코드. 앱이 만드는 레코드와 같은 칸·형식을 쓴다.
+export function buildDiaryRecord({ date, title, body, emoji, isFavorite, photoCount }) {
+  const id = uuid();
+  const now = Date.now();
+  const swiftNow = now / 1000 - SWIFT_REF_DATE;
+  const fields = {
+    id: { value: id },
+    isDeleted: { value: 0 },
+    createDate: { value: date.getTime(), type: 'TIMESTAMP' },
+    timeZone: { value: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Seoul' },
+    modifyDate: { value: now, type: 'TIMESTAMP' },
+    // 앱의 ContentStruct(title, content) 그대로
+    content: { value: JSON.stringify({ title, content: body }) },
+    isFavorite: { value: isFavorite ? 1 : 0 },
+    coverIndex: { value: 0 },
+  };
+  if (emoji) fields.emoji = { value: emoji };
+  const flags = {};
+  const paths = [];
+  for (let i = 0; i < photoCount; i++) {
+    const path = `${id}_${uuid()}`; // 앱 CreamAsset 의 파일 이름 규칙: "<일기 id>_<UUID>"
+    paths.push(path);
+    fields[`photo${i}_CreamAsset`] = { value: path };
+    flags[`photo${i}`] = swiftNow;
+  }
+  if (photoCount) fields.assetFlags = { value: JSON.stringify({ flags }) };
+  return { id, fields, paths };
+}
+
+// ---------- CloudKit ----------
+class CloudKitStore {
+  constructor() { this.kind = 'cloudkit'; }
+
+  async init() {
+    if (!CONFIG.apiToken) throw Object.assign(new Error('no-token'), { code: 'NO_TOKEN' });
+    await loadScript('https://cdn.apple-cloudkit.com/ck/2/cloudkit.js');
+    window.CloudKit.configure({
+      locale: navigator.language?.startsWith('ko') ? 'ko-kr' : 'en-us',
+      containers: [{
+        containerIdentifier: CONFIG.containerIdentifier,
+        environment: CONFIG.environment,
+        apiTokenAuth: {
+          apiToken: CONFIG.apiToken,
+          persist: true,
+          signInButton: { id: 'apple-sign-in-button', theme: 'black' },
+          signOutButton: { id: 'apple-sign-out-button', theme: 'white' },
+        },
+      }],
+    });
+    this.container = window.CloudKit.getDefaultContainer();
+    this.db = this.container.privateCloudDatabase;
+    const user = await this.container.setUpAuth();
+    return { signedIn: !!user };
+  }
+
+  // 로그인 버튼이 화면에 붙은 뒤 다시 불러야 애플 버튼이 그려진다.
+  async showSignIn() { await this.container.setUpAuth(); }
+  whenSignedIn() { return this.container.whenUserSignsIn(); }
+  whenSignedOut() { return this.container.whenUserSignsOut(); }
+  async signOut() {
+    // 애플이 그려 주는 로그아웃 버튼을 눌러야 세션이 정리된다.
+    const btn = document.querySelector('#apple-sign-out-button a, #apple-sign-out-button div, #apple-sign-out-button');
+    btn?.click();
+  }
+
+  async fetchZone(zoneName, desiredKeys, onPage) {
+    let syncToken;
+    const records = [];
+    for (let guard = 0; guard < 500; guard++) {
+      const opts = { zoneID: { zoneName } };
+      if (desiredKeys) opts.desiredKeys = desiredKeys;
+      if (syncToken) opts.syncToken = syncToken;
+      const res = await this.db.fetchRecordZoneChanges(opts);
+      if (res.hasErrors) throw res.errors[0];
+      const zone = res.zones[0];
+      for (const r of zone.records) if (!r.deleted) records.push(r);
+      onPage?.(records.length);
+      syncToken = zone.syncToken;
+      if (!zone.moreComing) break;
+    }
+    return records;
+  }
+
+  async loadAll(onProgress) {
+    let diaryRecs;
+    try {
+      diaryRecs = await this.fetchZone(CONFIG.diaryZone, DIARY_KEYS, onProgress);
+    } catch (e) {
+      if (String(e?.ckErrorCode || e?.serverErrorCode || e).includes('ZONE_NOT_FOUND')) {
+        throw Object.assign(new Error('no-zone'), { code: 'NO_ZONE' });
+      }
+      throw e;
+    }
+    let monthRecs = [];
+    try { monthRecs = await this.fetchZone(CONFIG.monthZone, ['isDeleted', 'coverColor', 'coverImg']); } catch { /* 표지는 없어도 된다 */ }
+    const diaries = diaryRecs.filter((r) => r.recordType === 'DiaryCream').map(diaryFromRecord).filter((d) => !d.isDeleted);
+    const months = monthRecs.filter((r) => r.recordType === 'MonthCream').map(monthFromRecord).filter((m) => !m.isDeleted);
+    return { diaries, months };
+  }
+
+  async createDiary(input, photos, onProgress) {
+    const { id, fields } = buildDiaryRecord({ ...input, photoCount: photos.length });
+    photos.forEach((blob, i) => { fields[`photo${i}`] = { value: blob }; });
+    onProgress?.('upload');
+    const res = await this.db.saveRecords([{ recordType: 'DiaryCream', recordName: id, fields }], { zoneID: { zoneName: CONFIG.diaryZone } });
+    if (res.hasErrors) throw res.errors[0];
+    return diaryFromRecord(res.records[0]);
+  }
+}
+
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    if (document.querySelector(`script[src="${src}"]`)) return res();
+    const s = document.createElement('script');
+    s.src = src; s.async = true; s.onload = res; s.onerror = () => rej(new Error('script'));
+    document.head.appendChild(s);
+  });
+}
+
+// ---------- 미리보기용 가짜 데이터 (?demo) ----------
+const DEMO_COLORS = [['#f6d5c3', '#b9c9e8'], ['#cfe3d4', '#f3e6b6'], ['#e9c9d9', '#c7d3f2'], ['#d9e4ec', '#9fb7c9'], ['#f2dfc8', '#d1b8a0'], ['#c8d8c0', '#8aa88a']];
+function demoPhoto(i) {
+  const [a, b] = DEMO_COLORS[i % DEMO_COLORS.length];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="900" height="1200" fill="url(#g)"/><circle cx="${620 - (i % 3) * 120}" cy="${380 + (i % 4) * 60}" r="${120 + (i % 3) * 30}" fill="#fff" opacity=".35"/><path d="M0 980 Q 300 ${860 - (i % 5) * 20} 520 940 T 900 900 V1200 H0Z" fill="#fff" opacity=".28"/></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+class DemoStore {
+  constructor() { this.kind = 'demo'; }
+  async init() { return { signedIn: true }; }
+  async showSignIn() {}
+  whenSignedIn() { return new Promise(() => {}); }
+  whenSignedOut() { return new Promise(() => {}); }
+  async signOut() { location.href = location.pathname; }
+  async loadAll() {
+    const samples = [
+      ['바다가 보이는 창가', '오랜만에 혼자 기차를 탔다. 창밖으로 바다가 길게 이어지는 동안 아무 생각도 하지 않았다.\n\n돌아오는 길엔 따뜻한 커피를 샀다.', 'emoji_smile', 2],
+      ['', '퇴근길에 본 노을이 너무 예뻐서 한참을 서 있었다.', 'emoji_love', 1],
+      ['비 오는 일요일', '하루 종일 이불 속에서 책을 읽었다. 이런 날도 필요하다.', 'emoji_sleep', 0],
+      ['첫 출근', '긴장했지만 다들 친절했다. 내일은 조금 더 일찍 나가야지.', 'emoji_opps', 1],
+      ['', '엄마랑 통화. 김치 보내 준다고 하셨다.', 'emoji_smile_closed_eyes', 0],
+      ['산책', '동네 공원에 벚꽃이 피기 시작했다.', 'emoji_winking', 3],
+    ];
+    const diaries = [];
+    const now = new Date();
+    let k = 0;
+    for (let m = 0; m < 5; m++) {
+      for (let j = 0; j < 4 + (m % 3); j++) {
+        const s = samples[k % samples.length];
+        const d = new Date(now.getFullYear(), now.getMonth() - m, Math.max(1, 26 - j * 5 - m), 21, 30);
+        if (d > now) continue;
+        const photos = Array.from({ length: s[3] }, (_, i) => ({ index: i, url: demoPhoto(k + i), isVideo: false }));
+        diaries.push({
+          id: `demo-${k}`, isDeleted: false, createDate: d, title: s[0], body: s[1], emoji: s[2],
+          isFavorite: k % 4 === 0, weather: k % 2 ? { icon: '', desc: 'Sunny', temperature: '' } : null,
+          place: k % 3 === 0 ? '서울 성수동' : '', tags: k % 3 === 0 ? ['여행'] : [], photos, cover: photos[0] || null,
+        });
+        k++;
+      }
+    }
+    return { diaries, months: [] };
+  }
+  async createDiary(input, photos) {
+    await new Promise((r) => setTimeout(r, 900));
+    const ph = photos.map((b, i) => ({ index: i, url: URL.createObjectURL(b), isVideo: false }));
+    return { id: `demo-new-${Date.now()}`, isDeleted: false, createDate: input.date, title: input.title, body: input.body,
+      emoji: input.emoji, isFavorite: input.isFavorite, weather: null, place: '', tags: [], photos: ph, cover: ph[0] || null };
+  }
+}
+
+export function createStore() {
+  const demo = new URLSearchParams(location.search).has('demo');
+  return demo ? new DemoStore() : new CloudKitStore();
+}
