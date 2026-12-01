@@ -5,6 +5,17 @@
 //     weather(JSON), location(JSON 배열), tags("a,b"), coverIndex, isDeleted, photo0~14(+ photoN_CreamAsset 파일 이름)
 //   contentData(아이폰 전용 꾸밈 형식)는 읽지도 쓰지도 않는다. 비어 있으면 앱이 content 로 보여 준다.
 import { CONFIG } from './config.js';
+import { cacheGet, cacheSet, cacheClear } from './cache.js';
+
+const MONTH_KEYS = ['isDeleted', 'coverColor', 'coverImg'];
+
+// 사본에 넣을 만큼만 남긴다 (브라우저 저장소에 그대로 들어가는 모양).
+function slim(r) { return { recordName: r.recordName, recordType: r.recordType, fields: r.fields }; }
+function toData(c) {
+  const diaries = c.diary.recs.filter((r) => r.recordType === 'DiaryCream').map(diaryFromRecord).filter((d) => !d.isDeleted);
+  const months = (c.month?.recs || []).filter((r) => r.recordType === 'MonthCream').map(monthFromRecord).filter((m) => !m.isDeleted);
+  return { diaries, months };
+}
 
 const SWIFT_REF_DATE = 978307200; // 2001-01-01 (Swift JSONEncoder 기본 날짜 기준)
 
@@ -157,15 +168,17 @@ class CloudKitStore {
       const timer = setInterval(() => { if (document.visibilityState === 'visible') check(); }, 4000);
     });
   }
-  whenSignedOut() { return this.container.whenUserSignsOut(); }
+  // 로그아웃하면 이 브라우저에 둔 일기 사본도 지운다.
+  whenSignedOut() { return this.container.whenUserSignsOut().then(() => cacheClear()); }
   async signOut() {
     // 애플이 그려 주는 로그아웃 버튼을 눌러야 세션이 정리된다.
     const btn = document.querySelector('#apple-sign-out-button a, #apple-sign-out-button div, #apple-sign-out-button');
     btn?.click();
   }
 
-  async fetchZone(zoneName, desiredKeys, onPage) {
-    let syncToken;
+  // 한 존의 기록을 받는다. syncToken 을 주면 그 뒤로 바뀐 것만 온다 (지워진 것은 deleted 표시로).
+  async fetchZone(zoneName, desiredKeys, onPage, fromToken) {
+    let syncToken = fromToken;
     const records = [];
     for (let guard = 0; guard < 500; guard++) {
       const opts = { zoneID: { zoneName } };
@@ -174,30 +187,59 @@ class CloudKitStore {
       const res = await this.db.fetchRecordZoneChanges(opts);
       if (res.hasErrors) throw res.errors[0];
       const zone = res.zones[0];
-      for (const r of zone.records) if (!r.deleted) records.push(r);
+      records.push(...zone.records);
       onPage?.(records.length);
       syncToken = zone.syncToken;
       if (!zone.moreComing) break;
     }
-    return records;
+    return { records, syncToken };
   }
 
-  async loadAll(onProgress) {
-    let diaryRecs;
+  async cacheKey() {
+    if (!this.userName) this.userName = (await this.container.setUpAuth())?.userRecordName || 'me';
+    return `${CONFIG.environment}:${this.userName}`;
+  }
+
+  // 지난번에 받아 둔 일기 사본 (없으면 null). 화면을 바로 그리는 데 쓴다.
+  async loadCached() {
+    const c = await cacheGet(await this.cacheKey());
+    if (!c?.diary?.recs) return null;
+    this.cache = c;
+    return toData(c);
+  }
+
+  // iCloud 와 맞춘다. 사본이 있으면 바뀐 것만 받고, 없거나 full 이면 전부 받는다.
+  async sync({ full = false, onProgress } = {}) {
+    const prev = !full && this.cache;
+    let diary, month;
     try {
-      diaryRecs = await this.fetchZone(CONFIG.diaryZone, DIARY_KEYS, onProgress);
+      [diary, month] = await Promise.all([
+        this.syncZone(CONFIG.diaryZone, DIARY_KEYS, prev?.diary, onProgress),
+        this.syncZone(CONFIG.monthZone, MONTH_KEYS, prev?.month).catch(() => prev?.month || { token: null, recs: [] }),
+      ]);
     } catch (e) {
-      if (String(e?.ckErrorCode || e?.serverErrorCode || e).includes('ZONE_NOT_FOUND')) {
-        throw Object.assign(new Error('no-zone'), { code: 'NO_ZONE' });
-      }
+      const code = String(e?.ckErrorCode || e?.serverErrorCode || e);
+      if (code.includes('ZONE_NOT_FOUND')) throw Object.assign(new Error('no-zone'), { code: 'NO_ZONE' });
+      if (prev && /CHANGE_TOKEN_EXPIRED|BAD_REQUEST|TOKEN/i.test(code)) return this.sync({ full: true, onProgress });
       throw e;
     }
-    let monthRecs = [];
-    try { monthRecs = await this.fetchZone(CONFIG.monthZone, ['isDeleted', 'coverColor', 'coverImg']); } catch { /* 표지는 없어도 된다 */ }
-    const diaries = diaryRecs.filter((r) => r.recordType === 'DiaryCream').map(diaryFromRecord).filter((d) => !d.isDeleted);
-    const months = monthRecs.filter((r) => r.recordType === 'MonthCream').map(monthFromRecord).filter((m) => !m.isDeleted);
-    return { diaries, months };
+    const changed = !prev || diary.changed || month.changed;
+    this.cache = { diary: { token: diary.token, recs: diary.recs }, month: { token: month.token, recs: month.recs }, savedAt: Date.now() };
+    cacheSet(await this.cacheKey(), this.cache);
+    return { ...toData(this.cache), changed };
   }
+
+  async syncZone(zoneName, keys, prev, onProgress) {
+    const { records, syncToken } = await this.fetchZone(zoneName, keys, onProgress, prev?.token);
+    const map = new Map((prev?.recs || []).map((r) => [r.recordName, r]));
+    for (const r of records) {
+      if (r.deleted) map.delete(r.recordName);
+      else map.set(r.recordName, slim(r));
+    }
+    return { token: syncToken, recs: [...map.values()], changed: records.length > 0 };
+  }
+
+  async loadAll(onProgress) { return this.sync({ full: true, onProgress }); }
 
   async createDiary(input, photos, onProgress) {
     const { id, fields } = buildDiaryRecord({ ...input, photoCount: photos.length });
