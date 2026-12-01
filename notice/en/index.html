@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <title>Card Diary - Notice</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <meta property="og:title" content="Card Diary - Notice"/>
+    <meta property="og:description" content="Card Diary - Notice"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700&display=swap" rel="stylesheet">
+    <!-- <meta property="og:image" content="og_img.png"/> -->
+    <style type="text/css">
+        html {overflow-x:hidden;}
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #fff;
+            margin: 0;
+            padding:0;
+            color:#2B2B2B;
+            -webkit-font-smoothing: antialiased;
+            /*-webkit-font-smoothing: subpixel-antialiased;*/
+        }
+        h1{ margin:0; }
+        /*a { color:#2B2B2B; }*/
+        a:hover { color:#00bcd4; }
+        textarea:focus, input:focus{ outline: none; }
+
+        ::-webkit-scrollbar { 
+            /*display: none; */
+        }
+        ::-webkit-input-placeholder {
+          color: #44484a;
+        }
+        ::-moz-selection {
+           background-color: #000;
+           color: #fff;
+        }
+        ::selection {
+            background-color: #000;
+            color: #fff;
+        }
+
+
+        #m_wrap {width:100%; height:100%;    overflow: hidden;}
+
+        #m_wrap .bg {
+          position: absolute;
+          width: 100%;
+          height: 100%;
+        }
+
+        #m_wrap .inner_wrap {
+          position: relative;
+          padding:10px 5%;
+        }
+
+
+        /*
+          top
+        */
+        #m_wrap .inner_wrap .sec_top { position: relative; z-index: 1;}
+        #m_wrap .inner_wrap .sec_top .top_title { 
+          font-size:34px;
+          font-weight: bold; 
+          margin-top:10px;
+        }
+        #m_wrap .inner_wrap .description ul {padding:0 15px;}
+        #m_wrap .inner_wrap .description ul li {
+          font-size:12px;
+          padding-top: 2px;
+        }
+        #m_wrap .inner_wrap .copyright {
+          font-size: 12px;
+          margin-top:10px;
+          padding-top: 10px;  
+          margin-bottom: 30px;
+        }
+        #m_wrap .inner_wrap .items {
+            margin-top: 10px;
+            border-bottom: 2px solid #eaeaea
+        }
+        #m_wrap .inner_wrap .items a {text-decoration: none;}
+        #m_wrap .inner_wrap .items .item {
+          position: relative;
+          font-size: 15px;
+          list-style: none;
+          border-top: 1px solid #f1f1f1;
+        }
+
+        #m_wrap .inner_wrap .items .item summary {
+            outline: none;
+            padding-left:0;
+            background-image:none;
+            -webkit-appearance:none;
+            padding: 20px 0 ;
+            background-color: white;
+        }
+        details summary::-webkit-details-marker {
+          color: #08f;
+        }
+    
+        #m_wrap .inner_wrap .items .item .btn {
+            right: 0px;
+            position: absolute;
+            height: 20px;
+            border: 1px solid #000;
+            border-radius: 20px;
+            background-color: #000000;
+            text-align: center;
+            padding: 8px 20px 3px 20px;
+            margin-top: -26px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        #m_wrap .inner_wrap .items .item .btn.working {
+          opacity: 0.6
+        }
+        #m_wrap .inner_wrap .items .item .btn a {
+          color: #fff;
+        }
+
+        #m_wrap .inner_wrap .old_work_title {
+          font-size:18px;
+          font-weight: bold;
+          margin-top:50px;
+          padding-bottom: 20px;
+        }
+
+        #m_wrap .inner_wrap .items .item .date{
+            font-size:12px;
+            color: #c1c1c1;
+            padding-left: 18px;
+            margin-top: 5px;
+            margin-top: -16px;
+            float: right;
+        
+        }
+
+        #m_wrap .inner_wrap .items .item .subject{
+            font-size:16px;
+            font-weight: bold;
+            padding-left: 18px;
+            margin-top: -23px;
+        }
+
+        #m_wrap .inner_wrap .items .item .subject span{
+            font-size: 12px;
+            color: #08f;
+            margin-left: 5px;
+        }
+
+        #m_wrap .inner_wrap .items .item ul {
+            margin-top: -5px;
+            margin-bottom: 20px;
+        }
+
+        #m_wrap .inner_wrap .items .item li {
+            font-size: 13px;
+            margin-left: -6px;
+            color: #8c8c8c;
+            margin-bottom: 4px;
+        }
+
+        #m_wrap .inner_wrap .items .item p {
+            font-size: 13px;
+            margin-top: -10px;
+            margin-left: 20px;
+            color: #8c8c8c;
+            margin-bottom: 20px;
+            line-height: 20px;
+        }
+
+        ul {
+          list-style-type : disc;
+        }
+
+        #m_wrap .inner_wrap .reload {
+          position: absolute;
+          right:5%;
+          top:25px;
+          z-index: 2;
+        }
+        #m_wrap .inner_wrap .reload a {
+          font-size: 12px;
+          text-decoration: none;
+          color:#000;}
+
+        #m_wrap .inner_wrap .reload img {width:30px; height:30px;}
+
+    </style>
+</head>
+<body>
+    <div id="m_wrap">
+        <div class="inner_wrap">
+            <div class="sec_top">
+                <div class="top_title">Notice</div>
+            </div>
+
+            <div class="items">
+                <div class="item">
+                    <details open="">
+                        <summary>
+                            <div class="subject">Notice of End of Android Support</div>
+                            <div class="date">2021.07.15</div>
+                        </summary>
+                        <ul>
+                            <li>First of all, we apologize for the inconvenience. Due to the change of the operating company of the Android app, support has been inevitably terminated.</li>
+                            <li>You can continue to use the app, but the app name has changed and will be operated by a different company.</li>
+                            <li>company change and support end date: Scheduled during August 2021.</li>
+                        </ul>
+                    </details>
+                </div>
+
+                <div class="item">
+                    <details open="">
+                        <summary>
+                            <div class="subject">Major Update <span>v10.0.1</span></div>
+                            <div class="date">2020.12.28</div>
+                        </summary>
+                        <ul>
+                            <li>Diary auto save function: UI/UX improvement.</li>
+                            <li>Month card default color change function added.</li>
+                            <li>Fixed a bug where URL link didn't work in diary.</li>
+                            <li>Fixed a bug where tags and location information were deleted.</li>
+                            <li>Fixed a bug where an empty diary was created.</li>
+                            <li>Setting function renewal.</li>
+                            <li>Pro feature policy renewal.</li>
+                        </ul>
+                    </details>
+                </div>
+
+                <div class="item">
+                    <details open="">
+                        <summary>
+                            <div class="subject">Major Update <span>v10.0.0</span></div>
+                            <div class="date">2020.12.08</div>
+                        </summary>
+                        <ul>
+                            <li>Fixed a bug where bold text was not applied.</li>
+                            <li>Double tap the diary to add a quick edit mode function.</li>
+                            <li>Added function to delete diary by swiping diary list.</li>
+                        </ul>
+                    </details>
+                </div>
+
+                <div class="item">
+                    <details open="">
+                        <summary>
+                            <div class="subject">End of support for iOS 10,11</div>
+                            <div class="date">2020.11.29</div>
+                        </summary>
+                        <p>We are gradually ending support for older versions of iOS in order to make better service and apply the latest technology from Apple. (Currently, the minimum installed iOS version iOS 10: officially released around September 2016)</p>
+                        <ul>
+                            <li>December 2020 : iOS 10 support is expected to end</li>
+                            <li>May 2021 : iOS 11 support is expected to end</li>
+                        </ul>
+                    </details>
+                </div>
+
+            </div>
+            
+
+            <div class="copyright">© <b>Dreamkit.</b> All rights reserved.</div>
+        </div>
+
+        </div>
+    </div>
+
+</body>
+</html>
+    

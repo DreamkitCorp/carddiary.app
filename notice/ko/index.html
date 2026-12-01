@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+
+    <title>카드다이어리 - 공지사항</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+    <meta property="og:title" content="카드다이어리 - 공지사항"/>
+    <meta property="og:description" content="카드다이어리 - 공지사항"/>
+    <meta property="og:image" content="og_img.png"/>
+    <style type="text/css">
+        html {overflow-x:hidden;}
+        body {
+            background-color: #fff;
+            margin: 0;
+            padding:0;
+            color:#2B2B2B;
+            -webkit-font-smoothing: antialiased;
+            /*-webkit-font-smoothing: subpixel-antialiased;*/
+        }
+        h1{ margin:0; }
+        /*a { color:#2B2B2B; }*/
+        a:hover { color:#00bcd4; }
+        textarea:focus, input:focus{ outline: none; }
+
+        ::-webkit-scrollbar { 
+            /*display: none; */
+        }
+        ::-webkit-input-placeholder {
+          color: #44484a;
+        }
+        ::-moz-selection {
+           background-color: #000;
+           color: #fff;
+        }
+        ::selection {
+            background-color: #000;
+            color: #fff;
+        }
+
+
+        #m_wrap {width:100%; height:100%;    overflow: hidden;}
+
+        #m_wrap .bg {
+          position: absolute;
+          width: 100%;
+          height: 100%;
+        }
+
+        #m_wrap .inner_wrap {
+          position: relative;
+          padding:10px 5%;
+        }
+
+
+        /*
+          top
+        */
+        #m_wrap .inner_wrap .sec_top { position: relative; z-index: 1;}
+        #m_wrap .inner_wrap .sec_top .top_title { 
+          font-size:34px;
+          font-weight: bold; 
+          margin-top:10px;
+        }
+        #m_wrap .inner_wrap .description ul {padding:0 15px;}
+        #m_wrap .inner_wrap .description ul li {
+          font-size:12px;
+          padding-top: 2px;
+        }
+        #m_wrap .inner_wrap .copyright {
+          font-size: 12px;
+          margin-top:10px;
+          padding-top: 10px;  
+          margin-bottom: 30px;
+        }
+        #m_wrap .inner_wrap .items {
+            margin-top: 10px;
+            border-bottom: 2px solid #eaeaea
+        }
+        #m_wrap .inner_wrap .items a {text-decoration: none;}
+        #m_wrap .inner_wrap .items .item {
+          position: relative;
+          font-size: 15px;
+          list-style: none;
+          border-top: 1px solid #f1f1f1;
+        }
+
+        #m_wrap .inner_wrap .items .item summary {
+            outline: none;
+            padding-left:0;
+            background-image:none;
+            -webkit-appearance:none;
+            padding: 20px 0 ;
+            background-color: white;
+        }
+        details summary::-webkit-details-marker {
+          color: #08f;
+        }
+    
+        #m_wrap .inner_wrap .items .item .btn {
+            right: 0px;
+            position: absolute;
+            height: 20px;
+            border: 1px solid #000;
+            border-radius: 20px;
+            background-color: #000000;
+            text-align: center;
+            padding: 8px 20px 3px 20px;
+            margin-top: -26px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        #m_wrap .inner_wrap .items .item .btn.working {
+          opacity: 0.6
+        }
+        #m_wrap .inner_wrap .items .item .btn a {
+          color: #fff;
+        }
+
+        #m_wrap .inner_wrap .old_work_title {
+          font-size:18px;
+          font-weight: bold;
+          margin-top:50px;
+          padding-bottom: 20px;
+        }
+
+        #m_wrap .inner_wrap .items .item .date{
+            font-size:12px;
+            color: #c1c1c1;
+            padding-left: 18px;
+            margin-top: 5px;
+            margin-top: -16px;
+            float: right;
+        
+        }
+
+        #m_wrap .inner_wrap .items .item .subject{
+            font-size:16px;
+            font-weight: bold;
+            padding-left: 18px;
+            margin-top: -18px;
+        }
+
+        #m_wrap .inner_wrap .items .item .subject span{
+            font-size: 12px;
+            color: #08f;
+            margin-left: 5px;
+        }
+
+        #m_wrap .inner_wrap .items .item ul {
+            margin-top: -5px;
+            margin-bottom: 20px;
+        }
+
+        #m_wrap .inner_wrap .items .item li {
+            font-size: 13px;
+            margin-left: -6px;
+            color: #8c8c8c;
+            margin-bottom: 4px;
+        }
+
+        #m_wrap .inner_wrap .items .item p {
+            font-size: 13px;
+            margin-top: -10px;
+            margin-left: 20px;
+            color: #8c8c8c;
+            margin-bottom: 20px;
+            line-height: 20px;
+        }
+
+        ul {
+          list-style-type : disc;
+        }
+
+        #m_wrap .inner_wrap .reload {
+          position: absolute;
+          right:5%;
+          top:25px;
+          z-index: 2;
+        }
+        #m_wrap .inner_wrap .reload a {
+          font-size: 12px;
+          text-decoration: none;
+          color:#000;}
+
+        #m_wrap .inner_wrap .reload img {width:30px; height:30px;}
+
+    </style>
+    <script src="js/jquery-3.1.1.min.js"></script>
+    <script type="text/javascript">
+        $(document).ready(function() {
+            
+        });
+
+    </script>
+</head>
+<body>
+    <div id="m_wrap">
+        <div class="inner_wrap">
+            <div class="sec_top">
+                <div class="top_title">공지사항</div>
+            </div>
+            <!--
+            <div class="description">
+                <ul>
+                    <li>설명</li>
+                </ul>
+            </div>
+            -->
+            <div class="items">
+                <!--
+                <div class="item">
+                    <details>
+                        <summary>
+                            <div class="subject">iOS 12 지원 종료 안내</div>
+                            <div class="date">2020.12.29</div>
+                        </summary>
+                        <p>v10.0.3 버전부터는 앱최소 설치버전이 iOS 11버전으로 변경됩니다.</p>
+                    </details>
+                </div>
+                
+                <div class="item">
+                    <details open="">
+                        <summary>
+                            <div class="subject">안드로이드 지원 종료 안내</div>
+                            <div class="date">2021.07.15</div>
+                        </summary>
+                        <ul>
+                            <li>먼저, 불편을 드려 죄송합니다. 안드로이드 앱의 운영 주체가 변경되어 부득이하게 지원을 종료하게 되었습니다.</li>
+                            <li>앱은 계속해서 사용하실 수 있지만, 앱 이름이 변경되고 다른 업체가 운영할 예정입니다.</li>
+                            <li>업체 변경 및 지원 종료일 : 2021년 8월 중 예정.</li>
+                        </ul>
+                    </details>
+                </div>
+                -->
+                <div class="item">
+                    <details open="">
+                        <summary>
+                            <div class="subject">안드로이드 지원 종료 안내</div>
+                            <div class="date">2021.07.15</div>
+                        </summary>
+                        <ul>
+                            <li>먼저, 불편을 드려 죄송합니다. 안드로이드 앱의 운영 주체가 변경되어 부득이하게 지원을 종료하게 되었습니다.</li>
+                            <li>앱은 계속해서 사용하실 수 있지만, 앱 이름이 변경되고 다른 업체가 운영할 예정입니다.</li>
+                            <li>업체 변경 및 지원 종료일 : 2021년 8월 중 예정.</li>
+                        </ul>
+                    </details>
+                </div>
+
+                <div class="item">
+                    <details open="">
+                        <summary>
+                            <div class="subject">주요 업데이트 내용 <span>v10.0.1</span></div>
+                            <div class="date">2020.12.28</div>
+                        </summary>
+                        <ul>
+                            <li>일기 자동 저장 기능 : UI/UX 개선.</li>
+                            <li>월 카드 기본 컬러 변경 기능추가.</li>
+                            <li>일기에 URL링크 작동안되는 버그수정.</li>
+                            <li>태그 및 위치정보가 삭제되는 버그수정.</li>
+                            <li>비어있는 일기가 생성되는 버그수정.</li>
+                            <li>설정 기능 리뉴얼.</li>
+                            <li>Pro 기능 정책 리뉴얼.</li>
+                        </ul>
+                    </details>
+                </div>
+
+                <div class="item">
+                    <details open="">
+                        <summary>
+                            <div class="subject">주요 업데이트 내용 <span>v10.0.0</span></div>
+                            <div class="date">2020.12.08</div>
+                        </summary>
+                        <ul>
+                            <li>텍스트에 볼드가 적용되지 않는 버그수정.</li>
+                            <li>일기를 더블탭하여 빠른 편집모드 기능추가.</li>
+                            <li>일기 리스트를 스와이프하여 일기 삭제 기능추가.</li>
+                        </ul>
+                    </details>
+                </div>
+
+                <div class="item">
+                    <details open="">
+                        <summary>
+                            <div class="subject">iOS 10,11 지원 종료 안내</div>
+                            <div class="date">2020.11.29</div>
+                        </summary>
+                        <p>더 나은 서비스를 만들고, 애플에서 제공하는 최신 기술을 적용하기 위해 점진적으로 구버전 iOS 지원을 종료하고자 합니다. (현재, 최소 설치 iOS 버전 iOS 10 : 2016년 9월경 정식출시)</p>
+                        <ul>
+                            <li>2020년 12월경 : iOS 10 지원 종료예정</li>
+                            <li>2021년 05월경 : iOS 11 지원 종료예정</li>
+                        </ul>
+                    </details>
+                </div>
+
+            </div>
+            
+
+            <div class="copyright">© <b>Dreamkit.</b> All rights reserved.</div>
+        </div>
+
+        </div>
+    </div>
+
+</body>
+</html>
+    
