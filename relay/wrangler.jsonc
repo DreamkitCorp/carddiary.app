@@ -1,8 +1,0 @@
-{
-  // 카드 다이어리 웹 사진 중계 서버 (저장 없음). 배포: 이 폴더에서 npx wrangler deploy
-  "name": "carddiary-upload-relay",
-  "main": "worker.js",
-  "compatibility_date": "2026-11-01",
-  "workers_dev": true,
-  "observability": { "enabled": false }
-}
