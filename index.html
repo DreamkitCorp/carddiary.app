@@ -52,7 +52,7 @@
     },
     en: {
       _title: "Card Diary — Pretty journal",
-      nav_notice: "Notice", nav_faq: "Help",
+      nav_notice: "Notice", nav_faq: "FAQ",
       hero_title: "Write your day on a card",
       hero_lead: "Happy days, tired days, every day. Put your feelings on a card and keep them together.",
       store_small: "Download on the", store: "App Store",
@@ -64,7 +64,7 @@
       f4_t: "iCloud sync", f4_d: "Syncs across your devices automatically. Export as PDF or TXT.",
       help_badge: "Help", help_title: "Need a hand?",
       h1_t: "Notice", h1_d: "Updates and news",
-      h2_t: "Help", h2_d: "Guides for every feature",
+      h2_t: "FAQ", h2_d: "Backup, sync, PRO and more",
       h3_t: "Card Diary on the web", h3_d: "Read and write on your computer",
       ft_privacy: "Privacy Policy", ft_help: "Help"
     }
@@ -73,7 +73,7 @@
   document.addEventListener('site-lang', function (e) {
     var ko = e.detail === 'ko';
     document.querySelectorAll('[data-notice]').forEach(function (a) { a.href = ko ? '/notice/ko/' : '/notice/en/'; });
-    document.querySelectorAll('[data-faq]').forEach(function (a) { a.href = ko ? '/faq/ko/' : '/help/'; });
+    document.querySelectorAll('[data-faq]').forEach(function (a) { a.href = ko ? '/faq/ko/' : '/faq/en/'; });
   });
   </script>
   <script src="/assets/site.js"></script>
