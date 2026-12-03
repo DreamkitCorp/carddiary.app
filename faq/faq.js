@@ -17,9 +17,6 @@ window.FAQ = {
       ["백업 파일은 어떻게 만들고 되살리나요?", "설정 › 데이터 › 백업 / 복원에서 '백업 파일 만들기'를 누르면 .zip 파일이 만들어져요. iCloud Drive 같은 안전한 곳으로 옮겨 두세요.\n되살릴 때는 같은 화면에서 저장해 둔 백업 파일을 골라요. Day One·Journey 앱의 백업 파일도 가져올 수 있어요."],
       ["PDF로 내보낼 때 앱이 꺼져요.", "일기가 많아 PDF 파일이 너무 커질 때 생겨요. 설정 › 데이터 › 내보내기 (txt, pdf)에서 기간을 1년이나 한 달 단위로 나눠서 내보내 주세요."]
     ]},
-    { t: "웹에서 쓰기", q: [
-      ["컴퓨터에서도 일기를 볼 수 있나요?", "네. carddiary.app/web 에서 카드 다이어리 앱과 같은 Apple 계정으로 로그인하면 일기를 보고, 사진을 넣은 새 일기도 쓸 수 있어요.\n이미 쓴 일기를 고치거나 지우는 건 아이폰 앱에서 해 주세요. 웹에서 쓴 일기는 앱에서 기본 글꼴로 보여요. 아이폰 앱의 iCloud 동기화가 켜져 있어야 보여요."]
-    ]},
     { t: "글꼴 · 꾸미기", q: [
       ["글꼴을 바꾸려는데 '받기'가 나와요.", "앱 용량을 줄이려고 꾸밈 글꼴은 처음부터 앱에 넣지 않고, 고를 때 받아요. 설정 › 화면 › 폰트 스타일에서 마음에 드는 글꼴을 골라 받아 주세요. 받기 전에도 글꼴 모양을 미리 볼 수 있어요.\n와이파이·셀룰러 모두 받을 수 있고, 받은 글꼴은 그 기기에만 저장돼요. 새 기기에서는 다시 받아 주세요."],
       ["월 카드에 사진이나 색을 넣고 싶어요.", "월 카드 오른쪽 아래의 ··· 버튼을 누른 뒤 '사진' 또는 '컬러'를 골라요.", "/faq/img/month-card.png"]
@@ -45,9 +42,6 @@ window.FAQ = {
       ["How do I make and restore a backup file?", "Go to Settings › Data › Backup / Restore and tap 'Create backup file' to make a .zip file. Move it somewhere safe such as iCloud Drive.\nTo restore, choose your saved backup file on the same screen. You can also import backups from Day One and Journey."],
       ["The app closes while exporting a PDF.", "This happens when the PDF gets too large. In Settings › Data › Export (txt, pdf), export one year or one month at a time."]
     ]},
-    { t: "On the web", q: [
-      ["Can I read my diary on a computer?", "Yes. Go to carddiary.app/web and sign in with the same Apple Account you use in the app. You can read your entries and write new ones, with photos.\nTo edit or delete existing entries, use the iPhone app. Entries written on the web use the default font in the app. iCloud sync must be on in the iPhone app."]
-    ]},
     { t: "Fonts & styling", q: [
       ["A font shows a download button.", "To keep the app small, decorative fonts aren't built in. You download them when you choose them. Pick a font in Settings › Display › Font style and download it. You can preview each font before downloading.\nWi-Fi or cellular both work. Fonts are saved on that device only, so download them again on a new device."],
       ["How do I add a photo or color to a month card?", "Tap the ··· button at the bottom right of the month card, then choose Photo or Color.", "/faq/img/month-card.png"]
@@ -65,8 +59,8 @@ window.I18N = {
   en: { _title: "Card Diary - FAQ", title: "FAQ", contact_t: "Didn't find your answer?", contact_d: "Send us a message from Settings › Feedback › 1:1 Q&A in the app. You'll find our reply under 'My inquiries' on the same screen, even after reinstalling the app.", back: "Card Diary" }
 };
 (function () {
-  /* 답 안의 주소(carddiary.app/web, reportaproblem.apple.com)는 눌러서 열리게 */
-  var LINK = /((?:carddiary\.app\/web|reportaproblem\.apple\.com)\/?)/;
+  /* 답 안의 주소(reportaproblem.apple.com)는 눌러서 열리게 */
+  var LINK = /((?:reportaproblem\.apple\.com)\/?)/;
   function addText(el, text) {
     text.split(LINK).forEach(function (part, i) {
       if (i % 2) { var a = document.createElement('a'); a.href = 'https://' + part.replace(/\/$/, '') + (part.indexOf('carddiary') === 0 ? '/' : ''); a.textContent = part; a.rel = 'noopener'; el.appendChild(a); }
