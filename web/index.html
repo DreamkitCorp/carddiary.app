@@ -3,17 +3,56 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Card Diary Web</title>
-  <meta name="description" content="아이폰 카드 다이어리의 일기를 웹에서 보고 쓸 수 있어요. iCloud 에 저장된 내 일기를 그대로 엽니다.">
+  <title>카드 다이어리 - 웹 버전 종료 안내</title>
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#ffffff">
-  <link rel="icon" href="../img/favicon.ico">
-  <link rel="stylesheet" href="app.css">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/img/favicon.ico">
+  <link rel="stylesheet" href="/assets/site.css">
+  <style>
+    /* 웹 버전(carddiary.app/web) 종료 안내 — 2026-12-03 레인 결정: 카드 다이어리는 iPhone 앱만 지원 */
+    body { background: var(--bg); }
+    .end { min-height: 100svh; display: grid; place-items: center; padding: 48px 16px; box-sizing: border-box; }
+    .end-card { max-width: 440px; width: 100%; text-align: center; }
+    .end-card img { display: block; margin: 0 auto; width: 72px; height: 72px; border-radius: 18px; }
+    .end-card h1 { font-size: clamp(24px, 5vw, 30px); letter-spacing: -0.02em; margin: 20px 0 12px; word-break: keep-all; }
+    .end-card p { color: var(--sub); font-size: 15.5px; line-height: 1.7; margin: 0 0 12px; word-break: keep-all; }
+    .end-card .note { font-size: 13.5px; margin-top: 20px; padding: 14px 16px; border-radius: 16px; background: var(--card); text-align: left; }
+    .end-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; }
+    .end-actions a { display: block; padding: 15px 20px; border-radius: 999px; font-weight: 700; text-decoration: none; min-height: 44px; box-sizing: border-box; }
+    .end-actions .primary { background: var(--text); color: var(--bg); }
+    .end-actions .secondary { color: var(--text); border: 1px solid var(--line); }
+  </style>
 </head>
 <body>
-  <div id="app" aria-live="polite"></div>
-  <!-- 애플 로그인/로그아웃 버튼은 CloudKit JS 가 이 자리에 그린다 -->
-  <div id="apple-sign-out-button" hidden></div>
-  <script type="module" src="app.js"></script>
+  <main class="end">
+    <div class="end-card">
+      <img src="/img/icon/app_icon.png" width="72" height="72" alt="">
+      <h1 data-i18n="t">웹 버전 지원이 끝났어요</h1>
+      <p data-i18n="d1">카드 다이어리는 이제 iPhone 앱에서만 쓸 수 있어요.</p>
+      <p data-i18n="d2">웹에서 쓴 일기를 포함해 모든 일기는 내 iCloud 에 그대로 있어요. iPhone 앱에서 iCloud 동기화를 켜면 볼 수 있어요.</p>
+      <div class="end-actions">
+        <a class="primary" href="https://apps.apple.com/app/id1295506659" target="_blank" rel="noopener" data-i18n="cta">App Store 에서 받기</a>
+        <a class="secondary" href="/" data-keep-lang data-i18n="home">카드 다이어리 소개 보기</a>
+      </div>
+      <p class="note" data-i18n="clean">이 브라우저에 웹 버전 로그인 정보나 일기 사본이 남아 있었다면 지금 지웠어요.</p>
+    </div>
+  </main>
+  <script>
+    window.I18N = {
+      ko: { _title: "카드 다이어리 - 웹 버전 종료 안내", t: "웹 버전 지원이 끝났어요", d1: "카드 다이어리는 이제 iPhone 앱에서만 쓸 수 있어요.", d2: "웹에서 쓴 일기를 포함해 모든 일기는 내 iCloud 에 그대로 있어요. iPhone 앱에서 iCloud 동기화를 켜면 볼 수 있어요.", cta: "App Store 에서 받기", home: "카드 다이어리 소개 보기", clean: "이 브라우저에 웹 버전 로그인 정보나 일기 사본이 남아 있었다면 지금 지웠어요." },
+      en: { _title: "Card Diary - Web version has ended", t: "The web version has ended", d1: "Card Diary is now available only as an iPhone app.", d2: "All your entries, including ones written on the web, are still in your iCloud. Turn on iCloud sync in the iPhone app to see them.", cta: "Download on the App Store", home: "About Card Diary", clean: "If this browser still had a web version sign-in or diary copy, we've cleared it." }
+    };
+    /* 예전 웹 버전이 이 브라우저에 남긴 것 지우기: 일기 사본(IndexedDB 'carddiary-web')과 애플 로그인 상태(localStorage).
+       사이트 언어 설정('site-lang')만 남긴다. iCloud 에 있는 일기는 건드리지 않는다. */
+    (function () {
+      try { indexedDB.deleteDatabase('carddiary-web'); } catch (e) {}
+      try {
+        var keep = { 'site-lang': 1 };
+        Object.keys(localStorage).forEach(function (k) { if (!keep[k]) localStorage.removeItem(k); });
+      } catch (e) {}
+      try { sessionStorage.clear(); } catch (e) {}
+    })();
+  </script>
+  <script src="/assets/site.js"></script>
 </body>
 </html>
