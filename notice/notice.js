@@ -1,7 +1,7 @@
 /*
  * 카드 다이어리 공지사항 — 웍스 어드민(works.dreamkit.me/carddiary/admin)에서 게시한 공지를 읽어 보여 준다.
  * 앱 설정 '공지사항'이 이 페이지(/notice/ko/, /notice/en/)를 연다. 공지를 고치면 1분 안에 바뀐다.
- * 글은 textContent 로만 넣는다 (HTML 을 해석하지 않음). https:// 주소만 링크로 바꾼다.
+ * 글은 textContent 로만 넣는다 (HTML 을 해석하지 않음). https:// 주소는 링크, **굵게**, 글머리(·)는 박스 목록으로 그린다.
  */
 (function () {
   var API = 'https://works.dreamkit.me/api/public/carddiary/notices';
@@ -41,6 +41,93 @@
     return iso ? iso.replace(/-/g, '.') : '';
   }
 
+  /* **굵게** 와 https:// 링크를 함께 처리 */
+  function appendRich(parent, text) {
+    var parts = text.split(/\*\*(.+?)\*\*/g);
+    parts.forEach(function (part, i) {
+      if (!part) return;
+      if (i % 2 === 1) {
+        var b = el('strong');
+        appendLinked(b, part);
+        parent.appendChild(b);
+      } else {
+        appendLinked(parent, part);
+      }
+    });
+  }
+
+  var BULLET = /^\s*[·•\-‧∙]\s+/;
+
+  /* 글머리 줄: '1개월: 900원 → 2,900원' 처럼 앞 이름은 굵게, 화살표 뒤 새 값은 강조 */
+  function appendBullet(li, text) {
+    if (text.indexOf('**') >= 0) { appendRich(li, text); return; }
+    var label = text.match(/^([^:：]{1,14})[:：]\s+(.*)$/);
+    if (label) {
+      li.appendChild(el('strong', 'label', label[1]));
+      li.appendChild(document.createTextNode(' '));
+      text = label[2];
+    }
+    var arrow = text.match(/^(.*?)\s*(→|->)\s*([^()（]+)(.*)$/);
+    if (arrow) {
+      li.appendChild(el('span', 'old', arrow[1]));
+      li.appendChild(el('span', 'arrow', ' → '));
+      li.appendChild(el('strong', 'new', arrow[3].trim()));
+      if (arrow[4]) li.appendChild(el('span', 'note', ' ' + arrow[4].trim()));
+      return;
+    }
+    appendRich(li, text);
+  }
+
+  /*
+   * 본문 글을 읽기 좋게: 빈 줄로 문단을 나누고,
+   * 글머리(·, -, •) 줄 바로 위의 한 줄은 소제목으로 보고 소제목+글머리를 박스로 묶는다.
+   * 글은 계속 textContent 로만 넣는다.
+   */
+  function renderBody(text) {
+    var body = el('div', 'body');
+    var lines = text.replace(/\r/g, '').split('\n');
+    var i = 0;
+    var para = null;
+    function closePara() { para = null; }
+    while (i < lines.length) {
+      var line = lines[i];
+      var trimmed = line.trim();
+      if (!trimmed) { closePara(); i++; continue; }
+      var next = lines[i + 1] || '';
+      var isBullet = BULLET.test(line);
+      var startsSection = !isBullet && BULLET.test(next) && trimmed.length <= 40;
+      if (isBullet || startsSection) {
+        closePara();
+        var box = el('section', 'box');
+        if (startsSection) {
+          var h = el('h3', 'box-title');
+          appendRich(h, trimmed.replace(/^\*\*(.*)\*\*$/, '$1'));
+          box.appendChild(h);
+          i++;
+        }
+        var ul = el('ul', 'bullets');
+        while (i < lines.length && BULLET.test(lines[i])) {
+          var li = el('li');
+          appendBullet(li, lines[i].replace(BULLET, ''));
+          ul.appendChild(li);
+          i++;
+        }
+        box.appendChild(ul);
+        body.appendChild(box);
+        continue;
+      }
+      if (!para) {
+        para = el('p');
+        body.appendChild(para);
+      } else {
+        para.appendChild(document.createElement('br'));
+      }
+      appendRich(para, trimmed);
+      i++;
+    }
+    return body;
+  }
+
   function render(notices) {
     root.innerHTML = '';
     if (!notices.length) {
@@ -50,18 +137,12 @@
     notices.forEach(function (n, i) {
       var item = el('div', 'item');
       var details = el('details');
+      if (i === 0) details.open = true;
       var summary = el('summary');
       summary.appendChild(el('div', 'subject', n.title));
       summary.appendChild(el('div', 'date', dateLabel(n.date)));
       details.appendChild(summary);
-      if (n.body) {
-        var body = el('div', 'body');
-        n.body.split('\n').forEach(function (line, idx) {
-          if (idx > 0) body.appendChild(document.createElement('br'));
-          appendLinked(body, line);
-        });
-        details.appendChild(body);
-      }
+      if (n.body) details.appendChild(renderBody(n.body));
       item.appendChild(details);
       root.appendChild(item);
     });
