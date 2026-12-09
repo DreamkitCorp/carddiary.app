@@ -37,6 +37,108 @@
     if (last < line.length) parent.appendChild(document.createTextNode(line.slice(last)));
   }
 
+  /*
+   * 본문 꾸미기 (2026-12-09, 레인 요청 '볼드·박스·불릿이 예쁘게'). 글은 여전히 textContent 로만 넣는다.
+   * - 빈 줄 = 문단 나눔
+   * - '· ', '• ', '- ' 로 시작하는 줄 = 불릿
+   * - 불릿 바로 위의 짧은 줄(제목) = 박스 제목, 그 아래 불릿까지 한 박스로
+   * - **굵게** = 굵은 글씨, '900원 → 2,900원' 처럼 화살표 뒤는 굵게
+   */
+  var BULLET = /^\s*(?:·|•|-|\*)\s+/;
+
+  function appendRich(parent, line) {
+    var parts = line.split(/\*\*(.+?)\*\*/);
+    parts.forEach(function (part, i) {
+      if (!part) return;
+      if (i % 2 === 1) {
+        var b = el('strong');
+        appendLinked(b, part);
+        parent.appendChild(b);
+        return;
+      }
+      var arrow = part.indexOf('→');
+      if (arrow >= 0) {
+        appendLinked(parent, part.slice(0, arrow));
+        parent.appendChild(el('span', 'arrow', '→'));
+        var tail = part.slice(arrow + 1);
+        var m = tail.match(/^(\s*[^(（]+?)(\s*[(（].*)?$/);
+        var strong = el('strong', 'after');
+        appendLinked(strong, m ? m[1] : tail);
+        parent.appendChild(strong);
+        if (m && m[2]) appendLinked(parent, m[2]);
+        return;
+      }
+      appendLinked(parent, part);
+    });
+  }
+
+  function isHeading(line, next) {
+    var t = line.trim();
+    return !!next && BULLET.test(next) && !BULLET.test(t) && t.length <= 60 && !/[.!?。！？다요]$/.test(t);
+  }
+
+  function formatBody(text) {
+    var body = el('div', 'body rich');
+    var blocks = text.replace(/\r/g, '').split(/\n\s*\n/);
+    blocks.forEach(function (block) {
+      var lines = block.split('\n').filter(function (l) { return l.trim() !== ''; });
+      var i = 0;
+      var para = null;
+      while (i < lines.length) {
+        var line = lines[i];
+        if (isHeading(line, lines[i + 1]) || BULLET.test(line)) {
+          para = null;
+          var box = el('div', 'box');
+          if (!BULLET.test(line)) {
+            var h = el('div', 'box-title');
+            appendRich(h, line.trim());
+            box.appendChild(h);
+            i++;
+          }
+          var ul = el('ul');
+          while (i < lines.length && BULLET.test(lines[i])) {
+            var li = el('li');
+            appendRich(li, lines[i].replace(BULLET, ''));
+            ul.appendChild(li);
+            i++;
+          }
+          box.appendChild(ul);
+          body.appendChild(box);
+          continue;
+        }
+        if (!para) {
+          para = el('p');
+          body.appendChild(para);
+        } else {
+          para.appendChild(document.createElement('br'));
+        }
+        appendRich(para, line);
+        i++;
+      }
+    });
+    return body;
+  }
+
+  (function addStyle() {
+    var css = [
+      '.body.rich { color: var(--text); font-size: 15px; line-height: 1.75; margin: -4px 0 26px 20px; word-break: keep-all; }',
+      '.body.rich p { margin: 0 0 14px; }',
+      '.body.rich strong { font-weight: 700; color: var(--text); }',
+      '.body.rich .box { background: var(--box, #f6f6f8); border-radius: 14px; padding: 14px 16px 12px; margin: 0 0 14px; }',
+      '.body.rich .box-title { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--text); }',
+      '.body.rich ul { list-style: none; margin: 0; padding: 0; }',
+      '.body.rich li { position: relative; padding-left: 14px; margin: 3px 0; }',
+      '.body.rich li::before { content: ""; position: absolute; left: 2px; top: .72em; width: 5px; height: 5px; border-radius: 50%; background: var(--link); }',
+      '.body.rich .arrow { color: var(--sub); margin: 0 4px; }',
+      '.body.rich .after { color: var(--link); }',
+      ':root[data-theme="dark"] .body.rich { --box: #161618; }',
+      '@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .body.rich { --box: #161618; } }'
+    ].join('\n');
+    var st = document.createElement('style');
+    st.textContent = css;
+    document.head.appendChild(st);
+  })();
+
   function dateLabel(iso) {
     return iso ? iso.replace(/-/g, '.') : '';
   }
@@ -54,14 +156,7 @@
       summary.appendChild(el('div', 'subject', n.title));
       summary.appendChild(el('div', 'date', dateLabel(n.date)));
       details.appendChild(summary);
-      if (n.body) {
-        var body = el('div', 'body');
-        n.body.split('\n').forEach(function (line, idx) {
-          if (idx > 0) body.appendChild(document.createElement('br'));
-          appendLinked(body, line);
-        });
-        details.appendChild(body);
-      }
+      if (n.body) details.appendChild(formatBody(n.body));
       item.appendChild(details);
       root.appendChild(item);
     });
