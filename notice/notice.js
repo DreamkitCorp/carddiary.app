@@ -137,7 +137,6 @@
     notices.forEach(function (n, i) {
       var item = el('div', 'item');
       var details = el('details');
-      if (i === 0) details.open = true;
       var summary = el('summary');
       summary.appendChild(el('div', 'subject', n.title));
       summary.appendChild(el('div', 'date', dateLabel(n.date)));
