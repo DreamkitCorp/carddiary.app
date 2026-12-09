@@ -134,10 +134,9 @@
       root.appendChild(el('p', 'state', TEXT.empty));
       return;
     }
-    notices.forEach(function (n, i) {
+    notices.forEach(function (n) { // 모두 닫힌 채로 시작 (레인 2026-12-09)
       var item = el('div', 'item');
       var details = el('details');
-      if (i === 0) details.open = true;
       var summary = el('summary');
       summary.appendChild(el('div', 'subject', n.title));
       summary.appendChild(el('div', 'date', dateLabel(n.date)));
