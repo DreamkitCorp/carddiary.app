@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>Card Diary PRO 쿠폰</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <meta name="color-scheme" content="dark">
+    <meta property="og:title" content="Card Diary PRO 쿠폰 선물">
+    <meta property="og:description" content="1개월권 6개월 반값 쿠폰이 도착했어요">
+    <meta property="og:image" content="https://carddiary.dreamkit.me/og_img.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/icon/favicon-32x32.png">
+    <link rel="apple-touch-icon" href="/img/icon/apple-icon-180x180.png">
+    <!--
+      PRO 할인 쿠폰 선물 페이지 (레인 2026-12-13). 앱 쿠폰함의 [복사]·[선물하기] 가 이 주소를 보낸다: /c/?code=KR7Q4M
+      - [앱에서 쿠폰 열기] → carddiary://coupon?code=… → 앱이 PRO 화면 → 쿠폰함(번호 채움)까지 연다.
+      - [앱 설치하기] → 앱스토어. 설치 뒤 이 페이지로 돌아와 [앱에서 쿠폰 열기] 또는 번호 직접 입력.
+      - 쿠폰 확인·사용은 앱에서만(서버 웍스 /api/public/carddiary/coupons). 이 페이지는 번호만 보여 준다.
+    -->
+    <style>
+        :root { --bg: #1F262C; --card: #2A3138; --text: #fff; --sub: #9AA1A9; --dim: #6B737C; --yellow: #FFD60A; --ink: #1F262C; --blue: #2AA0FA; color-scheme: dark; }
+        * { box-sizing: border-box; }
+        html, body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif; -webkit-font-smoothing: antialiased; }
+        .wrap { max-width: 440px; margin: 0 auto; min-height: 100svh; padding: 18px 22px calc(28px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
+        .top { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; color: var(--text); text-decoration: none; }
+        .top img { width: 28px; height: 28px; border-radius: 8px; background: #fff; }
+        .hero { margin-top: 12vh; text-align: center; }
+        .gift { width: 56px; height: 56px; border-radius: 18px; background: rgba(255, 214, 10, .14); display: inline-flex; align-items: center; justify-content: center; }
+        h1 { font-size: 23px; line-height: 1.35; margin: 16px 0 0; letter-spacing: -.02em; word-break: keep-all; }
+        .ticket { position: relative; margin: 28px 0 0; background: var(--yellow); color: var(--ink); border-radius: 18px; padding: 20px 22px; overflow: hidden; }
+        .ticket::before, .ticket::after { content: ''; position: absolute; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; background: var(--bg); }
+        .ticket::before { left: -9px; } .ticket::after { right: -9px; }
+        .t-title { font-size: 19px; font-weight: 800; letter-spacing: -.01em; }
+        .t-code { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .code { font: 800 26px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .18em; }
+        .copy { font-family: inherit; font-size: 13px; font-weight: 700; line-height: 1; color: var(--ink); background: rgba(31, 38, 44, .1); border: 0; border-radius: 999px; padding: 9px 13px; cursor: pointer; }
+        .who { margin: 14px 0 0; font-size: 13px; color: var(--sub); text-align: center; word-break: keep-all; }
+        .actions { margin-top: auto; padding-top: 32px; display: grid; gap: 10px; }
+        .btn { display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 18px; font-size: 17px; font-weight: 800; text-decoration: none; }
+        .btn.primary { background: var(--blue); color: #fff; }
+        .btn.secondary { color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .22); font-weight: 700; }
+        .bad { color: var(--sub); text-align: center; margin-top: 18vh; font-size: 15px; }
+        .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: rgba(0, 0, 0, .8); color: #fff; font-size: 14px; font-weight: 600; padding: 10px 16px; border-radius: 18px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+        .toast.on { opacity: 1; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <a class="top" href="/"><img src="/img/icon/apple-icon-180x180.png" width="28" height="28" alt=""><span>Card Diary</span></a>
+    <main id="main"></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+    var ko = /^ko\b/i.test(navigator.language || '');
+    var T = ko ? {
+        title: '친구가 PRO 할인 쿠폰을<br>선물했어요',
+        item: '1개월권 6개월 반값',
+        copy: '복사', copied: '쿠폰 번호를 복사했어요',
+        who: '처음 구독하거나 구독이 끝난 분이 쓸 수 있어요',
+        open: '앱에서 쿠폰 열기', install: '앱 설치하기',
+        bad: '쿠폰 번호가 올바르지 않아요.'
+    } : {
+        title: 'A friend sent you<br>a PRO coupon',
+        item: '50% off monthly for 6 months',
+        copy: 'Copy', copied: 'Coupon code copied',
+        who: 'For new subscribers or those whose subscription has ended',
+        open: 'Open in the app', install: 'Get the app',
+        bad: 'This coupon code is not valid.'
+    };
+    document.documentElement.lang = ko ? 'ko' : 'en';
+    var raw = new URLSearchParams(location.search).get('code') || '';
+    var code = raw.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    var main = document.getElementById('main');
+    if (!/^[A-Z0-9]{6}$/.test(code)) { main.innerHTML = '<p class="bad">' + T.bad + '</p>'; return; }
+    var appStore = 'https://apps.apple.com/app/id1295506659';
+    var scheme = 'carddiary://coupon?code=' + code;
+    main.innerHTML =
+        '<section class="hero">' +
+            '<div class="gift" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFD60A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg></div>' +
+            '<h1>' + T.title + '</h1>' +
+        '</section>' +
+        '<div class="ticket"><div class="t-title">' + T.item + '</div>' +
+            '<div class="t-code"><span class="code" id="code">' + code + '</span><button class="copy" id="copy" type="button">' + T.copy + '</button></div></div>' +
+        '<p class="who">' + T.who + '</p>' +
+        '<div class="actions">' +
+            '<a class="btn primary" href="' + scheme + '">' + T.open + '</a>' +
+            '<a class="btn secondary" href="' + appStore + '">' + T.install + '</a>' +
+        '</div>';
+    var toast = document.getElementById('toast'), timer;
+    document.getElementById('copy').addEventListener('click', function () {
+        var done = function () { toast.textContent = T.copied; toast.classList.add('on'); clearTimeout(timer); timer = setTimeout(function () { toast.classList.remove('on'); }, 1800); };
+        if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, done); else done();
+    });
+})();
+</script>
+</body>
+</html>
