@@ -150,3 +150,5 @@ section.block { padding: 88px 0; }
   .feature, .help a, .store-btn { transition: none; }
   .sk { animation: none; }
 }
+/* 하위 페이지 머리줄의 언어 버튼은 흰 바탕이라, 첫 화면용 흰색 hover 대신 글자색으로 (2026-12-12) */
+.page-top .lang-btn:hover { color: var(--text); }

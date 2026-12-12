@@ -7,6 +7,26 @@
   var API = 'https://works.dreamkit.me/api/public/carddiary/notices';
   var root = document.getElementById('notice-items');
   var lang = (document.documentElement.lang || 'en').indexOf('ko') === 0 ? 'ko' : 'en';
+  /* 맨 위 머리줄: 홈은 같은 언어로, 언어 버튼은 반대 언어 공지 페이지로 (theme·app 등 주소 뒤 값은 그대로) */
+  (function linkTop() {
+    var q = new URLSearchParams(location.search);
+    var home = document.querySelector('.page-top a.home');
+    if (home) {
+      var hq = new URLSearchParams(q);
+      hq.set('lang', lang);
+      home.href = '/?' + hq.toString();
+    }
+    var btn = document.querySelector('.page-top .lang-btn');
+    if (btn) {
+      var other = lang === 'ko' ? 'en' : 'ko';
+      q.delete('lang');
+      var s = q.toString();
+      btn.href = '/notice/' + other + '/' + (s ? '?' + s : '');
+      btn.addEventListener('click', function () {
+        try { localStorage.setItem('site-lang', other); } catch (e) {}
+      });
+    }
+  })();
   var TEXT = {
     ko: { empty: '아직 공지사항이 없어요.', error: '공지사항을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.', retry: '다시 불러오기' },
     en: { empty: 'No notices yet.', error: "We couldn't load the notices. Please try again in a moment.", retry: 'Try again' },

@@ -7,9 +7,11 @@
     <meta name="color-scheme" content="light dark">
     <meta property="og:title" content="카드다이어리 - 공지사항">
     <meta property="og:description" content="카드다이어리 - 공지사항">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/icon/favicon-32x32.png">
+    <link rel="apple-touch-icon" href="/img/icon/apple-icon-180x180.png">
     <link rel="preconnect" href="https://fonts.gstatic.com">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
-    <script>try{var t=new URLSearchParams(location.search).get("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+    <script>try{var t=new URLSearchParams(location.search).get("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);if(new URLSearchParams(location.search).get("app")==="1")document.documentElement.classList.add("in-app");}catch(e){}</script>
     <style>
         /* 예전 carddiary.me 공지 페이지 모양 그대로 + 다크 모드 */
         :root { --bg: #fff; --text: #2B2B2B; --sub: #8c8c8c; --date: #b5b5b5; --line: #f1f1f1; --line-strong: #eaeaea; --link: #0a84ff; --box: #f6f7f9; --accent: #2D9FFA; }
@@ -49,11 +51,19 @@
         .state { font-size: 14px; color: var(--sub); padding: 28px 0; margin: 0; text-align: center; }
         .state.loading { letter-spacing: .2em; }
         .retry { font: inherit; color: var(--link); background: none; border: 0; padding: 4px; text-decoration: underline; cursor: pointer; }
+        /* 맨 위 로고·언어 선택 — 자주하는 질문(/faq/) 머리줄과 같은 모양 (2026-12-12) */
+        .page-top { display: flex; align-items: center; justify-content: space-between; margin: 18px 0 22px; }
+        .page-top a.home { display: flex; align-items: center; gap: 8px; color: var(--text); text-decoration: none; font-weight: 700; font-size: 15px; }
+        .page-top a.home img { width: 26px; height: 26px; border-radius: 7px; box-shadow: 0 0 0 1px var(--line-strong); background: #fff; }
+        .page-top .lang-btn { color: var(--sub); text-decoration: none; font-size: 14px; font-weight: 600; padding: 8px 10px; border-radius: 999px; }
+        .page-top .lang-btn:hover { color: var(--text); }
+        .in-app .page-top { display: none; }
         .copyright { font-size: 12px; color: var(--sub); margin-top: 20px; }
     </style>
 </head>
 <body>
     <div class="wrap">
+        <div class="page-top"><a class="home" href="/"><img src="/img/icon/apple-icon-180x180.png" width="26" height="26" alt=""><span>Card Diary</span></a><a class="lang-btn" href="/notice/en/" hreflang="en" lang="en">English</a></div>
         <h1 class="top_title">공지사항</h1>
         <div class="items" id="notice-items" aria-live="polite"></div>
         <div class="copyright">© <b>Dreamkit.</b> All rights reserved.</div>
