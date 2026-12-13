@@ -11,19 +11,52 @@
   var lang = (document.documentElement.lang || 'en').indexOf('ko') === 0 ? 'ko' : 'en';
   /*
    * 공지 글 언어 (2026-12-13 레인 '앱 지원 언어 전체로 번역'): 화면 글자(버튼 등)는 한국어·영어 두 가지 그대로,
-   * 공지 내용은 기기 언어 번역으로 받는다 (웍스가 그 언어 → English 번역 순으로 준다).
-   *   ?nl=ja 처럼 앱이 언어를 알려 주면 그것, 아니면 영어 페이지에서는 브라우저(앱 안 화면이면 기기) 언어.
-   *   영어 페이지에서 [English] 를 직접 눌러 왔으면(site-lang=en) 영어 그대로.
+   * 공지 내용은 고른 언어 번역으로 받는다 (웍스가 그 언어 → English 번역 순으로 준다).
+   * 오른쪽 위 셀렉트박스 (2026-12-13 레인): 번역을 준비한 모든 언어(앱 지원 35개)에서 고른다.
+   *   한국어 → /notice/ko/, English → /notice/en/, 그 밖 → /notice/en/?nl=<언어> (주소 그대로 공유·앱 링크 OK)
+   *   고르는 순서: 주소 ?nl= → 이 페이지에서 고른 언어(notice-lang) → [English]/English 고름(site-lang=en) → 브라우저(앱 안이면 기기) 언어
+   * 목록은 웍스 shared/carddiary-notices.ts NOTICE_TARGET_LANGS 와 같게 (데이컬러 사이트 notice.js 도 같은 목록).
    */
+  var LANGS = [
+    ['ko', '한국어'], ['en', 'English'], ['ja', '日本語'], ['zh-Hans', '简体中文'], ['zh-Hant', '繁體中文'],
+    ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch'], ['it', 'Italiano'], ['pt-BR', 'Português (Brasil)'],
+    ['ru', 'Русский'], ['nl', 'Nederlands'], ['pl', 'Polski'], ['tr', 'Türkçe'], ['vi', 'Tiếng Việt'],
+    ['th', 'ไทย'], ['id', 'Bahasa Indonesia'], ['ms', 'Bahasa Melayu'], ['hi', 'हिन्दी'], ['ar', 'العربية'],
+    ['he', 'עברית'], ['fa', 'فارسی'], ['uk', 'Українська'], ['cs', 'Čeština'], ['sk', 'Slovenčina'],
+    ['hu', 'Magyar'], ['ro', 'Română'], ['bg', 'Български'], ['hr', 'Hrvatski'], ['el', 'Ελληνικά'],
+    ['sv', 'Svenska'], ['da', 'Dansk'], ['fi', 'Suomi'], ['nn-NO', 'Norsk'], ['ca', 'Català']
+  ];
+  /* 기기·주소 언어 → 목록 언어 (웍스 noticeViewerLang 과 같은 규칙) */
+  function normLang(raw) {
+    var v = String(raw || '').trim().replace(/_/g, '-').toLowerCase();
+    if (!v) return 'en';
+    if (v.indexOf('ko') === 0) return 'ko';
+    if (v.indexOf('zh') === 0) return /hant|tw|hk|mo/.test(v) ? 'zh-Hant' : 'zh-Hans';
+    if (v.indexOf('pt') === 0) return 'pt-BR';
+    if (v === 'no' || v.indexOf('nb') === 0 || v.indexOf('nn') === 0 || v.indexOf('no-') === 0) return 'nn-NO';
+    var i;
+    for (i = 0; i < LANGS.length; i++) if (LANGS[i][0].toLowerCase() === v) return LANGS[i][0];
+    var base = v.split('-')[0];
+    if (base === 'iw') return 'he';
+    if (base === 'in') return 'id';
+    for (i = 0; i < LANGS.length; i++) if (LANGS[i][0].toLowerCase() === base) return LANGS[i][0];
+    return 'en';
+  }
+  var VALID = /^[A-Za-z]{2,3}([-_][A-Za-z0-9]{2,8})*$/;
   var contentLang = (function () {
     if (lang === 'ko') return 'ko';
     var forced = new URLSearchParams(location.search).get('nl');
-    if (forced && /^[A-Za-z]{2,3}([-_][A-Za-z0-9]{2,8})*$/.test(forced)) return forced;
-    try { if (localStorage.getItem('site-lang') === 'en') return 'en'; } catch (e) {}
+    if (forced && VALID.test(forced)) return forced;
+    try {
+      var picked = localStorage.getItem('notice-lang');
+      if (picked && picked !== 'ko' && VALID.test(picked)) return picked;
+      if (localStorage.getItem('site-lang') === 'en') return 'en';
+    } catch (e) {}
     var nav = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
     return /^ko/i.test(nav) ? 'en' : nav;
   })();
-  /* 맨 위 머리줄: 홈은 같은 언어로, 언어 버튼은 반대 언어 공지 페이지로 (theme·app 등 주소 뒤 값은 그대로) */
+  var shownLang = lang === 'ko' ? 'ko' : normLang(contentLang);
+  /* 맨 위 머리줄: 홈은 같은 언어로, 셀렉트박스는 고른 언어 공지 페이지로 (theme·app 등 주소 뒤 값은 그대로) */
   (function linkTop() {
     var q = new URLSearchParams(location.search);
     var home = document.querySelector('.page-top a.home');
@@ -32,16 +65,44 @@
       hq.set('lang', lang);
       home.href = '/?' + hq.toString();
     }
-    var btn = document.querySelector('.page-top .lang-btn');
-    if (btn) {
-      var other = lang === 'ko' ? 'en' : 'ko';
-      q.delete('lang');
-      var s = q.toString();
-      btn.href = '/notice/' + other + '/' + (s ? '?' + s : '');
-      btn.addEventListener('click', function () {
-        try { localStorage.setItem('site-lang', other); } catch (e) {}
-      });
-    }
+    var select = document.querySelector('.page-top .lang-select');
+    if (!select) return;
+    LANGS.forEach(function (l) {
+      var opt = document.createElement('option');
+      opt.value = l[0];
+      opt.textContent = l[1];
+      opt.lang = l[0];
+      if (l[0] === shownLang) opt.selected = true;
+      select.appendChild(opt);
+    });
+    /* 셀렉트박스 폭 = 고른 언어 이름 폭 (가장 긴 언어 이름에 맞춰 넓어지지 않게) */
+    (function fitWidth() {
+      var probe = document.createElement('span');
+      var cs = getComputedStyle(select);
+      probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:' + cs.font;
+      probe.textContent = select.options[select.selectedIndex].textContent;
+      document.body.appendChild(probe);
+      var w = probe.getBoundingClientRect().width;
+      document.body.removeChild(probe);
+      select.style.width = Math.ceil(w + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 2) + 'px';
+      if (document.fonts && document.fonts.ready && !fitWidth.done) { fitWidth.done = true; document.fonts.ready.then(fitWidth); }
+    })();
+    select.addEventListener('change', function () {
+      var code = select.value;
+      var toKo = code === 'ko';
+      var nq = new URLSearchParams(location.search);
+      nq.delete('lang');
+      nq.delete('nl');
+      /* 한국어 ↔ 다른 언어로 건너가면 글 id 가 달라 ?id= 는 뺀다 (영어권 안에서는 같은 id) */
+      if (toKo !== (lang === 'ko')) nq.delete('id');
+      if (!toKo && code !== 'en') nq.set('nl', code);
+      try {
+        localStorage.setItem('notice-lang', code);
+        localStorage.setItem('site-lang', toKo ? 'ko' : 'en');
+      } catch (e) {}
+      var s = nq.toString();
+      location.href = '/notice/' + (toKo ? 'ko' : 'en') + '/' + (s ? '?' + s : '');
+    });
   })();
   var TEXT = {
     ko: { empty: '아직 공지사항이 없어요.', error: '공지사항을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.', retry: '다시 불러오기' },
