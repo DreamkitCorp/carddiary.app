@@ -58,6 +58,12 @@
         .page-top .lang-btn { color: var(--sub); text-decoration: none; font-size: 14px; font-weight: 600; padding: 8px 10px; border-radius: 999px; }
         .page-top .lang-btn:hover { color: var(--text); }
         .in-app .page-top { display: none; }
+        /* 글 하나 바로 열기(?id=)·링크 복사 (2026-12-13) */
+        .item { scroll-margin-top: 16px; transition: background-color .8s, box-shadow .8s; }
+        .item.target { background: var(--box); box-shadow: 0 0 0 12px var(--box); border-radius: 4px; }
+        .copy-link { font: inherit; font-size: 13px; color: var(--sub); background: none; border: 1px solid var(--line-strong); border-radius: 999px; padding: 5px 12px; cursor: pointer; margin-top: 4px; }
+        .copy-link:hover { color: var(--text); }
+        .copy-link.done { color: var(--accent); border-color: var(--accent); }
         .copyright { font-size: 12px; color: var(--sub); margin-top: 20px; }
     </style>
 </head>
