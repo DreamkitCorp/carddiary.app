@@ -26,7 +26,7 @@ window.FAQ = {
       ["PDF로 내보낼 때 앱이 꺼져요.", "일기가 많아 PDF 파일이 너무 커질 때 생겨요. 설정 › 내보내기 · 휴지통 › 내보내기 (txt, pdf)에서 기간을 1년이나 한 달 단위로 나눠서 내보내 주세요."]
     ]},
     { t: "사진 · 동영상", q: [
-      ["사진과 동영상은 몇 개까지 넣을 수 있나요?", "무료는 일기 하나에 사진 3장까지, PRO는 사진과 동영상을 합쳐 30개까지 넣을 수 있어요."],
+      ["사진과 동영상은 몇 개까지 넣을 수 있나요?", "무료는 일기 하나에 사진 3장까지, PRO는 사진과 동영상을 합쳐 20개까지 넣을 수 있어요."],
       ["동영상이 안 골라져요.", "동영상은 PRO에서 쓸 수 있고, 3분 이하만 넣을 수 있어요. 더 긴 영상은 사진 앱에서 길이를 자른 뒤 다시 골라 주세요.\n720p보다 큰 영상은 용량을 아끼려고 720p로 줄여서 저장해요. 사진·동영상은 내 iCloud 공간을 써요."]
     ]},
     { t: "글꼴 · 꾸미기", q: [
@@ -34,7 +34,7 @@ window.FAQ = {
       ["월 카드에 사진이나 색을 넣고 싶어요.", "월 카드 오른쪽 아래의 ··· 버튼을 누른 뒤 '사진' 또는 '컬러'를 골라요. 모든 월 카드의 기본 색은 설정 › 꾸미기 › 월 카드 기본 색상에서 바꿀 수 있어요.", "/faq/img/month-card.png"]
     ]},
     { t: "PRO · 결제", q: [
-      ["PRO는 무엇이 다른가요?", "일기 하나에 사진·동영상 30개, 동영상 첨부, 다양한 글꼴, 다크 모드, 11가지 감정 아이콘, 비밀번호 잠금, PDF·TXT 내보내기, 태그·장소 무제한, 현재 날씨·위치 넣기 등을 쓸 수 있어요.\nPRO는 월간·연간 구독으로 이용할 수 있고, 가격은 앱의 설정 › PRO 기능에서 볼 수 있어요. 이미 평생 이용권을 구매하신 분은 지금처럼 계속 PRO를 쓰실 수 있어요."],
+      ["PRO는 무엇이 다른가요?", "일기 하나에 사진·동영상 20개, 동영상 첨부, 다양한 글꼴, 다크 모드, 11가지 감정 아이콘, 비밀번호 잠금, PDF·TXT 내보내기, 태그·장소 무제한, 현재 날씨·위치 넣기 등을 쓸 수 있어요.\nPRO는 월간·연간 구독으로 이용할 수 있고, 가격은 앱의 설정 › PRO 기능에서 볼 수 있어요. 이미 평생 이용권을 구매하신 분은 지금처럼 계속 PRO를 쓰실 수 있어요."],
       ["다른 기기나 새 휴대폰에서 PRO를 쓰고 싶어요.", "같은 Apple 계정이라면 한 번 결제로 모든 기기에서 쓸 수 있어요. 새 기기에서 설정 › PRO 기능을 열고 '구매 복원'을 눌러 주세요."],
       ["구독을 해지하고 싶어요.", "구독은 아이폰 설정 › [내 이름] › 구독에서 바꾸거나 해지할 수 있어요. 해지해도 이미 결제한 기간이 끝날 때까지는 PRO를 쓸 수 있어요."],
       ["결제가 잘못됐어요. (이중 결제·환불)", "결제는 애플이 관리해서 저희가 내역을 볼 수 없어요. reportaproblem.apple.com 에서 환불을 요청하거나 애플 고객센터(080-333-4000)에 문의해 주세요."]
@@ -63,7 +63,7 @@ window.FAQ = {
       ["The app closes while exporting a PDF.", "This happens when the PDF gets too large. In Settings › Export · Trash › Export (txt, pdf), export one year or one month at a time."]
     ]},
     { t: "Photos & videos", q: [
-      ["How many photos and videos can I add?", "Free: up to 3 photos per entry. PRO: up to 30 photos and videos combined per entry."],
+      ["How many photos and videos can I add?", "Free: up to 3 photos per entry. PRO: up to 20 photos and videos combined per entry."],
       ["I can't pick a video.", "Videos are a PRO feature, up to 3 minutes each. Trim longer videos in the Photos app first.\nVideos larger than 720p are saved at 720p to save space. Photos and videos use your own iCloud storage."]
     ]},
     { t: "Fonts & styling", q: [
@@ -71,7 +71,7 @@ window.FAQ = {
       ["How do I add a photo or color to a month card?", "Tap the ··· button at the bottom right of the month card, then choose Photo or Color. To change the default color of every month card, go to Settings › Customization › Default color of monthly card.", "/faq/img/month-card.png"]
     ]},
     { t: "PRO & payments", q: [
-      ["What do I get with PRO?", "Up to 30 photos and videos per entry, video attachments, more fonts, Dark Mode, 11 mood icons, passcode lock, PDF/TXT export, unlimited tags and places, current weather and location, and more.\nPRO is available as a monthly or yearly subscription. See prices in Settings › PRO Features. If you already bought Lifetime, you keep PRO as before."],
+      ["What do I get with PRO?", "Up to 20 photos and videos per entry, video attachments, more fonts, Dark Mode, 11 mood icons, passcode lock, PDF/TXT export, unlimited tags and places, current weather and location, and more.\nPRO is available as a monthly or yearly subscription. See prices in Settings › PRO Features. If you already bought Lifetime, you keep PRO as before."],
       ["How do I use PRO on another device?", "One purchase works on every device with the same Apple Account. On the new device, open Settings › PRO Features and tap 'Restore Purchase'."],
       ["How do I cancel my subscription?", "Manage or cancel your subscription in iPhone Settings › [your name] › Subscriptions. You keep PRO until the end of the period you've paid for."],
       ["I was charged incorrectly or want a refund.", "Payments are handled by Apple, so we can't see them. Request a refund at reportaproblem.apple.com or contact Apple Support."]
