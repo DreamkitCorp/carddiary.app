@@ -2,6 +2,8 @@
  * 카드 다이어리 공지사항 — 웍스 어드민(works.dreamkit.me/carddiary/admin)에서 게시한 공지를 읽어 보여 준다.
  * 앱 설정 '공지사항'이 이 페이지(/notice/ko/, /notice/en/)를 연다. 공지를 고치면 1분 안에 바뀐다.
  * 글은 textContent 로만 넣는다 (HTML 을 해석하지 않음). https:// 주소는 링크, **굵게**, 글머리(·)는 박스 목록으로 그린다.
+ * 글마다 고유 주소 (2026-12-13): /notice/ko/?id=<공지 id> 로 열면 그 글이 펼쳐진 채 맨 위로 온다 (앱 PRO 화면 가격 안내 버튼 등).
+ *   글을 펼치면 주소창도 ?id= 로 바뀌고, 펼친 글 아래 '링크 복사' 로 그 글 주소를 복사한다.
  */
 (function () {
   var API = 'https://works.dreamkit.me/api/public/carddiary/notices';
@@ -28,8 +30,8 @@
     }
   })();
   var TEXT = {
-    ko: { empty: '아직 공지사항이 없어요.', error: '공지사항을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.', retry: '다시 불러오기' },
-    en: { empty: 'No notices yet.', error: "We couldn't load the notices. Please try again in a moment.", retry: 'Try again' },
+    ko: { empty: '아직 공지사항이 없어요.', error: '공지사항을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.', retry: '다시 불러오기', copy: '링크 복사', copied: '링크를 복사했어요' },
+    en: { empty: 'No notices yet.', error: "We couldn't load the notices. Please try again in a moment.", retry: 'Try again', copy: 'Copy link', copied: 'Link copied' },
   }[lang];
 
   function el(tag, cls, text) {
@@ -148,23 +150,92 @@
     return body;
   }
 
+  /* 주소의 ?id= (글 하나 바로 열기) */
+  var wantId = new URLSearchParams(location.search).get('id');
+
+  /* 지금 주소에서 id 만 바꾼 주소 (theme·app 등은 그대로) */
+  function urlWithId(id) {
+    var q = new URLSearchParams(location.search);
+    if (id) q.set('id', id); else q.delete('id');
+    var s = q.toString();
+    return location.pathname + (s ? '?' + s : '');
+  }
+
+  /* 공유용 주소: 앱 전용 값(theme·app)은 빼고 id 만 */
+  function shareUrl(id) {
+    return location.origin + location.pathname + '?id=' + encodeURIComponent(id);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      var t = document.createElement('textarea');
+      t.value = text;
+      t.setAttribute('readonly', '');
+      t.style.position = 'fixed';
+      t.style.opacity = '0';
+      document.body.appendChild(t);
+      t.select();
+      try { document.execCommand('copy') ? resolve() : reject(); } catch (e) { reject(e); }
+      document.body.removeChild(t);
+    });
+  }
+
+  function linkButton(id) {
+    var btn = el('button', 'copy-link', TEXT.copy);
+    btn.type = 'button';
+    btn.addEventListener('click', function () {
+      copyText(shareUrl(id)).then(function () {
+        btn.textContent = TEXT.copied;
+        btn.classList.add('done');
+        setTimeout(function () { btn.textContent = TEXT.copy; btn.classList.remove('done'); }, 1800);
+      }, function () {});
+    });
+    return btn;
+  }
+
   function render(notices) {
     root.innerHTML = '';
     if (!notices.length) {
       root.appendChild(el('p', 'state', TEXT.empty));
       return;
     }
+    var target = null;
     notices.forEach(function (n, i) {
       var item = el('div', 'item');
+      if (n.id) item.id = 'notice-' + n.id;
       var details = el('details');
       var summary = el('summary');
       summary.appendChild(el('div', 'subject', n.title));
       summary.appendChild(el('div', 'date', dateLabel(n.date)));
       details.appendChild(summary);
-      if (n.body) details.appendChild(renderBody(n.body));
+      if (n.body) {
+        var body = renderBody(n.body);
+        if (n.id) body.appendChild(linkButton(n.id));
+        details.appendChild(body);
+      }
+      if (n.id) {
+        details.addEventListener('toggle', function () {
+          var cur = new URLSearchParams(location.search).get('id');
+          if (details.open) history.replaceState(null, '', urlWithId(n.id));
+          else if (cur === n.id) history.replaceState(null, '', urlWithId(null));
+        });
+      }
+      if (wantId && n.id === wantId) {
+        details.open = true;
+        item.classList.add('target');
+        target = item;
+      }
       item.appendChild(details);
       root.appendChild(item);
     });
+    if (target) {
+      /* 머리줄 아래로 맞춰 그 글이 맨 위에 오게 */
+      requestAnimationFrame(function () {
+        target.scrollIntoView({ block: 'start' });
+        setTimeout(function () { target.classList.remove('target'); }, 2400);
+      });
+    }
   }
 
   function load() {
