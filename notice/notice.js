@@ -9,6 +9,20 @@
   var API = 'https://works.dreamkit.me/api/public/carddiary/notices';
   var root = document.getElementById('notice-items');
   var lang = (document.documentElement.lang || 'en').indexOf('ko') === 0 ? 'ko' : 'en';
+  /*
+   * 공지 글 언어 (2026-12-13 레인 '앱 지원 언어 전체로 번역'): 화면 글자(버튼 등)는 한국어·영어 두 가지 그대로,
+   * 공지 내용은 기기 언어 번역으로 받는다 (웍스가 그 언어 → English 번역 순으로 준다).
+   *   ?nl=ja 처럼 앱이 언어를 알려 주면 그것, 아니면 영어 페이지에서는 브라우저(앱 안 화면이면 기기) 언어.
+   *   영어 페이지에서 [English] 를 직접 눌러 왔으면(site-lang=en) 영어 그대로.
+   */
+  var contentLang = (function () {
+    if (lang === 'ko') return 'ko';
+    var forced = new URLSearchParams(location.search).get('nl');
+    if (forced && /^[A-Za-z]{2,3}([-_][A-Za-z0-9]{2,8})*$/.test(forced)) return forced;
+    try { if (localStorage.getItem('site-lang') === 'en') return 'en'; } catch (e) {}
+    var nav = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
+    return /^ko/i.test(nav) ? 'en' : nav;
+  })();
   /* 맨 위 머리줄: 홈은 같은 언어로, 언어 버튼은 반대 언어 공지 페이지로 (theme·app 등 주소 뒤 값은 그대로) */
   (function linkTop() {
     var q = new URLSearchParams(location.search);
@@ -242,7 +256,7 @@
     root.setAttribute('aria-busy', 'true');
     root.innerHTML = '';
     root.appendChild(el('p', 'state loading', '…'));
-    fetch(API + '?lang=' + lang, { credentials: 'omit' })
+    fetch(API + '?lang=' + encodeURIComponent(contentLang), { credentials: 'omit' })
       .then(function (res) {
         if (!res.ok) throw new Error(String(res.status));
         return res.json();
