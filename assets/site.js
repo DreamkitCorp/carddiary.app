@@ -1,6 +1,6 @@
 /* 공통: 언어(ko/en)·테마·앱 안 보기 (2026-12-02)
  *  ?lang=ko|en   언어 고정 (없으면 기기 언어, 한국어가 아니면 영어)
- *  ?theme=dark|light  앱이 다크 모드 설정을 알려 줄 때
+ *  ?theme=…      예전 앱이 다크 모드 설정을 붙여 보냄 — 사이트는 다크 모드가 없어 무시하고, 링크에만 그대로 이어 붙인다 (2026-12-14)
  *  ?app=1        앱 안 사파리 화면 — 머리줄(홈 링크)을 숨긴다
  * 글은 각 페이지의 window.I18N = { ko: {...}, en: {...} } 에서 data-i18n 키로 넣는다 (textContent 만).
  *
@@ -13,7 +13,7 @@
   var q = new URLSearchParams(location.search);
   var root = document.documentElement;
   var theme = q.get('theme');
-  if (theme === 'dark' || theme === 'light') root.setAttribute('data-theme', theme);
+  root.setAttribute('data-theme', 'light'); /* 다크 모드 없음 (레인 2026-12-14) */
   if (q.get('app') === '1') root.classList.add('in-app');
 
   var MULTI = !!window.SITE_I18N_SRC;

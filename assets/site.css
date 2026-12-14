@@ -15,12 +15,7 @@
   --max: 1080px;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0b0b0d; --text: #f3f3f5; --sub: #9b9fa7; --line: #222327; --card: #16171a; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] { --bg: #0b0b0d; --text: #f3f3f5; --sub: #9b9fa7; --line: #222327; --card: #16171a; color-scheme: dark; }
+/* 다크 모드 없음: 기기·앱이 다크 모드여도 늘 흰 바탕 (레인 2026-12-14) */
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
