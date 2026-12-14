@@ -54,6 +54,17 @@ img { display: block; max-width: 100%; }
   opacity: 0.55; pointer-events: none;
 }
 .hero > .wrap { position: relative; }
+/* 메인 비주얼: 아이폰·아이패드 실사 목업 (가장자리가 #000 이라 배경과 이어진다) */
+.hero:has(.hero-visual) { padding-bottom: 24px; }
+.hero:has(.hero-visual)::before { display: none; }
+.hero-visual { display: block; position: relative; max-width: 1280px; margin: 40px auto 0; }
+.hero-visual img { display: block; width: 100%; height: auto; }
+/* 흰 첫 화면 (카드 다이어리, 레인 12-14) — 메인 비주얼 가장자리가 #fff */
+.hero.is-light { --hero-bg: #ffffff; --hero-text: #111214; --hero-sub: #6b6f76; }
+.site-header.is-light { --hero-text: #111214; --hero-sub: #6b6f76; }
+.hero.is-light .app-icon { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12); }
+.hero.is-light .store-btn { background: #111214; color: #fff; }
+.hero.is-light .store-btn:hover { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); }
 .app-icon { width: 96px; height: 96px; border-radius: 22px; margin: 0 auto 28px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35); background: #fff; }
 .hero h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.15; letter-spacing: -0.03em; margin: 0 auto 18px; max-width: 14em; font-weight: 800; }
 .hero p.lead { font-size: clamp(16px, 2.2vw, 19px); color: var(--hero-sub); margin: 0 auto 36px; max-width: 30em; }
@@ -138,6 +149,7 @@ section.block { padding: 88px 0; }
   .nav .hide-sm { display: none; }
   .hero { padding: 118px 0 76px; }
   .app-icon { width: 84px; height: 84px; border-radius: 19px; }
+  .hero-visual { margin-top: 28px; }
   section.block { padding: 64px 0; }
   .features { grid-template-columns: 1fr; gap: 12px; }
   .feature { padding: 20px; display: grid; grid-template-columns: 44px 1fr; column-gap: 16px; align-items: start; }

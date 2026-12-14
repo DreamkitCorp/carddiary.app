@@ -6,7 +6,7 @@
   <title>카드 다이어리 Card Diary — 카드에 하루를 적어요</title>
   <meta name="description" content="Card Diary - Pretty journal. Write your day on a card.">
   <meta name="google-site-verification" content="aEuVsUFm21dc1iL-pty2fXhRADUENpuQPXI8Kda_M20">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#ffffff">
   <link rel="canonical" href="https://carddiary.dreamkit.me/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Card Diary">
@@ -79,7 +79,7 @@
   <script src="/assets/site.js"></script>
 </head>
 <body>
-  <header class="site-header">
+  <header class="site-header is-light">
     <div class="wrap">
       <a class="brand" href="/"><img src="/img/icon/app_icon.png" width="30" height="30" alt="">Card Diary</a>
       <nav class="nav">
@@ -91,7 +91,7 @@
   </header>
 
   <main>
-    <section class="hero">
+    <section class="hero is-light">
       <div class="wrap">
         <img class="app-icon" src="/img/icon/app_icon.png" width="96" height="96" alt="Card Diary" fetchpriority="high">
         <h1 data-i18n="hero_title">카드 한 장에 오늘을 적어요</h1>
@@ -103,6 +103,10 @@
           </a>
         </div>
       </div>
+      <picture class="hero-visual">
+        <source media="(max-width: 640px)" srcset="/assets/hero/hero-c-white-mobile-900.webp" width="900" height="1125">
+        <img src="/assets/hero/hero-c-white-1440.webp" srcset="/assets/hero/hero-c-white-1440.webp 1440w, /assets/hero/hero-c-white-2400.webp 2400w" sizes="(max-width: 1280px) 100vw, 1280px" width="1440" height="811" alt="아이폰과 아이패드에 보이는 카드 다이어리 화면" fetchpriority="high" decoding="async">
+      </picture>
     </section>
 
     <section class="block" id="features">
