@@ -1,9 +1,12 @@
 /* 카드 다이어리 자주하는 질문 (한국어 2026-12-14 최신화 — 앱 최신 코드·설정 메뉴 이름 기준. 특정 버전 전용 묶음은 두지 않고 내용을 최신으로 고친다)
- * /faq/ko/ 와 /faq/en/ 이 같이 쓴다. 언어는 assets/site.js 가 정한다(?lang, 오른쪽 위 버튼, 기기 언어).
+ * 한국어 글은 이 파일, 다른 34개 언어는 /faq/l10n/<언어>.js (2026-12-14 레인 컨펌 뒤 번역, 앱 메뉴 이름은 앱 lproj 그대로).
+ *   한국어를 고치면 l10n 도 같이 고친다 (클라우드 스레드가 /tmp/build.py 로 만들었음 — 같은 모양 { ui, faq } 로 손으로 고쳐도 된다).
+ * 언어 고르기 = 공지사항(notice/notice.js)과 같은 규칙 (2026-12-14 레인 '공지사항쪽과 맞춰서'):
+ *   /faq/ko/ 는 한국어, /faq/en/ 은 주소 ?nl= → 고른 언어(localStorage notice-lang, 공지와 같이 씀) → site-lang=en → 기기 언어(한국어면 영어).
+ *   오른쪽 위 셀렉트박스: 한국어 → /faq/ko/, English → /faq/en/, 그 밖 → /faq/en/?nl=<언어>. 아랍어·히브리어·페르시아어는 오른쪽→왼쪽(dir=rtl).
  * 묶음마다 { t: 묶음 이름, q: [[질문, 답, (그림)], …] }. 답 안의 줄바꿈은 \n.
  * 그림: "/faq/img/x.png" 처럼 주소를 쓰면 그대로, "@이름"(또는 그 배열)이면 앱 화면 캡처 /faq/img/{화면 언어}/이름.webp.
- *   화면 언어 = 한국어 페이지는 ko, 그 밖에는 기기 언어가 일본어 ja·중국어 간체 zh-Hans·번체 zh-Hant 면 그 언어, 나머지는 en.
- *   ja·zh 그림이 없으면 en 으로 대신 보여 주고, 그림이 없으면 숨긴다.
+ *   화면 언어 = 글 언어가 ko·ja·zh-Hans·zh-Hant 면 그 언어, 나머지는 en. ja·zh 그림이 없으면 en 으로 대신, 그것도 없으면 숨긴다.
  * 화면 이름은 앱 설정 메뉴 이름과 같게 쓴다 (설정 › 데이터 관리 › iCloud 동기화 등). */
 window.FAQ = {
   ko: [
@@ -41,7 +44,7 @@ window.FAQ = {
     { t: "꾸미기 · 글꼴", q: [
       ["글꼴을 바꾸려는데 '받기'가 나와요.", "앱 용량을 줄이려고 꾸밈 글꼴은 처음부터 앱에 넣지 않고, 고를 때 받아요. 설정 › 꾸미기 › 폰트 스타일에서 글꼴을 받아 주세요.\n받기와 모양 미리 보기는 누구나 할 수 있고, 일기에 적용하는 건 PRO 기능이에요. 받은 글꼴은 그 기기에만 저장돼서 새 기기에서는 다시 받아 주세요.", "@fonts"],
       ["내가 가진 글꼴을 쓰고 싶어요.", "설정 › 꾸미기 › 폰트 스타일에서 '내 글꼴 추가'를 누르고, 파일 앱에 있는 글꼴 파일(.ttf, .otf)을 골라 주세요. 적용은 PRO 기능이에요."],
-      ["월 카드에 사진이나 색을 넣고 싶어요.", "월 카드 오른쪽 아래의 ··· 버튼을 누른 뒤 '사진' 또는 '컬러'를 골라요. 모든 월 카드의 기본 색은 설정 › 꾸미기 › 월 카드 기본 색상에서 바꿀 수 있어요.", "@month-card"]
+      ["월 카드에 사진이나 색을 넣고 싶어요.", "월 카드 오른쪽 아래의 ··· 버튼을 누른 뒤 '사진' 또는 '색상'를 골라요. 모든 월 카드의 기본 색은 설정 › 꾸미기 › 월 카드 기본 색상에서 바꿀 수 있어요.", "@month-card"]
     ]},
     { t: "잠금", q: [
       ["일기에 잠금을 걸고 싶어요.", "설정 › 잠금에서 켤 수 있어요. Face ID·Touch ID 잠금은 무료, 비밀번호 잠금은 PRO 기능이에요.", "@lock"],
@@ -53,67 +56,61 @@ window.FAQ = {
       ["구독을 해지하고 싶어요.", "구독은 아이폰 설정 › [내 이름] › 구독에서 바꾸거나 해지할 수 있어요. 해지해도 이미 결제한 기간이 끝날 때까지는 PRO를 쓸 수 있어요."],
       ["결제가 잘못됐어요. (이중 결제·환불)", "결제는 애플이 관리해서 저희가 내역을 볼 수 없어요. reportaproblem.apple.com 에서 환불을 요청하거나 애플 고객센터(080-333-4000)에 문의해 주세요."]
     ]}
-  ],
-  en: [
-    { t: "What's new in 12.0", q: [
-      ["I can't see the update.", "Card Diary 12.0 requires iOS 26 or later. Update iOS first in iPhone Settings › General › Software Update.\nIf you stay on an older iOS, you can keep using your current version, and your entries stay safe in iCloud."],
-      ["What happens to my old entries?", "They stay. Just update from the App Store without deleting the app, and your entries, photos and settings carry over.\nFor extra peace of mind, make a backup file in Settings › Backup / Restore before updating."],
-      ["The Settings menu changed. Where is everything?", "From 12.0, Settings is grouped into cards:\n· PRO Features\n· iCloud Sync · Backup / Restore · Export · Trash\n· Customization (font, month card color, writing, photos & videos) · Dark Mode · Lock · Reminder · Language\n· 1:1 Q&A · HELP · App Store Review · Notice · Card Diary Info"],
-      ["How do I find an old entry?", "Tap the magnifying glass at the top of Home to open Search. Search by title, text, date, place or tag. Dates like 'March 2024', 'March 15' or 'Saturday' work too, and you can narrow it down by period."],
-      ["How do I add a Home Screen widget?", "Touch and hold an empty area of the Home Screen, tap Edit › Add Widget, then choose Card Diary. 'On This Day' shows entries from the same date in past years, and 'Memories' brings back a random old entry. Widgets are free.\nWith app lock on, widget photos are blurred and titles hidden."],
-      ["Can I use it on iPad or Mac?", "Yes. Get Card Diary from the App Store on iPad and on Apple silicon Macs (macOS 26 or later). With the same Apple Account, your entries sync through iCloud."]
-    ]},
-    { t: "iCloud Backup & Sync", q: [
-      ["How does iCloud backup and sync work?", "There's nothing to turn on. If your iPhone is signed in to iCloud, your entries, photos and videos are saved to your own iCloud automatically and kept in sync on devices with the same Apple Account.\nTap Settings › iCloud Sync to see when it last synced. If you leave the app while syncing, it keeps going and shows progress on the Lock Screen."],
-      ["Is it free?", "Yes. iCloud backup and sync in Card Diary is free, even without PRO.\nYour diary uses your own iCloud storage (5 GB free from Apple), so you may need an iCloud+ plan if you run out of space."],
-      ["How many devices can I use?", "There's no limit. Every iPhone, iPad and Mac signed in to the same Apple Account stays in sync."],
-      ["I changed phones or reinstalled the app.", "Sign in with the same Apple Account as before and open the app. Your entries download from iCloud automatically, and the progress (%) appears at the top of the screen.\nLots of entries and photos can take a while. Photos may show as grey boxes until they arrive, so wait on Wi-Fi."],
-      ["Sync isn't working.", "Please check:\n· Your iPhone is signed in to iCloud with the same Apple Account you used before\n· 'Card Diary' and 'iCloud Drive' are on in iPhone Settings › [your name] › iCloud\n· You have iCloud storage left (syncing pauses when it's full)\nThen tap Settings › iCloud Sync in the app and choose Sync Now."],
-      ["Can I get a deleted entry back?", "Deleted entries go to the Trash first. Restore or permanently delete them in Settings › Export · Trash › Trash.\nDeleting from the Trash removes entries from this device and iCloud. Other devices' Trash stays as it is."],
-      ["Can anyone else read my diary?", "No. Your entries are stored only on your devices and in your private iCloud, so no one, including our team, can read them.\nThat also means we can't recover them for you. Make a backup file now and then."]
-    ]},
-    { t: "Backup & export", q: [
-      ["How do I make and restore a backup file?", "Go to Settings › Backup / Restore and tap 'Create backup file' to make a .zip file. Move it somewhere safe such as iCloud Drive.\nTo restore, choose your saved backup file on the same screen. You can also import backups from Day One and Journey."],
-      ["The app closes while exporting a PDF.", "This happens when the PDF gets too large. In Settings › Export · Trash › Export (txt, pdf), export one year or one month at a time."]
-    ]},
-    { t: "Photos & videos", q: [
-      ["How many photos and videos can I add?", "Free: up to 3 photos per entry. PRO: up to 20 photos and videos combined per entry."],
-      ["I can't pick a video.", "Videos are a PRO feature, up to 3 minutes each. Trim longer videos in the Photos app first.\nVideos larger than 720p are saved at 720p to save space. Photos and videos use your own iCloud storage."]
-    ]},
-    { t: "Fonts & styling", q: [
-      ["A font shows a download button.", "To keep the app small, decorative fonts aren't built in. You download them when you choose them. Pick a font in Settings › Customization › Font style and download it. You can preview each font before downloading.\nWi-Fi or cellular both work. Fonts are saved on that device only, so download them again on a new device."],
-      ["How do I add a photo or color to a month card?", "Tap the ··· button at the bottom right of the month card, then choose Photo or Color. To change the default color of every month card, go to Settings › Customization › Default color of monthly card.", "/faq/img/month-card.png"]
-    ]},
-    { t: "PRO & payments", q: [
-      ["What do I get with PRO?", "Up to 20 photos and videos per entry, video attachments, more fonts, Dark Mode, 11 mood icons, passcode lock, PDF/TXT export, unlimited tags and places, current weather and location, and more.\nPRO is available as a monthly or yearly subscription. See prices in Settings › PRO Features. If you already bought Lifetime, you keep PRO as before."],
-      ["How do I use PRO on another device?", "One purchase works on every device with the same Apple Account. On the new device, open Settings › PRO Features and tap 'Restore Purchase'."],
-      ["How do I cancel my subscription?", "Manage or cancel your subscription in iPhone Settings › [your name] › Subscriptions. You keep PRO until the end of the period you've paid for."],
-      ["I was charged incorrectly or want a refund.", "Payments are handled by Apple, so we can't see them. Request a refund at reportaproblem.apple.com or contact Apple Support."]
-    ]}
   ]
 };
-window.I18N = {
-  ko: { _title: "카드 다이어리 - 자주하는 질문", title: "자주하는 질문", contact_t: "답을 찾지 못하셨나요?", contact_d: "앱의 설정 › 1:1 문의로 남겨 주시면 확인 후 답변 드릴게요. 답변은 같은 화면의 '내 문의 내역'에서 볼 수 있고, 앱을 다시 설치해도 그대로 남아 있어요.", back: "Card Diary" },
-  en: { _title: "Card Diary - FAQ", title: "FAQ", contact_t: "Didn't find your answer?", contact_d: "Send us a message from Settings › 1:1 Q&A · HELP › 1:1 Q&A in the app. You'll find our reply under 'My inquiries' on the same screen, even after reinstalling the app.", back: "Card Diary" }
-};
+window.FAQ_KO_UI = { _title: "카드 다이어리 - 자주하는 질문", title: "자주하는 질문", contact_t: "답을 찾지 못하셨나요?", contact_d: "앱의 설정 › 1:1 문의로 남겨 주시면 확인 후 답변 드릴게요. 답변은 같은 화면의 '내 문의 내역'에서 볼 수 있고, 앱을 다시 설치해도 그대로 남아 있어요." };
 (function () {
+  var root = document.documentElement;
+  var page = (root.lang || 'en').indexOf('ko') === 0 ? 'ko' : 'en';
+  /* 목록·규칙은 notice/notice.js 와 같게 (웍스 NOTICE_TARGET_LANGS) */
+  var LANGS = [
+    ['ko', '한국어'], ['en', 'English'], ['ja', '日本語'], ['zh-Hans', '简体中文'], ['zh-Hant', '繁體中文'],
+    ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch'], ['it', 'Italiano'], ['pt-BR', 'Português (Brasil)'],
+    ['ru', 'Русский'], ['nl', 'Nederlands'], ['pl', 'Polski'], ['tr', 'Türkçe'], ['vi', 'Tiếng Việt'],
+    ['th', 'ไทย'], ['id', 'Bahasa Indonesia'], ['ms', 'Bahasa Melayu'], ['hi', 'हिन्दी'], ['ar', 'العربية'],
+    ['he', 'עברית'], ['fa', 'فارسی'], ['uk', 'Українська'], ['cs', 'Čeština'], ['sk', 'Slovenčina'],
+    ['hu', 'Magyar'], ['ro', 'Română'], ['bg', 'Български'], ['hr', 'Hrvatski'], ['el', 'Ελληνικά'],
+    ['sv', 'Svenska'], ['da', 'Dansk'], ['fi', 'Suomi'], ['nn-NO', 'Norsk'], ['ca', 'Català']
+  ];
+  var RTL = { ar: 1, he: 1, fa: 1 };
+  function normLang(raw) {
+    var v = String(raw || '').trim().replace(/_/g, '-').toLowerCase();
+    if (!v) return 'en';
+    if (v.indexOf('ko') === 0) return 'ko';
+    if (v.indexOf('zh') === 0) return /hant|tw|hk|mo/.test(v) ? 'zh-Hant' : 'zh-Hans';
+    if (v.indexOf('pt') === 0) return 'pt-BR';
+    if (v === 'no' || v.indexOf('nb') === 0 || v.indexOf('nn') === 0 || v.indexOf('no-') === 0) return 'nn-NO';
+    var i;
+    for (i = 0; i < LANGS.length; i++) if (LANGS[i][0].toLowerCase() === v) return LANGS[i][0];
+    var base = v.split('-')[0];
+    if (base === 'iw') return 'he';
+    if (base === 'in') return 'id';
+    for (i = 0; i < LANGS.length; i++) if (LANGS[i][0].toLowerCase() === base) return LANGS[i][0];
+    return 'en';
+  }
+  var lang = (function () {
+    if (page === 'ko') return 'ko';
+    var forced = new URLSearchParams(location.search).get('nl');
+    if (forced) return normLang(forced) === 'ko' ? 'en' : normLang(forced);
+    try {
+      var picked = localStorage.getItem('notice-lang');
+      if (picked && picked !== 'ko') return normLang(picked);
+      if (localStorage.getItem('site-lang') === 'en') return 'en';
+    } catch (e) {}
+    var nav = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
+    return /^ko/i.test(nav) ? 'en' : normLang(nav);
+  })();
+  var SHOT = { ko: 1, ja: 1, 'zh-Hans': 1, 'zh-Hant': 1 };
+
   /* 답 안의 주소(reportaproblem.apple.com)는 눌러서 열리게 */
   var LINK = /((?:reportaproblem\.apple\.com)\/?)/;
   function addText(el, text) {
     text.split(LINK).forEach(function (part, i) {
-      if (i % 2) { var a = document.createElement('a'); a.href = 'https://' + part.replace(/\/$/, '') + (part.indexOf('carddiary') === 0 ? '/' : ''); a.textContent = part; a.rel = 'noopener'; el.appendChild(a); }
+      if (i % 2) { var a = document.createElement('a'); a.href = 'https://' + part.replace(/\/$/, ''); a.textContent = part; a.rel = 'noopener'; el.appendChild(a); }
       else if (part) el.appendChild(document.createTextNode(part));
     });
   }
-  /* 앱 화면 캡처 언어: 한국어 페이지는 ko, 그 밖에는 기기 언어가 ja·zh-Hans·zh-Hant 면 그 언어, 나머지는 en */
-  function shotLang(lang) {
-    if (lang === 'ko') return 'ko';
-    var nav = ((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase();
-    if (nav.indexOf('ja') === 0) return 'ja';
-    if (nav.indexOf('zh') === 0) return /hant|-tw|-hk|-mo/.test(nav) ? 'zh-Hant' : 'zh-Hans';
-    return 'en';
-  }
-  function addShots(box, spec, lang) {
+  function addShots(box, spec) {
     var list = [].concat(spec);
     var wrap = document.createElement('div'); wrap.className = 'shots' + (list.length > 1 ? ' two' : '');
     list.forEach(function (name) {
@@ -122,21 +119,28 @@ window.I18N = {
       if (name.charAt(0) !== '@') { img.src = name; wrap.appendChild(img); return; }
       img.className = '';
       var ph = document.createElement('span'); ph.className = 'ph'; ph.appendChild(img);
-      var key = name.slice(1), first = shotLang(lang);
+      var key = name.slice(1), first = SHOT[lang] ? lang : 'en';
       var tries = first === 'en' || first === 'ko' ? [first] : [first, 'en'];
       img.onload = function () { ph.classList.add('ready'); };
       img.onerror = function () { tries.shift(); if (tries.length) img.src = '/faq/img/' + tries[0] + '/' + key + '.webp'; else { ph.remove(); if (!wrap.children.length) wrap.remove(); } };
       img.src = '/faq/img/' + tries[0] + '/' + key + '.webp';
       wrap.appendChild(ph);
-      return;
     });
     box.appendChild(wrap);
   }
-  function render(lang) {
+  function setText(sel, v) { var el = document.querySelector(sel); if (el && v != null) el.textContent = v; }
+  function render(data, code) {
+    root.lang = code;
+    root.dir = RTL[code] ? 'rtl' : 'ltr';
+    var ui = data.ui;
+    if (ui._title) document.title = ui._title;
+    setText('h1', ui.title);
+    setText('.contact strong', ui.contact_t);
+    setText('.contact p', ui.contact_d);
     var box = document.getElementById('faq');
     if (!box) return;
     box.innerHTML = '';
-    (window.FAQ[lang] || window.FAQ.en).forEach(function (group) {
+    data.faq.forEach(function (group) {
       var h = document.createElement('h2'); h.className = 'sec'; h.textContent = group.t; box.appendChild(h);
       var list = document.createElement('div'); list.className = 'list';
       group.q.forEach(function (row) {
@@ -146,11 +150,59 @@ window.I18N = {
         s.appendChild(q); d.appendChild(s);
         var a = document.createElement('div'); a.className = 'a';
         row[1].split('\n').forEach(function (line, idx) { if (idx) a.appendChild(document.createElement('br')); addText(a, line); });
-        if (row[2]) addShots(a, row[2], lang);
+        if (row[2]) addShots(a, row[2]);
         d.appendChild(a); list.appendChild(d);
       });
       box.appendChild(list);
     });
   }
-  document.addEventListener('site-lang', function (e) { render(e.detail); });
+  /* 한국어는 이 파일, 그 밖은 /faq/l10n/<언어>.js 를 불러온다 (없으면 English) */
+  function load(code, done) {
+    if (code === 'ko') return done({ ui: window.FAQ_KO_UI, faq: window.FAQ.ko }, 'ko');
+    var have = window.FAQ_L10N && window.FAQ_L10N[code];
+    if (have) return done(have, code);
+    var sc = document.createElement('script');
+    sc.src = '/faq/l10n/' + code + '.js';
+    sc.onload = function () { var d = window.FAQ_L10N && window.FAQ_L10N[code]; if (d) done(d, code); else if (code !== 'en') load('en', done); };
+    sc.onerror = function () { if (code !== 'en') load('en', done); };
+    document.head.appendChild(sc);
+  }
+  if (lang !== 'ko') load(lang, function () {}); /* 머리 단계에서 미리 받기 시작 */
+
+  function setupTop() {
+    var q = new URLSearchParams(location.search);
+    var home = document.querySelector('.page-top a.home');
+    if (home) { var hq = new URLSearchParams(q); hq.delete('nl'); hq.set('lang', page); home.href = '/?' + hq.toString(); }
+    var select = document.querySelector('.page-top .lang-select');
+    if (!select || select.options.length) return;
+    select.setAttribute('aria-label', page === 'ko' ? '언어 선택' : 'Language');
+    LANGS.forEach(function (l) {
+      var opt = document.createElement('option');
+      opt.value = l[0]; opt.textContent = l[1]; opt.lang = l[0];
+      if (l[0] === lang) opt.selected = true;
+      select.appendChild(opt);
+    });
+    (function fitWidth() {
+      var probe = document.createElement('span');
+      var cs = getComputedStyle(select);
+      probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:' + cs.font;
+      probe.textContent = select.options[select.selectedIndex].textContent;
+      document.body.appendChild(probe);
+      var w = probe.getBoundingClientRect().width;
+      document.body.removeChild(probe);
+      select.style.width = Math.ceil(w + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 2) + 'px';
+      if (document.fonts && document.fonts.ready && !fitWidth.done) { fitWidth.done = true; document.fonts.ready.then(fitWidth); }
+    })();
+    select.addEventListener('change', function () {
+      var code = select.value, toKo = code === 'ko';
+      var nq = new URLSearchParams(location.search);
+      nq.delete('lang'); nq.delete('nl');
+      if (!toKo && code !== 'en') nq.set('nl', code);
+      try { localStorage.setItem('notice-lang', code); localStorage.setItem('site-lang', toKo ? 'ko' : 'en'); } catch (e) {}
+      var s = nq.toString();
+      location.href = '/faq/' + (toKo ? 'ko' : 'en') + '/' + (s ? '?' + s : '');
+    });
+  }
+  /* site.js 가 테마·앱 표시를 정한 뒤(site-lang) 글을 그린다 — 언어는 위 규칙이 정한다 */
+  document.addEventListener('site-lang', function () { setupTop(); load(lang, render); });
 })();
