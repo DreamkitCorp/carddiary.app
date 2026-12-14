@@ -1,4 +1,4 @@
-/* 앱 주요 화면 소개: 이미지 페이드인 · 스크롤 등장 · 갤러리 화살표 (2026-12-14) */
+/* 앱 주요 화면 소개: 이미지 페이드인 · 스크롤 등장 (2026-12-14) */
 (function () {
   document.documentElement.classList.add('js');
   document.addEventListener('DOMContentLoaded', function () {
@@ -17,20 +17,19 @@
       items.forEach(function (el) { io.observe(el); });
     } else items.forEach(function (el) { el.classList.add('in'); });
 
-    document.querySelectorAll('.sc-b').forEach(function (sec) {
-      var track = sec.querySelector('.sc-track');
-      var prev = sec.querySelector('[data-sc-prev]'), next = sec.querySelector('[data-sc-next]');
-      if (!track || !prev || !next) return;
-      var step = function () { var c = track.querySelector('.sc-card'); return c ? c.getBoundingClientRect().width + 18 : 300; };
-      var sync = function () {
-        prev.disabled = track.scrollLeft < 4;
-        next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 4;
-      };
-      prev.addEventListener('click', function () { track.scrollBy({ left: -step(), behavior: 'smooth' }); });
-      next.addEventListener('click', function () { track.scrollBy({ left: step(), behavior: 'smooth' }); });
-      track.addEventListener('scroll', sync, { passive: true });
-      window.addEventListener('resize', sync);
-      sync();
-    });
+    /* 그림 설명(alt)도 언어를 따라 바꾼다 */
+    var ALT = {
+      home: ['홈 화면: 월별 사진 카드', 'Home: monthly photo cards'], monthlist: ['일기 목록 화면', 'Diary list'],
+      detail: ['일기 상세 화면', 'Diary detail'], photos: ['사진·비디오가 들어간 일기 편집 화면', 'Editing a diary with photos and videos'],
+      otd: ['과거의 오늘 화면', 'On this day'], customize: ['글꼴 고르기 화면', 'Choosing a font'],
+      widget: ['홈 화면 위젯', 'Home Screen widgets'], search: ['검색 화면', 'Search'], ipad: ['아이패드 일기 목록 화면', 'Diary list on iPad']
+    };
+    var setAlt = function (lang) {
+      document.querySelectorAll('.shot img[data-alt]').forEach(function (img) {
+        var a = ALT[img.getAttribute('data-alt')]; if (a) img.alt = a[lang === 'ko' ? 0 : 1];
+      });
+    };
+    document.addEventListener('site-lang', function (e) { setAlt(e.detail); });
+    setAlt(window.SITE_LANG || 'ko');
   });
 })();

@@ -1,9 +1,5 @@
-/* 앱 주요 화면 소개 (카드 다이어리 첫 화면, 2026-12-14) */
+/* 앱 주요 화면 소개 (카드 다이어리 첫 화면, 레인 12-14 A안 '이야기처럼') — 화면마다 파스텔 칸 + 아이폰 1~2대, 좌우 번갈아 */
 .showcase { --tint-1: #eef6ff; --tint-2: #fff4e6; --tint-3: #f1eeff; --tint-4: #e9f8f1; --tint-5: #fff0f3; --tint-6: #f3f4f6; overflow: hidden; }
-:root[data-theme="dark"] .showcase { --tint-1: #142131; --tint-2: #2a2015; --tint-3: #1d1a2e; --tint-4: #132520; --tint-5: #2a161c; --tint-6: #1a1b1f; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .showcase { --tint-1: #142131; --tint-2: #2a2015; --tint-3: #1d1a2e; --tint-4: #132520; --tint-5: #2a161c; --tint-6: #1a1b1f; }
-}
 
 /* 아이폰 틀 (캡처에 상태바가 들어 있어 화면만 둥글게 감싼다) */
 .phone {
@@ -46,48 +42,11 @@
 .sc-a .sc-row.is-wide .sc-copy { order: 0; padding-bottom: 0; }
 .sc-a .sc-row.is-wide .sc-copy p { margin: 0 auto; }
 .sc-a .sc-row.is-wide .sc-media { margin-bottom: -80px; }
-
-/* ───────── B: 넘겨 보는 갤러리 (앱스토어 스크린샷처럼) ───────── */
-.sc-b .block-head { margin-bottom: 36px; }
-.sc-b .sc-track {
-  display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
-  padding: 8px max(20px, calc((100vw - var(--max)) / 2 + 20px)) 28px; scroll-padding: 0 max(20px, calc((100vw - var(--max)) / 2 + 20px));
-}
-.sc-b .sc-track::-webkit-scrollbar { display: none; }
-.sc-b .sc-card {
-  flex: none; width: 300px; height: 560px; scroll-snap-align: start; border-radius: 32px; background: var(--tint, var(--card));
-  padding: 30px 26px 0; display: flex; flex-direction: column; align-items: center; text-align: center; overflow: hidden;
-  transition: transform .35s cubic-bezier(.22, 1, .36, 1);
-}
-.sc-b .sc-card:hover { transform: translateY(-4px); }
-.sc-b .sc-card .sc-eyebrow { margin-bottom: 6px; }
-.sc-b .sc-card h3 { font-size: 22px; line-height: 1.3; letter-spacing: -.02em; margin: 0 0 24px; font-weight: 800; min-height: 2.6em; }
-.sc-b .sc-card .phone { --pw: 236px; }
-.sc-b .sc-card.is-wide { width: 620px; }
-.sc-b .sc-card.is-wide .ipad { --pw: 560px; }
-.sc-b .sc-nav { display: flex; justify-content: flex-end; gap: 10px; }
-.sc-b .sc-nav button {
-  width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--text);
-  display: grid; place-items: center; cursor: pointer; transition: background .2s, opacity .2s;
-}
-.sc-b .sc-nav button:hover { background: var(--card); }
-.sc-b .sc-nav button:disabled { opacity: .35; cursor: default; }
-.sc-b .sc-nav svg { width: 18px; height: 18px; }
-
-/* ───────── C: 한눈에 (벤토 격자) ───────── */
-.sc-c .sc-bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.sc-c .tile { position: relative; border-radius: 32px; background: var(--tint, var(--card)); padding: 32px 32px 0; overflow: hidden; display: flex; flex-direction: column; min-height: 460px; }
-.sc-c .tile h3 { font-size: 24px; line-height: 1.25; letter-spacing: -.02em; font-weight: 800; margin: 0 0 8px; }
-.sc-c .tile p { color: var(--sub); margin: 0; font-size: 15px; }
-.sc-c .tile .sc-media { margin-top: auto; padding-top: 28px; display: flex; justify-content: center; }
-.sc-c .tile .phone { --pw: 230px; margin-bottom: -150px; }
-.sc-c .tile.is-big { grid-row: span 2; }
-.sc-c .tile.is-big h3 { font-size: clamp(28px, 3.4vw, 38px); }
-.sc-c .tile.is-big .phone { --pw: 300px; margin-bottom: -80px; }
-.sc-c .tile.is-wide { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 40px; min-height: 0; padding: 48px 0 0 48px; }
-.sc-c .tile.is-wide .sc-copy { flex: 0 0 34%; padding-bottom: 48px; }
-.sc-c .tile.is-wide .sc-media { margin: 0; padding: 0; flex: 1; justify-content: flex-end; align-self: flex-end; }
-.sc-c .tile.is-wide .ipad { --pw: 620px; margin: 0 -60px -110px 0; }
+.sc-a .sc-row > * { min-width: 0; }
+/* 동기화: 아이패드 앞에 같은 일기를 띄운 아이폰을 겹쳐 '어디서나 같은 일기'를 보여 준다 */
+.sc-a .sc-sync { position: relative; width: min(760px, 100%); margin-left: auto; margin-right: auto; justify-content: flex-start; }
+.sc-a .sc-sync .ipad { --pw: 640px; }
+.sc-a .sc-row .sc-sync .phone { --pw: 200px; position: absolute; right: 0; bottom: 60px; margin: 0; }
 
 @media (max-width: 900px) {
   .sc-a .sc-row { grid-template-columns: 1fr; padding: 44px 28px 0; gap: 32px; text-align: center; }
@@ -97,10 +56,8 @@
   .sc-a .sc-media .phone { --pw: 220px; }
   .sc-a .sc-media .phone + .phone { --pw: 180px; }
   .sc-a .sc-media { margin-bottom: -110px; }
-  .sc-c .sc-bento { grid-template-columns: 1fr 1fr; }
-  .sc-c .tile.is-big { grid-row: auto; grid-column: 1 / -1; }
-  .sc-c .tile.is-wide { flex-direction: column; align-items: stretch; padding: 36px 28px 0; }
-  .sc-c .tile.is-wide .ipad { --pw: 560px; margin: 0 auto -90px; }
+  .sc-a .sc-row .sc-sync .ipad { --pw: 74vw; }
+  .sc-a .sc-row .sc-sync .phone { --pw: 24vw; bottom: 0; right: -2vw; }
 }
 @media (max-width: 560px) {
   .sc-a .sc-rows { gap: 16px; }
@@ -108,20 +65,8 @@
   .sc-a .sc-media .phone { --pw: 190px; }
   .sc-a .sc-media .phone + .phone { --pw: 150px; margin-bottom: 30px; }
   .sc-a .sc-media { gap: 10px; margin-bottom: -90px; }
-  .sc-b .sc-card { width: 262px; height: 500px; padding: 26px 20px 0; }
-  .sc-b .sc-card .phone { --pw: 214px; }
-  .sc-b .sc-card.is-wide { width: 320px; }
-  .sc-b .sc-card.is-wide .ipad { --pw: 290px; }
-  .sc-b .sc-nav { display: none; }
-  .sc-c .sc-bento { grid-template-columns: 1fr; gap: 12px; }
-  .sc-c .tile { min-height: 400px; padding: 28px 24px 0; border-radius: 28px; }
-  .sc-c .tile .phone { --pw: 210px; }
-  .sc-c .tile.is-big .phone { --pw: 240px; margin-bottom: -120px; }
-  .sc-c .tile.is-wide { padding: 28px 24px 0; }
-  .sc-c .tile.is-wide .ipad { --pw: 330px; margin: 0 -40px -40px auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .shot { animation: none; }
   .js .reveal { opacity: 1; transform: none; transition: none; }
-  .sc-b .sc-card { transition: none; }
 }
