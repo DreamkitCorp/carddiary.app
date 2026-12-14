@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/img/icon/favicon-32x32.png">
   <link rel="apple-touch-icon" href="/img/icon/apple-icon-180x180.png">
   <link rel="stylesheet" href="/assets/site.css">
-  <!-- 질문·답은 /faq/faq.js 한 곳에서 고친다 (ko·en 페이지 공통) -->
+  <!-- 한국어 질문·답은 /faq/faq.js, 다른 언어는 /faq/l10n/<언어>.js (ko·en 페이지 공통, 언어 고르기는 faq.js) -->
   <script src="/faq/faq.js"></script>
   <script src="/assets/site.js"></script>
   <style>
@@ -29,6 +29,15 @@
     .list .a .ph.ready img { opacity: 1; }
     @keyframes shot-shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
     @media (prefers-reduced-motion: reduce) { .list .a .ph, .list .a .ph img { animation: none; transition: none; } }
+    /* 오른쪽 위 언어 셀렉트박스 — 공지사항(notice)과 같은 모양 */
+    .page-top .lang-pick { position: relative; display: inline-flex; align-items: center; color: var(--sub); }
+    .page-top .lang-pick:hover { color: var(--text); }
+    .page-top .lang-pick svg { position: absolute; pointer-events: none; }
+    .page-top .lang-pick .globe { left: 11px; width: 15px; height: 15px; }
+    .page-top .lang-pick .chev { right: 11px; width: 10px; height: 10px; }
+    .page-top .lang-select { -webkit-appearance: none; appearance: none; font: inherit; font-size: 14px; font-weight: 600; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, var(--sub) 30%, transparent); border-radius: 999px; padding: 7px 30px 7px 32px; max-width: 210px; text-overflow: ellipsis; cursor: pointer; direction: ltr; }
+    .page-top .lang-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .page-top .lang-select option { color: var(--text); background: var(--bg); }
     .contact { margin-top: 36px; background: var(--card); border-radius: 20px; padding: 24px; }
     .contact strong { display: block; font-size: 16px; margin-bottom: 6px; }
     .contact p { margin: 0; color: var(--sub); font-size: 15px; }
@@ -36,7 +45,7 @@
 </head>
 <body>
   <div class="page">
-    <div class="page-top"><a class="home" href="/" data-keep-lang><img src="/img/icon/apple-icon-180x180.png" width="26" height="26" alt=""><span data-i18n="back">Card Diary</span></a><button class="lang-btn" type="button" style="color:var(--sub)">한국어</button></div>
+    <div class="page-top"><a class="home" href="/"><img src="/img/icon/apple-icon-180x180.png" width="26" height="26" alt=""><span data-i18n="back">Card Diary</span></a><label class="lang-pick"><svg class="globe" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M1.7 8h12.6M8 1.7c1.8 1.9 2.6 4 2.6 6.3S9.8 12.4 8 14.3C6.2 12.4 5.4 10.3 5.4 8S6.2 3.6 8 1.7Z"/></svg><select class="lang-select" aria-label="Language"></select><svg class="chev" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.8 5 6.8 8 3.8"/></svg></label></div>
     <h1 data-i18n="title">FAQ</h1>
     <div id="faq"></div>
     <div class="contact"><strong data-i18n="contact_t">Didn't find your answer?</strong><p data-i18n="contact_d"></p></div>
