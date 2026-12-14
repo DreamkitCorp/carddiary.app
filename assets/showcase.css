@@ -70,3 +70,11 @@
   .shot { animation: none; }
   .js .reveal { opacity: 1; transform: none; transition: none; }
 }
+
+/* 폰 2대 칸은 글 칸보다 넓어 가운데 정렬이면 글 쪽으로 넘친다(일본어·중국어 긴 제목이 폰에 가려짐) → 바깥쪽으로만 넘치게 (2026-12-14) */
+@media (min-width: 901px) {
+  .sc-a .sc-row:not(.is-wide) .sc-media:has(.phone + .phone) { justify-content: flex-start; }
+  .sc-a .sc-row:not(.is-wide):nth-child(even) .sc-media:has(.phone + .phone) { justify-content: flex-end; }
+  .sc-a .sc-row:not(.is-wide) .sc-media .phone { --pw: 264px; }
+  .sc-a .sc-row:not(.is-wide) .sc-media .phone + .phone { --pw: 228px; }
+}

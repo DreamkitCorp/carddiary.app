@@ -174,3 +174,5 @@ section.block { padding: 88px 0; }
 }
 /* 하위 페이지 머리줄의 언어 버튼은 흰 바탕이라, 첫 화면용 흰색 hover 대신 글자색으로 (2026-12-12) */
 .page-top .lang-btn:hover { color: var(--text); }
+/* 일본어·중국어는 띄어쓰기가 없어 keep-all 이면 줄이 안 바뀌고 옆 그림을 덮는다 → 글자 단위 줄바꿈 (2026-12-14) */
+:root:lang(ja) body, :root:lang(zh-Hans) body, :root:lang(zh-Hant) body, :root:lang(th) body { word-break: normal; line-break: strict; }
