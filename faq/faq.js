@@ -101,6 +101,8 @@ window.FAQ_KO_UI = { _title: "카드 다이어리 - 자주하는 질문", title:
     return /^ko/i.test(nav) ? 'en' : normLang(nav);
   })();
   var SHOT = { ko: 1, ja: 1, 'zh-Hans': 1, 'zh-Hant': 1 };
+  /* 지금 보는 언어를 기억 → 첫 화면·공지·FAQ 어디로 가도 같은 언어 (레인 12-14, 앱 안 화면 ?app=1 은 빼고) */
+  try { if (new URLSearchParams(location.search).get('app') !== '1') { localStorage.setItem('notice-lang', lang); localStorage.setItem('site-lang', lang === 'ko' ? 'ko' : 'en'); } } catch (e) {}
 
   /* 답 안의 주소(reportaproblem.apple.com)는 눌러서 열리게 */
   var LINK = /((?:reportaproblem\.apple\.com)\/?)/;
@@ -172,7 +174,8 @@ window.FAQ_KO_UI = { _title: "카드 다이어리 - 자주하는 질문", title:
   function setupTop() {
     var q = new URLSearchParams(location.search);
     var home = document.querySelector('.page-top a.home');
-    if (home) { var hq = new URLSearchParams(q); hq.delete('nl'); hq.set('lang', page); home.href = '/?' + hq.toString(); }
+    /* 홈으로 갈 때 보던 언어 그대로 (레인 12-14 '페이지끼리 언어 이어지게') */
+    if (home) { var hq = new URLSearchParams(q); hq.delete('lang'); hq.set('nl', lang); home.href = '/?' + hq.toString(); }
     var select = document.querySelector('.page-top .lang-select');
     if (!select || select.getAttribute('data-faq')) return;
     select.setAttribute('data-faq', '1');
