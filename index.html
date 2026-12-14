@@ -74,11 +74,13 @@
       sc_badge: "Screens", sc_title: "The prettiest way to keep your days", sc_lead: "Flip, collect and look back, one card at a time.", s1_e: "Home", s1_t: "Every month, one card", s1_d: "Flip through your year, one favorite photo at a time.", s3_e: "Diary", s3_t: "Keep the feeling of the day", s3_d: "Mood, weather, place and tags in one card.", s5_e: "On this day", s5_t: "Last year’s today comes back to you", s5_d: "Meet the days you’d forgotten.", s6_e: "Customize", s6_t: "Your fonts, your cards", s6_d: "Style fonts and layouts to your taste.", s7_e: "Widgets", s7_t: "Memories on your Home Screen", s7_d: "Your memories greet you, no app needed.", s9_e: "iCloud sync", s9_t: "No device limit. Same diary everywhere.", s9_d: "iPhone, iPad and Mac, as many as you like. Synced for free."
     }
   };
-  /* 공지·자주하는 질문은 언어별 폴더(/notice/ko/, /faq/ko/)라 언어가 바뀌면 주소를 바꾼다 */
+  /* ko·en 밖 33개 언어 글은 고를 때 이 파일에서 불러온다 (공지·FAQ 와 같은 35개 언어, 레인 12-14) */
+  window.SITE_I18N_SRC = '/assets/i18n/home-{lang}.js';
+  /* 공지·자주하는 질문은 언어별 폴더(/notice/ko/, /faq/ko/)라 언어가 바뀌면 주소를 바꾼다. 그 밖 언어는 /en/?nl=<언어> */
   document.addEventListener('site-lang', function (e) {
-    var ko = e.detail === 'ko';
-    document.querySelectorAll('[data-notice]').forEach(function (a) { a.href = ko ? '/notice/ko/' : '/notice/en/'; });
-    document.querySelectorAll('[data-faq]').forEach(function (a) { a.href = ko ? '/faq/ko/' : '/faq/en/'; });
+    var l = e.detail, ko = l === 'ko', q = ko || l === 'en' ? '' : '?nl=' + encodeURIComponent(l);
+    document.querySelectorAll('[data-notice]').forEach(function (a) { a.href = (ko ? '/notice/ko/' : '/notice/en/') + q; });
+    document.querySelectorAll('[data-faq]').forEach(function (a) { a.href = (ko ? '/faq/ko/' : '/faq/en/') + q; });
   });
   </script>
   <script src="/assets/site.js"></script>
@@ -91,7 +93,7 @@
       <nav class="nav">
         <a class="hide-sm" href="/notice/ko/" data-notice data-i18n="nav_notice">공지사항</a>
         <a class="hide-sm" href="/faq/ko/" data-faq data-i18n="nav_faq">자주하는 질문</a>
-        <button class="lang-btn" type="button">English</button>
+        <label class="lang-pick"><svg class="globe" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M1.7 8h12.6M8 1.7c1.8 1.9 2.6 4 2.6 6.3S9.8 12.4 8 14.3C6.2 12.4 5.4 10.3 5.4 8S6.2 3.6 8 1.7Z"/></svg><select class="lang-select" aria-label="언어 선택 · Language"></select><svg class="chev" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.8 5 6.8 8 3.8"/></svg></label>
       </nav>
     </div>
   </header>
