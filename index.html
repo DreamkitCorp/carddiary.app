@@ -24,6 +24,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/showcase.css">
   <style>
     :root { --accent: #2aa0fa; --accent-2: #67d3ff; }
     .c1 { background: #def1ff; color: #1b86d8; }
@@ -50,7 +51,8 @@
       h1_t: "공지사항", h1_d: "업데이트와 새 소식",
       h2_t: "자주하는 질문", h2_d: "백업·동기화·잠금 등",
       h3_t: "1:1 문의", h3_d: "앱 설정 › '1:1 문의'에서 남겨 주세요",
-      ft_privacy: "개인정보처리방침"
+      ft_privacy: "개인정보처리방침",
+      sc_badge: "Screens", sc_title: "하루를 모으는 가장 예쁜 방법", sc_lead: "넘기고, 모으고, 다시 꺼내 보는 카드 한 장의 기록.", s1_e: "홈", s1_t: "한 달이 한 장의 카드로", s1_d: "좋아하는 사진으로 열두 달을 넘겨 봐요.", s3_e: "일기", s3_t: "그날의 공기까지 담아요", s3_d: "기분·날씨·장소·태그를 함께 남겨요.", s5_e: "과거의 오늘", s5_t: "1년 전 오늘이 먼저 찾아와요", s5_d: "잊고 있던 하루를 다시 만나요.", s6_e: "꾸미기", s6_t: "나다운 글꼴, 나다운 카드", s6_d: "글꼴과 보이는 방식을 취향대로.", s7_e: "위젯", s7_t: "홈 화면에서 만나는 추억", s7_d: "앱을 열지 않아도 그날이 반겨요.", s9_e: "iCloud 동기화", s9_t: "기기 제한 없이, 어디서나 같은 일기", s9_d: "아이폰·아이패드·맥, 몇 대든 무료로 자동 동기화돼요."
     },
     en: {
       _title: "Card Diary — Pretty journal",
@@ -68,7 +70,8 @@
       h1_t: "Notice", h1_d: "Updates and news",
       h2_t: "FAQ", h2_d: "Backup, sync, PRO and more",
       h3_t: "1:1 Q&A", h3_d: "In the app: Settings › '1:1 Q&A'",
-      ft_privacy: "Privacy Policy"
+      ft_privacy: "Privacy Policy",
+      sc_badge: "Screens", sc_title: "The prettiest way to keep your days", sc_lead: "Flip, collect and look back, one card at a time.", s1_e: "Home", s1_t: "Every month, one card", s1_d: "Flip through your year, one favorite photo at a time.", s3_e: "Diary", s3_t: "Keep the feeling of the day", s3_d: "Mood, weather, place and tags in one card.", s5_e: "On this day", s5_t: "Last year’s today comes back to you", s5_d: "Meet the days you’d forgotten.", s6_e: "Customize", s6_t: "Your fonts, your cards", s6_d: "Style fonts and layouts to your taste.", s7_e: "Widgets", s7_t: "Memories on your Home Screen", s7_d: "Your memories greet you, no app needed.", s9_e: "iCloud sync", s9_t: "No device limit. Same diary everywhere.", s9_d: "iPhone, iPad and Mac, as many as you like. Synced for free."
     }
   };
   /* 공지·자주하는 질문은 언어별 폴더(/notice/ko/, /faq/ko/)라 언어가 바뀌면 주소를 바꾼다 */
@@ -79,6 +82,7 @@
   });
   </script>
   <script src="/assets/site.js"></script>
+  <script src="/assets/showcase.js"></script>
 </head>
 <body>
   <header class="site-header is-light">
@@ -109,6 +113,22 @@
         <source media="(max-width: 640px)" srcset="/assets/hero/hero-c-white-mobile-900.webp" width="900" height="1125">
         <img src="/assets/hero/hero-c-white-1440.webp" srcset="/assets/hero/hero-c-white-1440.webp 1440w, /assets/hero/hero-c-white-2400.webp 2400w" sizes="(max-width: 1280px) 100vw, 1280px" width="1440" height="811" alt="아이폰과 아이패드에 보이는 카드 다이어리 화면" fetchpriority="high" decoding="async">
       </picture>
+    </section>
+
+    <!-- 앱 주요 화면 소개 (레인 12-14 A안). 화면 캡처: assets/screens/ (원본 브랜치 claude/feature-screens-src) -->
+    <section class="block showcase sc-a" id="screens">
+      <div class="wrap">
+        <div class="block-head"><span class="badge" data-i18n="sc_badge">Screens</span><h2 data-i18n="sc_title">하루를 모으는 가장 예쁜 방법</h2><p data-i18n="sc_lead">넘기고, 모으고, 다시 꺼내 보는 카드 한 장의 기록.</p></div>
+          
+        <div class="sc-rows">
+          <div class="sc-row reveal" style="--tint: var(--tint-1)"><div class="sc-copy"><span class="sc-eyebrow" data-i18n="s1_e">홈</span><h3 data-i18n="s1_t">한 달이 한 장의 카드로</h3><p data-i18n="s1_d">좋아하는 사진으로 열두 달을 넘겨 봐요.</p></div><div class="sc-media"><div class="phone"><div class="shot"><img src="/assets/screens/home-640.webp" srcset="/assets/screens/home-640.webp 640w, /assets/screens/home-1280.webp 1280w" sizes="300px" width="640" height="1391" alt="홈 화면: 월별 사진 카드" data-alt="home" loading="lazy" decoding="async"></div></div><div class="phone"><div class="shot"><img src="/assets/screens/monthlist-640.webp" srcset="/assets/screens/monthlist-640.webp 640w, /assets/screens/monthlist-1280.webp 1280w" sizes="300px" width="640" height="1391" alt="일기 목록 화면" data-alt="monthlist" loading="lazy" decoding="async"></div></div></div></div>
+          <div class="sc-row reveal" style="--tint: var(--tint-2)"><div class="sc-copy"><span class="sc-eyebrow" data-i18n="s3_e">일기</span><h3 data-i18n="s3_t">그날의 공기까지 담아요</h3><p data-i18n="s3_d">기분·날씨·장소·태그를 함께 남겨요.</p></div><div class="sc-media"><div class="phone"><div class="shot"><img src="/assets/screens/detail-640.webp" srcset="/assets/screens/detail-640.webp 640w, /assets/screens/detail-1280.webp 1280w" sizes="300px" width="640" height="1391" alt="일기 상세 화면" data-alt="detail" loading="lazy" decoding="async"></div></div><div class="phone"><div class="shot"><img src="/assets/screens/photos-640.webp" srcset="/assets/screens/photos-640.webp 640w, /assets/screens/photos-1280.webp 1280w" sizes="300px" width="640" height="1391" alt="사진·비디오가 들어간 일기 편집 화면" data-alt="photos" loading="lazy" decoding="async"></div></div></div></div>
+          <div class="sc-row reveal" style="--tint: var(--tint-3)"><div class="sc-copy"><span class="sc-eyebrow" data-i18n="s5_e">과거의 오늘</span><h3 data-i18n="s5_t">1년 전 오늘이 먼저 찾아와요</h3><p data-i18n="s5_d">잊고 있던 하루를 다시 만나요.</p></div><div class="sc-media"><div class="phone"><div class="shot"><img src="/assets/screens/otd-640.webp" srcset="/assets/screens/otd-640.webp 640w, /assets/screens/otd-1280.webp 1280w" sizes="300px" width="640" height="1391" alt="과거의 오늘 화면" data-alt="otd" loading="lazy" decoding="async"></div></div></div></div>
+          <div class="sc-row reveal" style="--tint: var(--tint-4)"><div class="sc-copy"><span class="sc-eyebrow" data-i18n="s6_e">꾸미기</span><h3 data-i18n="s6_t">나다운 글꼴, 나다운 카드</h3><p data-i18n="s6_d">글꼴과 보이는 방식을 취향대로.</p></div><div class="sc-media"><div class="phone"><div class="shot"><img src="/assets/screens/customize-640.webp" srcset="/assets/screens/customize-640.webp 640w, /assets/screens/customize-1280.webp 1280w" sizes="300px" width="640" height="1391" alt="글꼴 고르기 화면" data-alt="customize" loading="lazy" decoding="async"></div></div></div></div>
+          <div class="sc-row reveal" style="--tint: var(--tint-5)"><div class="sc-copy"><span class="sc-eyebrow" data-i18n="s7_e">위젯</span><h3 data-i18n="s7_t">홈 화면에서 만나는 추억</h3><p data-i18n="s7_d">앱을 열지 않아도 그날이 반겨요.</p></div><div class="sc-media"><div class="phone"><div class="shot"><img src="/assets/screens/widget-640.webp" srcset="/assets/screens/widget-640.webp 640w, /assets/screens/widget-1280.webp 1280w" sizes="300px" width="640" height="1391" alt="홈 화면 위젯" data-alt="widget" loading="lazy" decoding="async"></div></div><div class="phone"><div class="shot"><img src="/assets/screens/search-640.webp" srcset="/assets/screens/search-640.webp 640w, /assets/screens/search-1280.webp 1280w" sizes="300px" width="640" height="1391" alt="검색 화면" data-alt="search" loading="lazy" decoding="async"></div></div></div></div>
+          <div class="sc-row is-wide reveal" style="--tint: var(--tint-6)"><div class="sc-copy"><span class="sc-eyebrow" data-i18n="s9_e">iCloud 동기화</span><h3 data-i18n="s9_t">기기 제한 없이, 어디서나 같은 일기</h3><p data-i18n="s9_d">아이폰·아이패드·맥, 몇 대든 무료로 자동 동기화돼요.</p></div><div class="sc-media sc-sync"><div class="ipad"><div class="shot"><img src="/assets/screens/ipad-monthlist-960.webp" srcset="/assets/screens/ipad-monthlist-960.webp 960w, /assets/screens/ipad-monthlist-1920.webp 1920w" sizes="(max-width: 560px) 330px, 640px" width="960" height="720" alt="아이패드 화면" data-alt="ipad" loading="lazy" decoding="async"></div></div><div class="phone"><div class="shot"><img src="/assets/screens/monthlist-640.webp" srcset="/assets/screens/monthlist-640.webp 640w, /assets/screens/monthlist-1280.webp 1280w" sizes="300px" width="640" height="1391" alt="일기 목록 화면" data-alt="monthlist" loading="lazy" decoding="async"></div></div></div></div>
+        </div>
+      </div>
     </section>
 
     <section class="block" id="features">
