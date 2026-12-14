@@ -1,6 +1,24 @@
 /* 앱 주요 화면 소개: 이미지 페이드인 · 스크롤 등장 (2026-12-14) */
 (function () {
   document.documentElement.classList.add('js');
+
+  /* 화면 이미지 언어 (레인 12-14): 한국어·일본어·중국어 간체·번체는 그 언어 앱 화면, 나머지는 영어 화면.
+   * 한국어는 /assets/screens/x.webp·/assets/hero/x.webp, 다른 언어는 /assets/screens/<언어>/x.webp 처럼 폴더 하나 더.
+   * SHOT_LANGS 에 있는 언어만 바꾼다 (캡처가 들어온 언어). data-l10n 이 붙은 img·source 의 src·srcset 을 바꾼다. */
+  var SHOT_LANGS = { en: 1, ja: 1, 'zh-Hans': 1, 'zh-Hant': 1 };
+  function shotLang(l) { return l === 'ko' ? 'ko' : (SHOT_LANGS[l] ? l : (SHOT_LANGS.en ? 'en' : 'ko')); }
+  var RE = /\/assets\/(screens|hero)\/(?:(?:en|ja|zh-Hans|zh-Hant)\/)?/g;
+  window.applyShotLang = function (lang) {
+    var dir = shotLang(lang || window.SITE_LANG || 'ko');
+    var to = function (v) { return v.replace(RE, function (m, kind) { return '/assets/' + kind + '/' + (dir === 'ko' ? '' : dir + '/'); }); };
+    document.querySelectorAll('[data-l10n]').forEach(function (el) {
+      ['srcset', 'src'].forEach(function (a) {
+        var v = el.getAttribute(a);
+        if (v) { var n = to(v); if (n !== v) el.setAttribute(a, n); }
+      });
+    });
+  };
+  document.addEventListener('site-lang', function (e) { window.applyShotLang(e.detail); });
   document.addEventListener('DOMContentLoaded', function () {
     /* 한 번 불러온 이미지는 캐시에서 바로 → complete 면 곧장 보이게 */
     document.querySelectorAll('.shot img').forEach(function (img) {
