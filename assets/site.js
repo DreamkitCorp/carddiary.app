@@ -102,6 +102,8 @@
 
   /* 머리줄 지구본 셀렉트박스 (공지사항·FAQ 와 같은 모양·목록) */
   function setupSelect() {
+    /* 첫 화면처럼 SITE_I18N_SRC 를 둔 페이지만. FAQ 는 faq.js 가 자기 셀렉트박스를 채운다 (12-14 FAQ 언어 안 바뀜 버그) */
+    if (!MULTI) return;
     var select = document.querySelector('.lang-select');
     if (!select || select.options.length) return;
     LANGS.forEach(function (l) {

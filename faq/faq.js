@@ -174,7 +174,9 @@ window.FAQ_KO_UI = { _title: "카드 다이어리 - 자주하는 질문", title:
     var home = document.querySelector('.page-top a.home');
     if (home) { var hq = new URLSearchParams(q); hq.delete('nl'); hq.set('lang', page); home.href = '/?' + hq.toString(); }
     var select = document.querySelector('.page-top .lang-select');
-    if (!select || select.options.length) return;
+    if (!select || select.getAttribute('data-faq')) return;
+    select.setAttribute('data-faq', '1');
+    select.innerHTML = '';
     select.setAttribute('aria-label', page === 'ko' ? '언어 선택' : 'Language');
     LANGS.forEach(function (l) {
       var opt = document.createElement('option');
