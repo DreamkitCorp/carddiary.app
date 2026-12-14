@@ -46,6 +46,16 @@ img { display: block; max-width: 100%; }
 .nav a:hover, .lang-btn:hover { color: var(--hero-text); }
 .nav .hide-sm { display: inline-block; }
 
+/* 머리줄 지구본 언어 셀렉트박스 (공지사항·FAQ 와 같은 모양, 레인 12-14) */
+.site-header .lang-pick { position: relative; display: inline-flex; align-items: center; color: var(--hero-sub); margin-left: 6px; }
+.site-header .lang-pick:hover { color: var(--hero-text); }
+.site-header .lang-pick svg { position: absolute; pointer-events: none; }
+.site-header .lang-pick .globe { left: 11px; width: 15px; height: 15px; }
+.site-header .lang-pick .chev { right: 11px; width: 10px; height: 10px; }
+.site-header .lang-select { -webkit-appearance: none; appearance: none; font: inherit; font-size: 14px; font-weight: 600; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 999px; padding: 7px 30px 7px 32px; max-width: 210px; text-overflow: ellipsis; cursor: pointer; direction: ltr; }
+.site-header .lang-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.site-header .lang-select option { color: #111214; background: #fff; }
+
 /* 첫 화면 */
 .hero { background: var(--hero-bg); color: var(--hero-text); text-align: center; padding: 140px 0 96px; position: relative; overflow: hidden; }
 .hero::before {
