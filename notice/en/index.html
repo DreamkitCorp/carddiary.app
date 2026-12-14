@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <title>Card Diary - Notice</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="color-scheme" content="light dark">
+    <meta name="color-scheme" content="light">
     <meta property="og:title" content="Card Diary - Notice">
     <meta property="og:description" content="Card Diary - Notice">
     <link rel="icon" type="image/png" sizes="32x32" href="/img/icon/favicon-32x32.png">
@@ -15,12 +15,8 @@
     <style>
         /* 예전 carddiary.me 공지 페이지 모양 그대로 + 다크 모드 */
         :root { --bg: #fff; --text: #2B2B2B; --sub: #8c8c8c; --date: #b5b5b5; --line: #f1f1f1; --line-strong: #eaeaea; --link: #0a84ff; --box: #f6f7f9; --accent: #2D9FFA; }
-        /* 앱이 ?theme=dark|light 로 앱 다크 모드 설정을 알려 주면 그걸 따르고, 없으면 기기 설정을 따른다 */
-        @media (prefers-color-scheme: dark) {
-            :root:not([data-theme="light"]) { --bg: #000; --text: #f2f2f2; --sub: #9a9a9a; --date: #6e6e6e; --line: #1f1f1f; --line-strong: #2a2a2a; --link: #4da3ff; --box: #15171a; --accent: #4fb0ff; color-scheme: dark; }
-        }
-        :root[data-theme="dark"] { --bg: #000; --text: #f2f2f2; --sub: #9a9a9a; --date: #6e6e6e; --line: #1f1f1f; --line-strong: #2a2a2a; --link: #4da3ff; --box: #15171a; --accent: #4fb0ff; color-scheme: dark; }
-        :root[data-theme="light"] { color-scheme: light; }
+        /* 다크 모드 없음: 기기·앱(?theme=dark)이 다크 모드여도 늘 흰 바탕 (레인 2026-12-14) */
+        :root { color-scheme: light; }
         html { overflow-x: hidden; }
         body { background: var(--bg); color: var(--text); margin: 0; padding: 0; font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-font-smoothing: antialiased; }
         .wrap { max-width: 720px; margin: 0 auto; padding: 10px max(24px, 6%) calc(30px + env(safe-area-inset-bottom)); }
