@@ -22,7 +22,8 @@
       home: ['홈 화면: 월별 사진 카드', 'Home: monthly photo cards'], monthlist: ['일기 목록 화면', 'Diary list'],
       detail: ['일기 상세 화면', 'Diary detail'], photos: ['사진·비디오가 들어간 일기 편집 화면', 'Editing a diary with photos and videos'],
       otd: ['과거의 오늘 화면', 'On this day'], customize: ['글꼴 고르기 화면', 'Choosing a font'],
-      widget: ['홈 화면 위젯', 'Home Screen widgets'], search: ['검색 화면', 'Search'], ipad: ['아이패드 일기 목록 화면', 'Diary list on iPad']
+      widget: ['홈 화면 위젯', 'Home Screen widgets'], search: ['검색 화면', 'Search'], ipad: ['아이패드 일기 목록 화면', 'Diary list on iPad'],
+      sync: ['iCloud 동기화 중인 홈 화면', 'Home screen syncing with iCloud'], 'ipad-home': ['아이패드 홈 화면', 'Home on iPad']
     };
     var setAlt = function (lang) {
       document.querySelectorAll('.shot img[data-alt]').forEach(function (img) {
