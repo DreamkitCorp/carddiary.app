@@ -56,13 +56,17 @@
     return /^ko/i.test(nav) ? 'en' : nav;
   })();
   var shownLang = lang === 'ko' ? 'ko' : normLang(contentLang);
+  /* 지금 보는 언어를 기억 → 첫 화면·공지·FAQ 어디로 가도 같은 언어 (레인 12-14, 앱 안 화면 ?app=1 은 빼고) */
+  try { if (new URLSearchParams(location.search).get('app') !== '1') { localStorage.setItem('notice-lang', shownLang); localStorage.setItem('site-lang', shownLang === 'ko' ? 'ko' : 'en'); } } catch (e) {}
   /* 맨 위 머리줄: 홈은 같은 언어로, 셀렉트박스는 고른 언어 공지 페이지로 (theme·app 등 주소 뒤 값은 그대로) */
   (function linkTop() {
     var q = new URLSearchParams(location.search);
     var home = document.querySelector('.page-top a.home');
     if (home) {
       var hq = new URLSearchParams(q);
-      hq.set('lang', lang);
+      /* 보던 언어 그대로 첫 화면으로 (레인 12-14 '페이지끼리 언어 이어지게') */
+      hq.delete('lang');
+      hq.set('nl', shownLang);
       home.href = '/?' + hq.toString();
     }
     var select = document.querySelector('.page-top .lang-select');
@@ -108,6 +112,18 @@
     ko: { empty: '아직 공지사항이 없어요.', error: '공지사항을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.', retry: '다시 불러오기' },
     en: { empty: 'No notices yet.', error: "We couldn't load the notices. Please try again in a moment.", retry: 'Try again' },
   }[lang];
+  /* 화면 글자(제목·빈 목록·오류)도 보는 언어로 (레인 12-14 '페이지끼리 언어 이어지게') — 공지 내용 번역은 웍스가 준다. 아랍어·히브리어·페르시아어는 오른쪽→왼쪽 */
+  var UI_L10N = {"ja": {"title": "お知らせ", "empty": "まだお知らせはありません。", "error": "お知らせを読み込めませんでした。しばらくしてからもう一度お試しください。", "retry": "再読み込み"}, "zh-Hans": {"title": "公告", "empty": "暂无公告。", "error": "无法加载公告，请稍后再试。", "retry": "重新加载"}, "zh-Hant": {"title": "公告", "empty": "目前沒有公告。", "error": "無法載入公告，請稍後再試。", "retry": "重新載入"}, "es": {"title": "Avisos", "empty": "Aún no hay avisos.", "error": "No pudimos cargar los avisos. Inténtalo de nuevo en un momento.", "retry": "Reintentar"}, "fr": {"title": "Annonces", "empty": "Aucune annonce pour le moment.", "error": "Impossible de charger les annonces. Veuillez réessayer dans un instant.", "retry": "Réessayer"}, "de": {"title": "Mitteilungen", "empty": "Noch keine Mitteilungen.", "error": "Die Mitteilungen konnten nicht geladen werden. Versuch es gleich noch einmal.", "retry": "Erneut versuchen"}, "it": {"title": "Avvisi", "empty": "Ancora nessun avviso.", "error": "Impossibile caricare gli avvisi. Riprova tra un momento.", "retry": "Riprova"}, "pt-BR": {"title": "Avisos", "empty": "Ainda não há avisos.", "error": "Não foi possível carregar os avisos. Tente novamente em instantes.", "retry": "Tentar novamente"}, "ru": {"title": "Объявления", "empty": "Объявлений пока нет.", "error": "Не удалось загрузить объявления. Попробуйте ещё раз чуть позже.", "retry": "Повторить"}, "nl": {"title": "Mededelingen", "empty": "Nog geen mededelingen.", "error": "De mededelingen konden niet worden geladen. Probeer het zo opnieuw.", "retry": "Opnieuw proberen"}, "pl": {"title": "Ogłoszenia", "empty": "Brak ogłoszeń.", "error": "Nie udało się wczytać ogłoszeń. Spróbuj ponownie za chwilę.", "retry": "Spróbuj ponownie"}, "tr": {"title": "Duyurular", "empty": "Henüz duyuru yok.", "error": "Duyurular yüklenemedi. Birazdan tekrar dene.", "retry": "Tekrar dene"}, "vi": {"title": "Thông báo", "empty": "Chưa có thông báo nào.", "error": "Không tải được thông báo. Vui lòng thử lại sau.", "retry": "Thử lại"}, "th": {"title": "ประกาศ", "empty": "ยังไม่มีประกาศ", "error": "โหลดประกาศไม่ได้ โปรดลองอีกครั้งในอีกสักครู่", "retry": "ลองอีกครั้ง"}, "id": {"title": "Pengumuman", "empty": "Belum ada pengumuman.", "error": "Pengumuman tidak dapat dimuat. Coba lagi sebentar lagi.", "retry": "Coba lagi"}, "ms": {"title": "Notis", "empty": "Belum ada notis.", "error": "Notis tidak dapat dimuatkan. Cuba lagi sebentar nanti.", "retry": "Cuba lagi"}, "hi": {"title": "सूचनाएँ", "empty": "अभी कोई सूचना नहीं है।", "error": "सूचनाएँ लोड नहीं हो सकीं। थोड़ी देर बाद फिर कोशिश करें।", "retry": "फिर से कोशिश करें"}, "ar": {"title": "الإعلانات", "empty": "لا توجد إعلانات بعد.", "error": "تعذّر تحميل الإعلانات. حاول مرة أخرى بعد قليل.", "retry": "إعادة المحاولة"}, "he": {"title": "הודעות", "empty": "אין עדיין הודעות.", "error": "לא הצלחנו לטעון את ההודעות. נסו שוב בעוד רגע.", "retry": "נסו שוב"}, "fa": {"title": "اطلاعیه‌ها", "empty": "هنوز اطلاعیه‌ای نیست.", "error": "بارگیری اطلاعیه‌ها ممکن نشد. کمی بعد دوباره امتحان کنید.", "retry": "تلاش دوباره"}, "uk": {"title": "Оголошення", "empty": "Оголошень поки немає.", "error": "Не вдалося завантажити оголошення. Спробуйте ще раз трохи згодом.", "retry": "Повторити"}, "cs": {"title": "Oznámení", "empty": "Zatím žádná oznámení.", "error": "Oznámení se nepodařilo načíst. Zkuste to za chvíli znovu.", "retry": "Zkusit znovu"}, "sk": {"title": "Oznámenia", "empty": "Zatiaľ žiadne oznámenia.", "error": "Oznámenia sa nepodarilo načítať. Skúste to o chvíľu znova.", "retry": "Skúsiť znova"}, "hu": {"title": "Közlemények", "empty": "Még nincs közlemény.", "error": "Nem sikerült betölteni a közleményeket. Próbáld újra egy kis idő múlva.", "retry": "Újra"}, "ro": {"title": "Anunțuri", "empty": "Încă nu există anunțuri.", "error": "Nu am putut încărca anunțurile. Încearcă din nou peste câteva momente.", "retry": "Reîncearcă"}, "bg": {"title": "Съобщения", "empty": "Все още няма съобщения.", "error": "Съобщенията не можаха да се заредят. Опитайте отново след малко.", "retry": "Опитай пак"}, "hr": {"title": "Obavijesti", "empty": "Još nema obavijesti.", "error": "Obavijesti se nisu mogle učitati. Pokušajte ponovno za trenutak.", "retry": "Pokušaj ponovno"}, "el": {"title": "Ανακοινώσεις", "empty": "Δεν υπάρχουν ακόμη ανακοινώσεις.", "error": "Δεν ήταν δυνατή η φόρτωση των ανακοινώσεων. Δοκίμασε ξανά σε λίγο.", "retry": "Δοκίμασε ξανά"}, "sv": {"title": "Meddelanden", "empty": "Inga meddelanden än.", "error": "Det gick inte att läsa in meddelandena. Försök igen om en stund.", "retry": "Försök igen"}, "da": {"title": "Meddelelser", "empty": "Ingen meddelelser endnu.", "error": "Meddelelserne kunne ikke indlæses. Prøv igen om lidt.", "retry": "Prøv igen"}, "fi": {"title": "Tiedotteet", "empty": "Ei vielä tiedotteita.", "error": "Tiedotteita ei voitu ladata. Yritä hetken päästä uudelleen.", "retry": "Yritä uudelleen"}, "nn-NO": {"title": "Kunngjøringer", "empty": "Ingen kunngjøringer ennå.", "error": "Kunngjøringene kunne ikke lastes inn. Prøv igjen om litt.", "retry": "Prøv igjen"}, "ca": {"title": "Avisos", "empty": "Encara no hi ha avisos.", "error": "No hem pogut carregar els avisos. Torna-ho a provar d'aquí a una estona.", "retry": "Torna-ho a provar"}};
+  (function localizeUi() {
+    var u = lang === 'ko' ? null : UI_L10N[shownLang];
+    if (!u) return;
+    TEXT = { empty: u.empty, error: u.error, retry: u.retry };
+    document.documentElement.lang = shownLang;
+    if (shownLang === 'ar' || shownLang === 'he' || shownLang === 'fa') document.documentElement.dir = 'rtl';
+    var h1 = document.querySelector('h1.top_title');
+    if (h1) h1.textContent = u.title;
+    document.title = 'Card Diary - ' + u.title;
+  })();
 
   function el(tag, cls, text) {
     var node = document.createElement(tag);

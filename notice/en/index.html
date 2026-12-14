@@ -31,6 +31,10 @@
         details summary::-webkit-details-marker { display: none; }
         details summary::before { content: ''; flex: none; width: 6px; height: 6px; border-right: 2px solid var(--sub); border-bottom: 2px solid var(--sub); transform: rotate(-45deg); margin-right: 2px; transition: transform .15s; position: relative; top: -2px; }
         details[open] summary::before { transform: rotate(45deg); }
+        [dir="rtl"] details summary::before { transform: rotate(135deg); margin-right: 0; margin-left: 2px; }
+        [dir="rtl"] details[open] summary::before { transform: rotate(45deg); }
+        [dir="rtl"] .bullets li { padding-left: 0; padding-right: 14px; }
+        [dir="rtl"] .bullets li::before { left: auto; right: 2px; }
         .subject { flex: 1; font-size: 16px; font-weight: 700; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
         .date { flex: none; font-size: 12px; color: var(--date); font-variant-numeric: tabular-nums; }
         .body { font-size: 14px; line-height: 1.7; word-break: keep-all; color: var(--sub); margin: -4px 0 24px 22px; overflow-wrap: anywhere; }
