@@ -27,4 +27,10 @@ export const CONFIG = {
   // 애플 사진 보관 서버(*.icloud-content.com)가 다른 웹사이트의 업로드 요청에 답을 주지 않아서
   // 사진은 우리 중계 서버(relay/, Cloudflare Worker)를 거쳐 iCloud 로 간다. 중계 서버는 저장하지 않는다.
   relayURL: 'https://carddiary-upload-relay.dreamkitcorp.workers.dev',
+  // 시험 기간 로그인 허용 계정 (레인 2026-12-17: 당분간 hello@lain.kr 만).
+  // 애플은 웹에 이메일을 알려 주지 않아서, 계정마다 고유한 번호(userRecordName)의 SHA-256 값으로 고른다.
+  // 막힌 화면에 나오는 '계정 번호'(앞 12자리)를 보고 여기에 더한다. 비우면 누구나 로그인할 수 있다.
+  allowedUserHashes: [
+    '669b01a62393f8e489ef83877563d53bd7bcd8cb2a60dffffb42b99086ebc54b', // hello@lain.kr (레인)
+  ],
 };

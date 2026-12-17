@@ -682,6 +682,18 @@ function viewLogin({ noToken = false, error = '' } = {}) {
     <footer class="login-foot"><a href="https://carddiary.dreamkit.me/privacy/">개인정보 처리방침</a><span>© Dreamkit</span></footer>
   </div>`;
 }
+async function sha256(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+function viewBlocked(code) {
+  return `<div class="login"><main class="login-main">
+    <section class="card login-card" aria-labelledby="blocked-title">
+      <div><h2 id="blocked-title">아직 준비 중이에요</h2><p class="muted">카드 다이어리 웹은 지금 정해진 계정으로만 시험하고 있어요. 곧 모두 쓸 수 있게 열게요.</p></div>
+      <div class="help-box"><strong>계정 번호</strong><p>${esc(code)}</p></div>
+      <button type="button" class="btn dark big" data-act="signout">로그아웃</button>
+    </section></main></div>`;
+}
 function viewLoading(text = 'iCloud에서 일기를 받는 중…') {
   return `<div class="loading" role="status"><span class="spinner" aria-hidden="true"></span><p id="load-text">${text}</p></div>`;
 }
@@ -875,6 +887,11 @@ async function boot() {
     app.innerHTML = viewLoading();
   }
   store.whenSignedOut().then(() => { location.href = location.pathname; });
+  // 시험 기간: 정한 계정만 들어온다 (config.js allowedUserHashes)
+  if (store.kind === 'cloudkit' && CONFIG.allowedUserHashes?.length) {
+    const hash = await sha256(await store.userRecordName());
+    if (!CONFIG.allowedUserHashes.includes(hash)) { app.innerHTML = viewBlocked(hash.slice(0, 12)); return; }
+  }
   const cached = await store.loadCached().catch(() => null);
   if (cached) { state.data = cached; render(); refresh({ quiet: true }); }
   else { app.innerHTML = viewLoading(); await refresh(); if (!state.data) app.innerHTML = viewLogin({ error: 'iCloud 일기를 받지 못했어요. 새로 고쳐 다시 해 주세요.' }); }

@@ -221,6 +221,9 @@ class CloudKitStore {
     return { signedIn: !!user };
   }
 
+  // 로그인한 애플 계정의 고유 번호 (이 앱 iCloud 안에서만 쓰이는 값)
+  async userRecordName() { return (await this.container.setUpAuth())?.userRecordName || ''; }
+
   // 로그인 버튼이 화면에 붙은 뒤 다시 불러야 애플 버튼이 그려진다.
   async showSignIn() { await this.container.setUpAuth(); }
   // 애플 로그인 창이 닫힌 뒤 신호가 안 올 때가 있어서, 창으로 돌아오면 로그인 상태를 다시 확인한다.
@@ -399,6 +402,7 @@ class DemoStore {
   constructor() { this.kind = 'demo'; }
   async init() { return { signedIn: true }; }
   async showSignIn() {}
+  async userRecordName() { return 'demo'; }
   whenSignedIn() { return new Promise(() => {}); }
   whenSignedOut() { return new Promise(() => {}); }
   async signOut() { location.href = location.pathname; }
