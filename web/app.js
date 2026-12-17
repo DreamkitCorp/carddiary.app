@@ -1,0 +1,867 @@
+// 카드 다이어리 웹 — 화면
+// 디자인: 피그마 '카드 다이어리 - 개선 시안 모음' › [웹] 카드 다이어리 웹 버전 시안 (2026-12-17)
+// 주소(#/…)마다 화면 하나: home · list/연-월 · cal/연-월 · fav · media · places · trash · search?q= · d/일기id · write · edit/일기id
+import { CONFIG } from './config.js';
+import { createStore, toJpeg } from './store.js';
+
+// ---------- 작은 도우미 ----------
+const $ = (sel, el = document) => el.querySelector(sel);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+const WD_LONG = WD.map((w) => `${w}요일`);
+// 앱 EmojiIcon.swift 의 아이콘 글꼴(icomoon) 코드와 이름
+const EMOJI = {
+  emoji_smile: ['', '기분 좋음'], emoji_smile_closed_eyes: ['', '행복해'], emoji_love: ['', '사랑'],
+  emoji_winking: ['', '신나'], emoji_opps: ['', '당황'], emoji_sleep: ['', '졸려'],
+  emoji_sad: ['', '슬퍼'], emoji_angry: ['', '화나'], emoji_cry: ['', '눈물'],
+  emoji_surprise: ['', '놀람'], emoji_annul: ['', '그저 그래'],
+};
+
+const I = {
+  plus: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  home: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="4" width="7" height="9" rx="2"/><rect x="13" y="4" width="7" height="5" rx="2"/><rect x="13" y="11" width="7" height="9" rx="2"/><rect x="4" y="15" width="7" height="5" rx="2"/></svg>',
+  list: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 9h8M8 13h5"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+  heartFill: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+  media: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M5 17l5-5 4 4 2-2 3 3"/></svg>',
+  place: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>',
+  search: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>',
+  chevD: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+  chevL: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  chevR: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+  back: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+  close: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  pen: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>',
+  more: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
+  check: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="#5BD37A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  cloud: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="#2D9FFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 18z"/><path d="M9.5 14l2 2 3.5-3.5"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  pro: '<svg viewBox="0 0 24 24" width="18" height="18" role="img" aria-label="PRO 기능" fill="none" stroke="#F29A1F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 16.5V7.5h3a2.5 2.5 0 0 1 0 5h-3"/></svg>',
+  expand: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  tag: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 12.5V4h8.5L21 13.5 13.5 21 3 12.5z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg>',
+  menu: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+  apple: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M16.37 12.64c-.02-2.33 1.9-3.45 1.99-3.5-1.08-1.58-2.77-1.8-3.37-1.82-1.43-.15-2.8.85-3.52.85-.73 0-1.85-.83-3.04-.81-1.56.02-3 .91-3.81 2.31-1.62 2.82-.41 6.99 1.17 9.28.77 1.12 1.69 2.38 2.9 2.33 1.16-.05 1.6-.75 3.01-.75 1.4 0 1.8.75 3.03.73 1.25-.02 2.04-1.14 2.81-2.27.88-1.3 1.25-2.56 1.27-2.62-.03-.01-2.43-.93-2.44-3.73zM14.06 5.8c.64-.78 1.08-1.86.96-2.94-.93.04-2.05.62-2.71 1.39-.6.69-1.12 1.79-.98 2.85 1.03.08 2.09-.53 2.73-1.3z"/></svg>',
+  play: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',
+};
+
+// ---------- 상태 ----------
+const store = createStore();
+const state = {
+  data: null,          // { diaries, trash, months, journals, mine }
+  journal: localStorage.getItem('cdw-journal') ?? 'all', // 'all' | '' (기본 일기장) | 일기장 id
+  syncedAt: null,
+  syncing: false,
+  // PRO 여부: 아이폰 앱의 구매 상태를 웹이 아직 알 수 없다 → 지금은 모두 무료 기준 (앱에서 iCloud 에 적어 주면 켠다)
+  pro: false,
+  sortOld: false,
+  editor: null,
+};
+const isDemo = store.kind === 'demo';
+
+// ---------- 날짜 (일기를 쓴 곳의 시간대로 보여 준다 — 앱 displayDate 와 같음) ----------
+const partsCache = new WeakMap();
+function parts(d) {
+  if (partsCache.has(d)) return partsCache.get(d);
+  let p;
+  try {
+    const f = new Intl.DateTimeFormat('en-US', { timeZone: d.timeZone || undefined, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23', weekday: 'short' });
+    const o = Object.fromEntries(f.formatToParts(d.createDate).map((x) => [x.type, x.value]));
+    p = { y: +o.year, m: +o.month, d: +o.day, h: +o.hour, min: +o.minute, w: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(o.weekday) };
+  } catch {
+    const t = d.createDate;
+    p = { y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate(), h: t.getHours(), min: t.getMinutes(), w: t.getDay() };
+  }
+  partsCache.set(d, p);
+  return p;
+}
+const dayClass = (w) => (w === 0 ? 'sun' : w === 6 ? 'sat' : '');
+const timeText = (p) => `${p.h < 12 ? '오전' : '오후'} ${((p.h + 11) % 12) + 1}:${String(p.min).padStart(2, '0')}`;
+const fullDate = (p) => `${p.y}년 ${p.m}월 ${p.d}일 ${WD_LONG[p.w]}`;
+function agoText(t) {
+  if (!t) return '';
+  const s = (Date.now() - t.getTime()) / 1000;
+  if (s < 60) return '방금';
+  if (s < 3600) return `${Math.floor(s / 60)}분 전`;
+  return `${Math.floor(s / 3600)}시간 전`;
+}
+
+// ---------- 일기장 ----------
+function journalList() { return state.data?.journals || []; }
+function defaultJournalName() { return state.data?.mine?.name || '내 일기장'; }
+function journalOf(d) {
+  // 없어졌거나 지운 일기장을 가리키는 일기는 기본 일기장 (앱과 같음)
+  return journalList().some((j) => j.id === d.journalId) ? d.journalId : '';
+}
+function inCurrentJournal(d) {
+  const j = journalOf(d);
+  if (state.journal === 'all') return j === '' || journalList().find((x) => x.id === j)?.showInAll !== false;
+  return j === state.journal;
+}
+function journalName(id) {
+  if (id === 'all') return '모든 일기장';
+  if (!id) return defaultJournalName();
+  return journalList().find((j) => j.id === id)?.name || defaultJournalName();
+}
+function diaries() { return (state.data?.diaries || []).filter(inCurrentJournal).sort((a, b) => b.createDate - a.createDate); }
+const byId = (id) => (state.data?.diaries || []).find((d) => d.id === id) || (state.data?.trash || []).find((d) => d.id === id);
+
+// ---------- 화면 틀 ----------
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.remove('on'), 3200);
+}
+
+function sidebar(active) {
+  const item = (key, href, icon, label, extra = '') => `<li><a href="${href}" class="nav-item ${active === key ? 'on' : ''}" ${active === key ? 'aria-current="page"' : ''}>${icon}<span>${label}</span>${extra}</a></li>`;
+  const mine = state.data?.mine || {};
+  const multi = journalList().length > 0;
+  return `
+  <nav class="side" id="side" aria-label="메뉴">
+    <a href="#/home" class="brand"><span class="logo" aria-hidden="true"><i></i><i></i></span><span>카드 다이어리</span>${isDemo ? '<span class="badge-web">예시</span>' : ''}</a>
+    <a href="#/write" class="btn-new"><span class="plus">${I.plus}</span>새 일기 쓰기</a>
+    ${multi ? `<div class="journal-pick">
+      <label for="journal" class="lab">일기장</label>
+      <div class="select"><select id="journal">
+        <option value="all" ${state.journal === 'all' ? 'selected' : ''}>모든 일기장</option>
+        <option value="" ${state.journal === '' ? 'selected' : ''}>${esc(defaultJournalName())}</option>
+        ${journalList().map((j) => `<option value="${esc(j.id)}" ${state.journal === j.id ? 'selected' : ''}>${esc(j.name)}</option>`).join('')}
+      </select>${I.chevD}</div>
+    </div>` : ''}
+    <ul class="nav">
+      ${item('home', '#/home', I.home, '홈')}
+      ${item('list', '#/list', I.list, '모든 일기')}
+      ${item('cal', '#/cal', I.cal, '달력')}
+      ${item('fav', '#/fav', I.heart, '즐겨보는 일기', state.pro ? '' : `<span class="pro-ic">${I.pro}</span>`)}
+      ${item('media', '#/media', I.media, '사진 / 비디오')}
+      ${item('places', '#/places', I.place, '장소')}
+      ${item('trash', '#/trash', I.trash, '휴지통')}
+    </ul>
+    <div class="side-foot">
+      <div class="me">
+        ${mine.avatarURL ? `<img src="${esc(mine.avatarURL)}" alt="">` : '<span class="avatar-empty" aria-hidden="true"></span>'}
+        <div class="me-txt"><b>${esc(mine.name || '내 다이어리')}</b>
+          <span>${state.pro ? '<span class="chip-pro">PRO</span>' : '<span class="chip-free">무료</span>'} Apple 계정</span></div>
+      </div>
+      <button type="button" class="sync-line" data-act="sync">${I.cloud}<span id="sync-text">${syncText()}</span></button>
+      <div class="foot-btns">
+        <a href="https://carddiary.dreamkit.me/help/" target="_blank" rel="noopener">도움말</a>
+        <button type="button" data-act="signout">로그아웃</button>
+      </div>
+    </div>
+  </nav>`;
+}
+function syncText() {
+  if (state.syncing) return 'iCloud에서 받는 중…';
+  if (isDemo) return '예시 일기 (저장 안 됨)';
+  return state.syncedAt ? `iCloud와 동기화됨 · ${agoText(state.syncedAt)}` : 'iCloud와 연결 중';
+}
+
+function shell(active, main, { wide = false } = {}) {
+  return `<div class="layout">
+    <header class="topbar"><button type="button" class="icon-btn" data-act="menu" aria-label="메뉴 열기" aria-controls="side">${I.menu}</button>
+      <a href="#/home" class="brand sm"><span class="logo" aria-hidden="true"><i></i><i></i></span><span>카드 다이어리</span></a>
+      <a href="#/write" class="icon-btn dark" aria-label="새 일기 쓰기">${I.plus}</a></header>
+    ${sidebar(active)}
+    <div class="scrim" data-act="menu"></div>
+    <main class="main ${wide ? 'wide' : ''}" id="main" tabindex="-1">${main}</main>
+  </div>`;
+}
+
+function searchBox(q = '') {
+  return `<form role="search" class="searchbox" data-form="search">${I.search}
+    <label for="q" class="sr">일기 검색</label>
+    <input id="q" name="q" type="search" placeholder="글, 태그, 장소로 찾기" value="${esc(q)}" autocomplete="off"></form>`;
+}
+
+// ---------- 카드 · 줄 ----------
+function emojiIcon(d, cls = '') { const e = EMOJI[d.emoji]; return e ? `<span class="emo ${cls}" title="${e[1]}" aria-hidden="true">${e[0]}</span>` : ''; }
+function weatherIcon(d, cls = '') { return d.weather?.icon ? `<span class="wi ${cls}" title="${esc(d.weather.desc || '')}" aria-hidden="true">${esc(d.weather.icon)}</span>` : ''; }
+
+function dayCard(d) {
+  const p = parts(d);
+  const photo = d.cover;
+  const n = d.media.length;
+  const hasVideo = d.media.some((m) => m.isVideo);
+  const label = `${p.m}월 ${p.d}일 ${WD_LONG[p.w]}, ${d.title || '제목 없음'}`;
+  const right = photo
+    ? `<div class="dc-photo"><img src="${esc(photo.url)}" alt="" loading="lazy">
+        ${n > 1 || hasVideo ? `<span class="dc-badge">${hasVideo ? '▶ ' : ''}1/${n}</span>` : ''}
+        ${d.title ? `<span class="dc-tag">${esc(d.title)}</span>` : ''}</div>`
+    : `<div class="dc-text"><span class="quote" aria-hidden="true">“</span><strong>${esc(d.title || '제목 없음')}</strong><span class="dc-body">${esc(d.body)}</span></div>`;
+  return `<a href="#/d/${encodeURIComponent(d.id)}" class="daycard" aria-label="${esc(label)}">
+    <div class="dc-date ${dayClass(p.w)}"><span class="num">${p.d}</span><span class="wd">${WD[p.w]}</span>
+      <span class="dc-icons">${emojiIcon(d)}${weatherIcon(d)}${d.isFavorite ? `<span class="fav-ic">${I.heartFill}</span>` : ''}</span></div>
+    ${right}</a>`;
+}
+
+function rowItem(d, q = '') {
+  const p = parts(d);
+  const hi = (s) => (q ? esc(s).replace(new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').split(/\s+/).map(esc).join('|')})`, 'gi'), '<mark>$1</mark>') : esc(s));
+  let snippet = d.body.replace(/\s+/g, ' ');
+  if (q) { const at = snippet.toLowerCase().indexOf(q.toLowerCase()); if (at > 40) snippet = '…' + snippet.slice(at - 30); }
+  return `<a href="#/d/${encodeURIComponent(d.id)}" class="row">
+    ${d.cover ? `<img src="${esc(d.cover.url)}" alt="" loading="lazy">` : `<span class="row-noimg" aria-hidden="true">“</span>`}
+    <div class="row-txt"><span class="row-meta">${p.y}년 ${p.m}월 ${p.d}일 (${WD[p.w]})${d.places[0] ? ` · ${hi(d.places[0])}` : ''}${state.journal === 'all' && journalOf(d) ? ` · ${esc(journalName(journalOf(d)))}` : ''}</span>
+      <strong>${hi(d.title || '제목 없음')}</strong>
+      <span class="row-body">${hi(snippet.slice(0, 160))}</span>
+      ${d.tags.length ? `<span class="row-tags">${d.tags.map((t) => `#${hi(t)}`).join(' ')}</span>` : ''}</div>
+  </a>`;
+}
+
+function empty(title, desc, action = '') {
+  return `<div class="empty"><strong>${title}</strong><p>${desc}</p>${action}</div>`;
+}
+
+// ---------- 화면: 홈 ----------
+function monthKey(p) { return `${p.y}-${p.m}`; }
+function viewHome(params) {
+  const all = diaries();
+  const years = [...new Set(all.map((d) => parts(d).y))].sort((a, b) => b - a);
+  const nowY = new Date().getFullYear();
+  const year = Number(params.get('y')) || years[0] || nowY;
+  const byMonth = new Map();
+  for (const d of all) { const p = parts(d); if (p.y === year) { const k = p.m; if (!byMonth.has(k)) byMonth.set(k, []); byMonth.get(k).push(d); } }
+  const monthCovers = new Map((state.data?.months || []).map((m) => [m.id, m]));
+  const minY = Math.min(nowY, ...years), maxY = Math.max(nowY, ...years);
+  const cards = Array.from({ length: 12 }, (_, i) => {
+    const m = i + 1;
+    const list = byMonth.get(m) || [];
+    const mc = monthCovers.get(`${year}-${m}`);
+    const img = mc?.coverURL || list.find((d) => d.cover)?.cover?.url;
+    const label = `${year}년 ${m}월, 일기 ${list.length}개`;
+    return `<a href="#/list/${year}-${m}" class="month ${img ? 'has-img' : ''} ${list.length ? '' : 'none'}" aria-label="${label}" style="${mc?.coverColor && !img ? `background:${esc(mc.coverColor)}` : ''}">
+      ${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ''}
+      <span class="m-num">${String(m).padStart(2, '0')}</span>
+      ${list.length ? `<span class="m-count">${list.length}</span>` : ''}</a>`;
+  }).join('');
+
+  // 오른쪽: 프로필 · 과거의 오늘 · 사진
+  const mine = state.data?.mine || {};
+  const today = new Date();
+  const otd = all.filter((d) => { const p = parts(d); return p.m === today.getMonth() + 1 && p.d === today.getDate() && p.y < today.getFullYear(); });
+  const favCount = all.filter((d) => d.isFavorite).length;
+  const photos = all.flatMap((d) => d.media.filter((m) => !m.isVideo).map((m) => ({ ...m, id: d.id }))).slice(0, 8);
+  const mediaCount = all.reduce((n, d) => n + d.media.length, 0);
+  const otdCard = otd.length ? (() => {
+    const d = otd[0]; const p = parts(d);
+    return `<a href="#/d/${encodeURIComponent(d.id)}" class="card otd">
+      <div class="otd-img">${d.cover ? `<img src="${esc(d.cover.url)}" alt="">` : ''}<span class="pill dark l">과거의 오늘</span>${otd.length > 1 ? `<span class="pill dark r">${otd.length}개의 추억</span>` : ''}</div>
+      <div class="otd-txt"><div class="otd-meta"><span>${today.getFullYear() - p.y}년 전</span><span>${p.y}년 ${p.m}월 ${p.d}일 (${WD[p.w]})</span></div><strong>${esc(d.title || '제목 없음')}</strong></div></a>`;
+  })() : '';
+
+  const p0 = { y: today.getFullYear(), m: today.getMonth() + 1, d: today.getDate(), w: today.getDay() };
+  return shell('home', `
+    <header class="page-head">
+      <div class="today">${weatherTodayIcon()}<div><b>${p0.y}년 ${p0.m}월 ${p0.d}일</b><span>${WD_LONG[p0.w]}</span></div></div>
+      ${searchBox()}
+    </header>
+    <div class="home-grid">
+      <section class="card year-card" aria-labelledby="year">
+        <div class="year-head">
+          <div class="year-nav">
+            <a class="round-btn ${year <= minY ? 'off' : ''}" href="#/home?y=${year - 1}" aria-label="${year - 1}년">${I.chevL}</a>
+            <h1 id="year" class="year">${year}</h1>
+            <a class="round-btn ${year >= maxY ? 'off' : ''}" href="#/home?y=${year + 1}" aria-label="${year + 1}년">${I.chevR}</a>
+          </div>
+          <span class="sub">${esc(journalName(state.journal))} · 일기 ${all.length}개</span>
+        </div>
+        <div class="months">${cards}</div>
+      </section>
+      <aside class="home-side">
+        <div class="card profile">
+          ${mine.avatarURL ? `<img src="${esc(mine.avatarURL)}" alt="프로필 사진">` : ''}
+          <h2>${esc(mine.name || '내 다이어리')}</h2>
+          ${mine.bio ? `<p>${esc(mine.bio)}</p>` : ''}
+          <div class="stats">
+            <div><strong>${all.length}</strong><span>모든 일기</span></div>
+            <div><strong>${favCount}</strong><span>즐겨보는 일기</span></div>
+            <div><strong>${streak(all)}일</strong><span>연속 기록</span></div>
+          </div>
+        </div>
+        ${otdCard}
+        ${photos.length ? `<div class="card peek"><div class="peek-head"><h2>사진 / 비디오</h2><a href="#/media">${mediaCount} ›</a></div>
+          <div class="peek-grid">${photos.map((m) => `<a href="#/d/${encodeURIComponent(m.id)}"><img src="${esc(m.url)}" alt="" loading="lazy"></a>`).join('')}</div></div>` : ''}
+      </aside>
+    </div>`);
+}
+function weatherTodayIcon() {
+  return '<svg role="img" aria-label="오늘" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#191919" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>';
+}
+function streak(all) {
+  const days = new Set(all.map((d) => { const p = parts(d); return `${p.y}-${p.m}-${p.d}`; }));
+  let n = 0;
+  const t = new Date();
+  const key = (x) => `${x.getFullYear()}-${x.getMonth() + 1}-${x.getDate()}`;
+  if (!days.has(key(t))) t.setDate(t.getDate() - 1); // 오늘 아직 안 썼으면 어제부터 센다
+  while (days.has(key(t))) { n++; t.setDate(t.getDate() - 1); }
+  return n;
+}
+
+// ---------- 화면: 달 일기 목록 ----------
+function latestMonth() {
+  const d = diaries()[0];
+  if (!d) { const t = new Date(); return [t.getFullYear(), t.getMonth() + 1]; }
+  const p = parts(d); return [p.y, p.m];
+}
+function parseYM(s) {
+  const m = /^(\d{4})-(\d{1,2})$/.exec(s || '');
+  return m ? [Number(m[1]), Number(m[2])] : latestMonth();
+}
+function shiftYM(y, m, k) { const t = new Date(y, m - 1 + k, 1); return [t.getFullYear(), t.getMonth() + 1]; }
+function monthDiaries(y, m) { return diaries().filter((d) => { const p = parts(d); return p.y === y && p.m === m; }); }
+
+function viewToggle(active, y, m) {
+  const b = (k, href, label) => `<a href="${href}" class="${active === k ? 'on' : ''}" ${active === k ? 'aria-current="page"' : ''}>${label}</a>`;
+  return `<div class="seg" role="group" aria-label="보기 방식">${b('card', `#/list/${y}-${m}`, '카드')}${b('row', `#/list/${y}-${m}?v=row`, '목록')}${b('cal', `#/cal/${y}-${m}`, '달력')}</div>`;
+}
+
+function viewList(arg, params) {
+  const [y, m] = parseYM(arg);
+  const asRows = params.get('v') === 'row';
+  let list = monthDiaries(y, m);
+  if (state.sortOld) list = list.slice().reverse();
+  const [py, pm] = shiftYM(y, m, -1), [ny, nm] = shiftYM(y, m, 1);
+  const body = list.length
+    ? (asRows ? `<div class="rows">${list.map((d) => rowItem(d)).join('')}</div>` : `<div class="cards">${list.map(dayCard).join('')}</div>`)
+    : empty(`${y}년 ${m}월에는 일기가 없어요`, '새 일기를 써 보거나 다른 달로 넘겨 보세요.', `<a class="btn dark" href="#/write">새 일기 쓰기</a>`);
+  return shell('list', `
+    <header class="page-head">
+      <div class="month-nav">
+        <a href="#/home?y=${y}" class="icon-btn" aria-label="홈으로">${I.back}</a>
+        <a href="#/list/${py}-${pm}${asRows ? '?v=row' : ''}" class="icon-btn" aria-label="이전 달">${I.chevL}</a>
+        <h1>${y}년 ${m}월</h1>
+        <a href="#/list/${ny}-${nm}${asRows ? '?v=row' : ''}" class="icon-btn" aria-label="다음 달">${I.chevR}</a>
+        <span class="sub">일기 ${list.length}개</span>
+      </div>
+      <div class="head-tools">${viewToggle(asRows ? 'row' : 'card', y, m)}
+        <button type="button" class="btn light" data-act="sort">${state.sortOld ? '오래된순' : '최신순'}</button></div>
+    </header>
+    ${body}`);
+}
+
+// ---------- 화면: 달력 ----------
+function viewCal(arg, params) {
+  // 달력은 주소에 달이 없으면 이번 달
+  const [y, m] = arg ? parseYM(arg) : [new Date().getFullYear(), new Date().getMonth() + 1];
+  const list = monthDiaries(y, m);
+  const byDay = new Map();
+  for (const d of list) { const k = parts(d).d; if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(d); }
+  const first = new Date(y, m - 1, 1).getDay();
+  const days = new Date(y, m, 0).getDate();
+  const t = new Date();
+  const isThisMonth = t.getFullYear() === y && t.getMonth() + 1 === m;
+  const sel = Number(params.get('day')) || (isThisMonth ? t.getDate() : (list[0] ? parts(list[0]).d : 1));
+  const cells = [];
+  for (let i = 0; i < first; i++) cells.push('<div class="cal-cell blank" aria-hidden="true"></div>');
+  for (let d = 1; d <= days; d++) {
+    const ds = byDay.get(d) || [];
+    const w = (first + d - 1) % 7;
+    const img = ds.find((x) => x.cover)?.cover?.url;
+    const today = isThisMonth && d === t.getDate();
+    cells.push(`<a href="#/cal/${y}-${m}?day=${d}" class="cal-cell ${dayClass(w)} ${d === sel ? 'sel' : ''} ${today ? 'today' : ''} ${img ? 'img' : ''}" aria-label="${m}월 ${d}일${ds.length ? `, 일기 ${ds.length}개` : ''}" ${d === sel ? 'aria-current="date"' : ''}>
+      ${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ''}<span class="cal-d">${d}</span>${ds.length && !img ? '<span class="dot" aria-hidden="true"></span>' : ''}${ds.length > 1 ? `<span class="cal-n">${ds.length}</span>` : ''}</a>`);
+  }
+  const selList = byDay.get(sel) || [];
+  const [py, pm] = shiftYM(y, m, -1), [ny, nm] = shiftYM(y, m, 1);
+  const selW = new Date(y, m - 1, sel).getDay();
+  return shell('cal', `
+    <header class="page-head">
+      <div class="month-nav">
+        <a href="#/cal/${py}-${pm}" class="icon-btn" aria-label="이전 달">${I.chevL}</a>
+        <h1>${y}년 ${m}월</h1>
+        <a href="#/cal/${ny}-${nm}" class="icon-btn" aria-label="다음 달">${I.chevR}</a>
+        <span class="sub">일기 ${list.length}개</span>
+      </div>
+      <div class="head-tools">${viewToggle('cal', y, m)}</div>
+    </header>
+    <div class="cal-wrap">
+      <section class="card cal">
+        <div class="cal-wd" aria-hidden="true">${WD.map((w, i) => `<span class="${dayClass(i)}">${w}</span>`).join('')}</div>
+        <div class="cal-grid">${cells.join('')}</div>
+      </section>
+      <section class="card cal-day" aria-labelledby="sel-day">
+        <h2 id="sel-day">${m}월 ${sel}일 <span class="${dayClass(selW)}">${WD_LONG[selW]}</span></h2>
+        ${selList.length ? `<div class="rows">${selList.map((d) => rowItem(d)).join('')}</div>`
+          : `<p class="muted">이날은 일기가 없어요.</p><a class="btn dark" href="#/write?d=${y}-${String(m).padStart(2, '0')}-${String(sel).padStart(2, '0')}">이날 일기 쓰기</a>`}
+      </section>
+    </div>`);
+}
+
+// ---------- 화면: 즐겨보는 일기 · 사진 · 장소 · 휴지통 ----------
+function proGate(title) {
+  return empty(`${title}는 PRO 기능이에요`, '아이폰 앱 › 설정에서 PRO를 시작할 수 있어요. 웹에서 PRO 확인은 아직 준비 중이에요.');
+}
+function viewFav() {
+  const list = diaries().filter((d) => d.isFavorite);
+  const body = !state.pro ? proGate('즐겨보는 일기')
+    : list.length ? `<div class="cards">${list.map(dayCard).join('')}</div>` : empty('즐겨보는 일기가 없어요', '일기를 보다가 하트를 누르면 여기에 모여요.');
+  return shell('fav', `<header class="page-head"><div class="month-nav"><h1>즐겨보는 일기</h1><span class="sub">${state.pro ? `${list.length}개` : ''}</span></div>${searchBox()}</header>${body}`);
+}
+function viewMedia() {
+  const items = diaries().flatMap((d) => d.media.map((m) => ({ ...m, d })));
+  const body = items.length ? `<div class="media-grid">${items.map((m) => `<a href="#/d/${encodeURIComponent(m.d.id)}" class="media-cell" aria-label="${esc(m.d.title || '제목 없음')}${m.isVideo ? ', 동영상' : ''}">
+      ${m.isVideo ? `<video src="${esc(m.url)}#t=0.1" muted preload="metadata"></video><span class="vid">${I.play}</span>` : `<img src="${esc(m.url)}" alt="" loading="lazy">`}</a>`).join('')}</div>`
+    : empty('사진이 있는 일기가 없어요', '일기에 사진을 붙이면 여기에 모여요.');
+  return shell('media', `<header class="page-head"><div class="month-nav"><h1>사진 / 비디오</h1><span class="sub">${items.length}개</span></div></header>${body}`);
+}
+function viewPlaces(params) {
+  const sel = params.get('p');
+  const map = new Map();
+  for (const d of diaries()) for (const pl of d.places) { if (!map.has(pl)) map.set(pl, []); map.get(pl).push(d); }
+  const places = [...map.entries()].sort((a, b) => b[1].length - a[1].length);
+  if (sel && map.has(sel)) {
+    const list = map.get(sel);
+    return shell('places', `<header class="page-head"><div class="month-nav"><a href="#/places" class="icon-btn" aria-label="장소 목록으로">${I.back}</a><h1>${esc(sel)}</h1><span class="sub">일기 ${list.length}개</span></div></header>
+      <div class="rows card-rows">${list.map((d) => rowItem(d)).join('')}</div>`);
+  }
+  const body = places.length ? `<ul class="place-list">${places.map(([name, list]) => `<li><a href="#/places?p=${encodeURIComponent(name)}">${I.place}<span>${esc(name)}</span><b>${list.length}</b></a></li>`).join('')}</ul>`
+    : empty('장소가 있는 일기가 없어요', '아이폰 앱에서 일기에 장소를 넣으면 여기에 모여요.');
+  return shell('places', `<header class="page-head"><div class="month-nav"><h1>장소</h1><span class="sub">${places.length}곳</span></div></header>${body}`);
+}
+function viewTrash() {
+  const list = (state.data?.trash || []).filter(inCurrentJournal).sort((a, b) => b.createDate - a.createDate);
+  const body = list.length ? `<p class="muted">휴지통의 일기는 되살릴 수 있어요. 완전히 지우기는 아이폰 앱에서 해 주세요.</p>
+    <div class="rows card-rows">${list.map((d) => `<div class="trash-row">${rowItem(d).replace('<a href', '<div data-href').replace('</a>', '</div>')}<button type="button" class="btn light" data-act="restore" data-id="${esc(d.id)}">되살리기</button></div>`).join('')}</div>`
+    : empty('휴지통이 비어 있어요', '지운 일기는 여기에 모여요.');
+  return shell('trash', `<header class="page-head"><div class="month-nav"><h1>휴지통</h1><span class="sub">${list.length}개</span></div></header>${body}`);
+}
+
+// ---------- 화면: 검색 ----------
+function matches(d, q) {
+  const s = q.toLowerCase();
+  return [d.title, d.body, ...d.tags, ...d.places].some((x) => x && x.toLowerCase().includes(s));
+}
+function viewSearch(params) {
+  const q = (params.get('q') || '').trim();
+  const scopeAll = params.get('all') === '1';
+  const pool = (state.data?.diaries || []).sort((a, b) => b.createDate - a.createDate);
+  const mine = q ? pool.filter((d) => (scopeAll || inCurrentJournal(d)) && matches(d, q)) : [];
+  const everywhere = q && !scopeAll && state.journal !== 'all' ? pool.filter((d) => matches(d, q)).length : 0;
+  const recentTags = [...new Set(diaries().flatMap((d) => d.tags))].slice(0, 8);
+  const body = !q
+    ? `<div class="chips">${recentTags.map((t) => `<a class="chip" href="#/search?q=${encodeURIComponent(t)}">#${esc(t)}</a>`).join('')}</div>${empty('무엇을 찾을까요?', '제목, 본문, 태그, 장소에서 찾아요.')}`
+    : mine.length ? `<div class="rows card-rows">${mine.map((d) => rowItem(d, q)).join('')}</div>`
+      : empty(`‘${esc(q)}’ 일기가 없어요`, scopeAll || state.journal === 'all' ? '다른 낱말로 찾아보세요.' : `${esc(journalName(state.journal))}에는 없어요.`);
+  return shell('search', `
+    <header class="page-head"><div class="month-nav"><h1>검색</h1>${q ? `<span class="sub">‘${esc(q)}’ ${mine.length}개</span>` : ''}</div>${searchBox(q)}</header>
+    ${everywhere > mine.length ? `<a class="btn light wide-btn" href="#/search?q=${encodeURIComponent(q)}&all=1">모든 일기장에서 찾기 (${everywhere})</a>` : ''}
+    ${body}`);
+}
+
+// ---------- 화면: 일기 보기 ----------
+function viewDetail(id, params) {
+  const d = byId(id);
+  if (!d) return shell('list', empty('일기를 찾을 수 없어요', '지워졌거나 아직 받는 중일 수 있어요.', '<a class="btn dark" href="#/list">모든 일기로</a>'));
+  const p = parts(d);
+  const list = diaries();
+  const at = list.findIndex((x) => x.id === d.id);
+  const newer = at > 0 ? list[at - 1] : null, older = at >= 0 && at < list.length - 1 ? list[at + 1] : null;
+  const k = Math.min(Number(params.get('m')) || 0, Math.max(0, d.media.length - 1));
+  const cur = d.media[k];
+  const mediaMain = cur ? (cur.isVideo
+    ? `<video src="${esc(cur.url)}" controls playsinline preload="metadata"></video>`
+    : `<img src="${esc(cur.url)}" alt="${esc(d.title)} 사진 ${k + 1}">`) : '';
+  const chips = [
+    EMOJI[d.emoji] ? `<span class="info-chip"><span class="emo" aria-hidden="true">${EMOJI[d.emoji][0]}</span>${EMOJI[d.emoji][1]}</span>` : '',
+    d.weather ? `<span class="info-chip">${weatherIcon(d)}${esc(d.weather.desc || '')}${d.weather.temperature ? ` ${esc(d.weather.temperature)}°` : ''}</span>` : '',
+  ].join('');
+  const paras = d.body.split(/\n{2,}/).map((x) => `<p>${esc(x).replace(/\n/g, '<br>')}</p>`).join('');
+  return shell('list', `
+    <header class="page-head">
+      <div class="month-nav">
+        <a href="#/list/${p.y}-${p.m}" class="back-link">${I.back}${p.m}월 일기</a>
+        <span class="vbar" aria-hidden="true"></span>
+        ${older ? `<a class="text-link" href="#/d/${encodeURIComponent(older.id)}">‹ 이전 일기</a>` : ''}
+        ${newer ? `<a class="text-link" href="#/d/${encodeURIComponent(newer.id)}">다음 일기 ›</a>` : ''}
+      </div>
+      <div class="head-tools">
+        ${d.isDeleted ? `<button type="button" class="btn light" data-act="restore" data-id="${esc(d.id)}">되살리기</button>` : `
+        <button type="button" class="sq-btn ${d.isFavorite ? 'on' : ''}" data-act="fav" data-id="${esc(d.id)}" aria-pressed="${d.isFavorite}" aria-label="${d.isFavorite ? '즐겨보는 일기에서 빼기' : '즐겨보는 일기에 넣기'}">${d.isFavorite ? I.heartFill : I.heart}</button>
+        <div class="menu-wrap"><button type="button" class="sq-btn" data-act="more" aria-haspopup="menu" aria-expanded="false" aria-label="더 보기">${I.more}</button>
+          <div class="menu" role="menu" hidden><button type="button" role="menuitem" data-act="trash" data-id="${esc(d.id)}">${I.trash}휴지통으로</button></div></div>
+        <a class="btn dark" href="#/edit/${encodeURIComponent(d.id)}">${I.pen}고치기</a>`}
+      </div>
+    </header>
+    <article class="card detail ${cur ? '' : 'no-media'}">
+      ${cur ? `<div class="det-media">
+        <div class="det-main">${mediaMain}
+          ${d.media.length > 1 ? `<span class="det-count">${k + 1}/${d.media.length}</span>` : ''}
+          ${!cur.isVideo ? `<button type="button" class="det-zoom" data-act="zoom" data-src="${esc(cur.url)}" aria-label="크게 보기">${I.expand}</button>` : ''}
+        </div>
+        ${d.media.length > 1 ? `<div class="thumbs">${d.media.map((mm, i) => `<a href="#/d/${encodeURIComponent(d.id)}?m=${i}" class="thumb ${i === k ? 'on' : ''}" aria-label="${mm.isVideo ? '동영상' : '사진'} ${i + 1}" ${i === k ? 'aria-current="true"' : ''}>
+          ${mm.isVideo ? `<video src="${esc(mm.url)}#t=0.1" muted preload="metadata"></video><span class="vid">${I.play}</span>` : `<img src="${esc(mm.url)}" alt="" loading="lazy">`}</a>`).join('')}</div>` : ''}
+      </div>` : ''}
+      <div class="det-text">
+        <div class="det-head">
+          ${journalList().length ? `<span class="j-chip">${esc(journalName(journalOf(d)))}</span>` : ''}
+          <h1>${esc(d.title || '제목 없음')}</h1>
+          <span class="det-date">${fullDate(p)} · ${timeText(p)}</span>
+        </div>
+        ${chips ? `<div class="info-chips">${chips}</div>` : ''}
+        <div class="det-body">${paras || '<p class="muted">본문이 없어요.</p>'}</div>
+        ${d.tags.length || d.places.length ? `<div class="det-foot">
+          ${d.tags.length ? `<div class="foot-line">${I.tag}${d.tags.map((t) => `<a href="#/search?q=${encodeURIComponent(t)}">#${esc(t)}</a>`).join(' ')}</div>` : ''}
+          ${d.places.length ? `<div class="foot-line">${I.place}${d.places.map((pl) => `<a href="#/places?p=${encodeURIComponent(pl)}">${esc(pl)}</a>`).join(', ')}</div>` : ''}
+        </div>` : ''}
+      </div>
+    </article>`);
+}
+
+// ---------- 화면: 쓰기 · 고치기 ----------
+function dateValue(p) { return `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`; }
+function startEditor(id, params) {
+  const d = id ? byId(id) : null;
+  if (id && !d) return null;
+  if (state.editor && state.editor.id === (id || null) && state.editor.key === location.hash) return state.editor;
+  const t = new Date();
+  const p = d ? parts(d) : { y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate() };
+  const pre = params.get('d');
+  state.editor = {
+    id: id || null, key: location.hash,
+    date: pre && !d ? pre : dateValue(p),
+    title: d?.title || '', body: d?.body || '', emoji: d?.emoji || '', isFavorite: d?.isFavorite || false,
+    journalId: d ? journalOf(d) : (state.journal === 'all' ? '' : state.journal),
+    media: d ? d.media.map((m) => ({ keep: m.index, url: m.url, isVideo: m.isVideo })) : [],
+    rich: null, saving: false, dirty: false,
+  };
+  if (d && !isDemo) store.hasRichText(d.id).then((r) => { if (state.editor?.id === d.id) { state.editor.rich = r; const n = $('#rich-note'); if (n) n.hidden = !r; } }).catch(() => {});
+  return state.editor;
+}
+function mediaLimit() { return state.pro ? CONFIG.proMediaLimit : CONFIG.freeMediaLimit; }
+function editorMedia(ed) {
+  const limit = mediaLimit();
+  const canAdd = ed.media.length < limit;
+  const tiles = ed.media.map((m, i) => `<div class="ed-tile">
+      ${m.isVideo ? `<video src="${esc(m.url)}#t=0.1" muted preload="metadata"></video><span class="vid">${I.play}</span>` : `<img src="${esc(m.url)}" alt="${i === 0 ? '표지 사진' : `사진 ${i + 1}`}">`}
+      ${i === 0 ? '<span class="cover-tag">표지</span>' : `<button type="button" class="to-cover" data-act="cover" data-i="${i}">표지로</button>`}
+      <button type="button" class="rm" data-act="rm" data-i="${i}" aria-label="${m.isVideo ? '동영상' : '사진'} ${i + 1} 빼기">${I.close}</button></div>`).join('');
+  const addTile = canAdd
+    ? `<label class="ed-add"><input type="file" accept="image/*" multiple data-act="pick" class="sr">${I.plus}<span>사진 추가</span></label>`
+    : `<div class="ed-locked" aria-disabled="true">${I.lock}<span>${state.pro ? `${limit}개까지` : '무료는<br>3장까지'}</span></div>`;
+  return `<div class="ed-media" id="ed-media">${tiles}${addTile}</div>
+    ${state.pro ? '<p class="small">동영상은 아이폰 앱에서 올릴 수 있어요. 웹에서는 보기만 돼요.</p>'
+      : `<p class="small pro-line"><span class="chip-pro">PRO</span>일기 하나에 사진·동영상을 ${CONFIG.proMediaLimit}개까지 붙일 수 있어요. PRO는 아이폰 앱 › 설정에서 시작할 수 있어요.</p>`}`;
+}
+function viewEditor(id, params) {
+  const ed = startEditor(id, params);
+  if (!ed) return viewDetail(id, params);
+  const [yy, mm, dd] = ed.date.split('-').map(Number);
+  const w = new Date(yy, mm - 1, dd).getDay();
+  const closeHref = ed.id ? `#/d/${encodeURIComponent(ed.id)}` : '#/home';
+  return shell('none', `
+    <form class="editor" data-form="editor" novalidate>
+      <header class="ed-head">
+        <a href="${closeHref}" class="back-link" data-act="close-editor">${I.close}닫기</a>
+        <label class="date-pick"><span class="sr">날짜</span><span id="date-text">${yy}년 ${mm}월 ${dd}일 ${WD[w]}</span>${I.chevD}
+          <input type="date" name="date" value="${esc(ed.date)}" max="${dateValue({ y: new Date().getFullYear() + 1, m: 12, d: 31 })}"></label>
+        <div class="ed-save"><span class="small">저장하면 아이폰에도 보여요</span>
+          <button type="submit" class="btn dark" ${ed.saving ? 'disabled' : ''}>${ed.saving ? '저장하는 중…' : `${I.check}저장`}</button></div>
+      </header>
+      <div role="note" class="rich-note" id="rich-note" ${ed.rich ? '' : 'hidden'}>
+        <span aria-hidden="true">!</span><p>아이폰에서 꾸민 글자 모양(<b>굵게</b>·<i>기울임</i>·색)이 있으면, 웹에서 글을 고쳐 저장할 때 모양은 사라지고 글자만 남아요. 모양을 지키려면 아이폰 앱에서 고쳐 주세요.</p>
+      </div>
+      <section class="card ed-card">
+        <div class="ed-block">
+          <div class="ed-row"><h2>사진 / 비디오 <span class="cnt">${ed.media.length}/${mediaLimit()}</span></h2><span class="small">사진을 끌어다 놓아도 돼요 · 첫 사진이 표지</span></div>
+          <div id="ed-media-wrap">${editorMedia(ed)}</div>
+        </div>
+        <hr>
+        <div class="field"><label for="title">제목</label><input id="title" name="title" type="text" value="${esc(ed.title)}" placeholder="제목" maxlength="200"></div>
+        <div class="ed-chips" role="group" aria-label="일기 정보">
+          <div class="menu-wrap"><button type="button" class="chip-btn" data-act="emoji-menu" aria-haspopup="true" aria-expanded="false">${EMOJI[ed.emoji] ? `<span class="emo">${EMOJI[ed.emoji][0]}</span>${EMOJI[ed.emoji][1]}` : '기분'}</button>
+            <div class="menu emoji-menu" hidden>${Object.entries(EMOJI).map(([k, [g, n]]) => `<button type="button" data-act="emoji" data-k="${k}" aria-pressed="${ed.emoji === k}" title="${n}"><span class="emo">${g}</span><span>${n}</span></button>`).join('')}
+              ${ed.emoji ? '<button type="button" data-act="emoji" data-k="" class="clear">기분 빼기</button>' : ''}</div></div>
+          <button type="button" class="chip-btn ${ed.isFavorite ? 'on' : ''} ${state.pro ? '' : 'locked'}" data-act="ed-fav" aria-pressed="${ed.isFavorite}">${ed.isFavorite ? I.heartFill : I.heart}즐겨보는 일기${state.pro ? '' : I.pro}</button>
+          ${journalList().length ? `<div class="select chip-sel"><label for="ed-journal" class="sr">일기장</label><select id="ed-journal" name="journal">
+            <option value="" ${ed.journalId === '' ? 'selected' : ''}>일기장: ${esc(defaultJournalName())}</option>
+            ${journalList().map((j) => `<option value="${esc(j.id)}" ${ed.journalId === j.id ? 'selected' : ''}>일기장: ${esc(j.name)}</option>`).join('')}</select>${I.chevD}</div>` : ''}
+        </div>
+        <div class="field"><label for="body">본문</label><textarea id="body" name="body" rows="10" placeholder="오늘은 어떤 하루였나요?">${esc(ed.body)}</textarea>
+          <span class="small count" id="body-count">${ed.body.length}자</span></div>
+        ${ed.id ? '<p class="small muted">날씨·태그·장소는 아이폰 앱에서 바꿀 수 있어요. 웹에서 저장해도 그대로 남아요.</p>' : ''}
+      </section>
+    </form>`);
+}
+
+async function addFiles(files) {
+  const ed = state.editor;
+  if (!ed) return;
+  const imgs = [...files].filter((f) => f.type.startsWith('image/'));
+  if (files.length && !imgs.length) { toast('동영상은 아이폰 앱에서 올릴 수 있어요.'); return; }
+  const room = mediaLimit() - ed.media.length;
+  if (room <= 0) { toast(state.pro ? '더 붙일 수 없어요.' : '무료는 사진 3장까지 붙일 수 있어요.'); return; }
+  if (imgs.length > room) toast(state.pro ? `${room}장만 더 붙일 수 있어요.` : `무료는 3장까지라 ${room}장만 붙였어요.`);
+  for (const f of imgs.slice(0, room)) {
+    try {
+      const blob = await toJpeg(f);
+      ed.media.push({ blob, url: URL.createObjectURL(blob), isVideo: false });
+    } catch { toast('이 사진은 열 수 없어요.'); }
+  }
+  ed.dirty = true;
+  $('#ed-media-wrap').innerHTML = editorMedia(ed);
+  $('.ed-row .cnt').textContent = `${ed.media.length}/${mediaLimit()}`;
+}
+
+async function saveEditor(form) {
+  const ed = state.editor;
+  if (!ed || ed.saving) return;
+  ed.title = form.title.value.trim();
+  ed.body = form.body.value.replace(/\s+$/, '');
+  if (!ed.title && !ed.body && !ed.media.length) { toast('제목이나 본문을 써 주세요.'); return; }
+  const [y, m, d] = ed.date.split('-').map(Number);
+  const prev = ed.id ? byId(ed.id) : null;
+  let date;
+  if (prev && dateValue(parts(prev)) === ed.date) date = prev.createDate;
+  else { const pp = prev ? parts(prev) : null; const n = new Date(); date = new Date(y, m - 1, d, pp ? pp.h : n.getHours(), pp ? pp.min : n.getMinutes()); }
+  const input = { date, title: ed.title, body: ed.body, emoji: ed.emoji, isFavorite: ed.isFavorite, journalId: ed.journalId };
+  const media = { keep: ed.media.filter((x) => x.keep !== undefined).map((x) => x.keep), add: ed.media.filter((x) => x.blob).map((x) => x.blob) };
+  if (ed.media[0]) media.first = ed.media[0].keep !== undefined ? { keep: ed.media[0].keep } : { add: ed.media.filter((x) => x.blob).indexOf(ed.media[0]) };
+  ed.saving = true;
+  const btn = form.querySelector('[type=submit]');
+  btn.disabled = true; btn.textContent = media.add.length ? '사진 올리는 중…' : '저장하는 중…';
+  try {
+    const saved = ed.id ? await store.updateDiary(ed.id, input, media) : await store.createDiary(input, media);
+    state.editor = null;
+    await refresh({ quiet: true });
+    toast(ed.id ? '고쳤어요. 아이폰 앱에도 곧 보여요.' : '저장했어요. 아이폰 앱에도 곧 보여요.');
+    location.hash = `#/d/${encodeURIComponent(saved.id)}`;
+  } catch (e) {
+    console.error(e);
+    ed.saving = false;
+    btn.disabled = false; btn.innerHTML = `${I.check}저장`;
+    const code = String(e?.ckErrorCode || e?.serverErrorCode || e?.code || '');
+    toast(/CONFLICT|ATOMIC/i.test(code) ? '다른 기기에서 먼저 고쳤어요. 새로 고친 뒤 다시 해 주세요.'
+      : /QUOTA/i.test(code) ? 'iCloud 저장 공간이 모자라요.' : '저장하지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.');
+  }
+}
+
+// ---------- 로그인 · 준비 화면 ----------
+function viewLogin({ noToken = false, error = '' } = {}) {
+  return `<div class="login">
+    <header class="login-head"><div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i></span><span>카드 다이어리</span><span class="badge-web">웹</span></div>
+      <a href="https://carddiary.dreamkit.me/" class="text-link">아이폰 앱 보기</a></header>
+    <main class="login-main">
+      <section class="login-hero">
+        <h1>아이폰에 쓴 일기,<br>컴퓨터에서도 이어서.</h1>
+        <p>카드 다이어리 앱의 iCloud 일기를 그대로 불러와요.<br>큰 화면에서 편하게 읽고, 키보드로 길게 써 보세요.</p>
+      </section>
+      <section class="card login-card" aria-labelledby="login-title">
+        <div><h2 id="login-title">로그인</h2><p class="muted">아이폰에서 쓰는 Apple 계정으로 로그인해요.</p></div>
+        ${noToken ? `<div class="notice">웹 버전 연결을 준비하고 있어요. 지금은 예시 일기로 둘러볼 수 있어요.</div>
+          <a class="btn dark big" href="?demo#/home">예시 일기로 둘러보기</a>`
+          : `<div id="apple-sign-in-button" class="apple-btn"></div>`}
+        ${error ? `<div class="notice err">${esc(error)}</div>` : ''}
+        <ul class="login-points">
+          <li>${I.cloud}<span>아이폰 앱과 같은 iCloud 일기를 보여 줘요. 여기서 쓴 일기도 앱에 바로 보여요.</span></li>
+          <li>${I.lock}<span>일기는 내 iCloud에만 저장돼요. 카드 다이어리 서버에는 남지 않아요.</span></li>
+        </ul>
+        <div class="help-box"><strong>로그인이 안 되거나 일기가 비어 있나요?</strong>
+          <p>아이폰 설정 › 내 이름 › iCloud에서 ‘웹에서 iCloud 데이터 접근’을 켜고, 카드 다이어리 앱을 한 번 열어 동기화해 주세요.</p></div>
+      </section>
+    </main>
+    <footer class="login-foot"><a href="https://carddiary.dreamkit.me/privacy/">개인정보 처리방침</a><span>© Dreamkit</span></footer>
+  </div>`;
+}
+function viewLoading(text = 'iCloud에서 일기를 받는 중…') {
+  return `<div class="loading" role="status"><span class="spinner" aria-hidden="true"></span><p id="load-text">${text}</p></div>`;
+}
+
+// ---------- 주소 → 화면 ----------
+function route() {
+  const raw = location.hash.replace(/^#\/?/, '') || 'home';
+  const [path, qs = ''] = raw.split('?');
+  const [name, arg] = [path.split('/')[0], decodeURIComponent(path.split('/').slice(1).join('/'))];
+  const params = new URLSearchParams(qs);
+  if (name !== 'write' && name !== 'edit') state.editor = null;
+  switch (name) {
+    case 'list': return viewList(arg, params);
+    case 'cal': return viewCal(arg, params);
+    case 'fav': return viewFav();
+    case 'media': return viewMedia();
+    case 'places': return viewPlaces(params);
+    case 'trash': return viewTrash();
+    case 'search': return viewSearch(params);
+    case 'd': return viewDetail(arg, params);
+    case 'write': return viewEditor(null, params);
+    case 'edit': return viewEditor(arg, params);
+    default: return viewHome(params);
+  }
+}
+function render({ keepScroll = false } = {}) {
+  if (!state.data) return;
+  const y = window.scrollY;
+  $('#app').innerHTML = route();
+  const h = state.editor ? (state.editor.id ? '일기 고치기' : '새 일기') : (document.querySelector('.main h1')?.textContent || '').trim();
+  document.title = `${h || '홈'} · 카드 다이어리 웹`;
+  if (keepScroll) window.scrollTo(0, y);
+}
+
+// ---------- 동기화 ----------
+async function refresh({ quiet = false, full = false } = {}) {
+  if (state.syncing) return;
+  state.syncing = true;
+  const st = $('#sync-text'); if (st) st.textContent = syncText();
+  try {
+    const data = await store.sync({ full, onProgress: (n) => { const t = $('#load-text'); if (t) t.textContent = `iCloud에서 일기를 받는 중… ${n}개`; } });
+    state.syncing = false;
+    state.syncedAt = data.syncedAt;
+    const changed = data.changed || !state.data;
+    state.data = data;
+    if (state.journal !== 'all' && state.journal !== '' && !data.journals.some((j) => j.id === state.journal)) state.journal = 'all';
+    if (changed && !state.editor) render({ keepScroll: true });
+  } catch (e) {
+    state.syncing = false;
+    console.error(e);
+    if (e?.code === 'NO_ZONE') {
+      state.data = state.data || { diaries: [], trash: [], months: [], journals: [], mine: {} };
+      render();
+      toast('이 iCloud에는 아직 카드 다이어리 일기가 없어요. 아이폰 앱에서 iCloud 동기화를 켜 주세요.');
+    } else if (!quiet) toast('iCloud와 연결하지 못했어요. 잠시 뒤 다시 해 볼게요.');
+  }
+  const st2 = $('#sync-text'); if (st2) st2.textContent = syncText();
+}
+
+// ---------- 이벤트 ----------
+document.addEventListener('click', async (e) => {
+  const t = e.target.closest('[data-act]');
+  // 메뉴 바깥을 누르면 닫는다
+  if (!t || !t.closest('.menu-wrap')) document.querySelectorAll('.menu:not([hidden])').forEach((m) => { m.hidden = true; m.previousElementSibling?.setAttribute('aria-expanded', 'false'); });
+  if (!t) return;
+  const act = t.dataset.act;
+  const ed = state.editor;
+  switch (act) {
+    case 'menu': document.body.classList.toggle('nav-open'); break;
+    case 'sync': refresh(); break;
+    case 'signout':
+      if (confirm('로그아웃할까요? 이 브라우저에 둔 일기 사본도 지워요.')) { await store.signOut(); location.href = location.pathname; }
+      break;
+    case 'sort': state.sortOld = !state.sortOld; render(); break;
+    case 'more': case 'emoji-menu': {
+      const m = t.nextElementSibling; m.hidden = !m.hidden; t.setAttribute('aria-expanded', String(!m.hidden));
+      if (!m.hidden) m.querySelector('button')?.focus();
+      break;
+    }
+    case 'fav': {
+      const d = byId(t.dataset.id);
+      if (!state.pro && !d.isFavorite) { toast('즐겨보는 일기는 PRO 기능이에요. 아이폰 앱 › 설정에서 시작할 수 있어요.'); break; }
+      t.disabled = true;
+      try { await store.setFavorite(d.id, !d.isFavorite); await refresh({ quiet: true }); render({ keepScroll: true }); toast(d.isFavorite ? '즐겨보는 일기에서 뺐어요.' : '즐겨보는 일기에 넣었어요.'); }
+      catch (err) { console.error(err); toast('바꾸지 못했어요. 다시 해 주세요.'); t.disabled = false; }
+      break;
+    }
+    case 'trash': {
+      const d = byId(t.dataset.id);
+      if (!confirm('이 일기를 휴지통으로 옮길까요? 휴지통에서 되살릴 수 있어요.')) break;
+      try { await store.moveToTrash(d.id); await refresh({ quiet: true }); const p = parts(d); location.hash = `#/list/${p.y}-${p.m}`; toast('휴지통으로 옮겼어요.'); }
+      catch (err) { console.error(err); toast('옮기지 못했어요. 다시 해 주세요.'); }
+      break;
+    }
+    case 'restore': {
+      t.disabled = true;
+      try { await store.restore(t.dataset.id); await refresh({ quiet: true }); render({ keepScroll: true }); toast('되살렸어요.'); }
+      catch (err) { console.error(err); toast('되살리지 못했어요. 다시 해 주세요.'); t.disabled = false; }
+      break;
+    }
+    case 'zoom': {
+      const box = document.createElement('div');
+      box.className = 'lightbox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '사진 크게 보기');
+      box.innerHTML = `<img src="${esc(t.dataset.src)}" alt=""><button type="button" class="lb-close" aria-label="닫기">${I.close}</button>`;
+      box.addEventListener('click', () => box.remove());
+      document.body.appendChild(box); box.querySelector('button').focus();
+      break;
+    }
+    // 쓰기 화면
+    case 'emoji': ed.emoji = t.dataset.k; ed.dirty = true; syncEditorFields(); render(); break;
+    case 'ed-fav':
+      if (!state.pro && !ed.isFavorite) { toast('즐겨보는 일기는 PRO 기능이에요. 아이폰 앱 › 설정에서 시작할 수 있어요.'); break; }
+      ed.isFavorite = !ed.isFavorite; ed.dirty = true; syncEditorFields(); render(); break;
+    case 'rm': ed.media.splice(Number(t.dataset.i), 1); ed.dirty = true; $('#ed-media-wrap').innerHTML = editorMedia(ed); $('.ed-row .cnt').textContent = `${ed.media.length}/${mediaLimit()}`; break;
+    case 'cover': { const [x] = ed.media.splice(Number(t.dataset.i), 1); ed.media.unshift(x); ed.dirty = true; $('#ed-media-wrap').innerHTML = editorMedia(ed); break; }
+    case 'close-editor':
+      syncEditorFields();
+      if (ed?.dirty && !confirm('저장하지 않고 닫을까요? 쓴 내용은 사라져요.')) { e.preventDefault(); break; }
+      state.editor = null;
+      break;
+    default: break;
+  }
+});
+
+// 쓰기 화면의 글자를 상태에 옮겨 둔다 (다시 그려도 남게)
+function syncEditorFields() {
+  const ed = state.editor; const f = $('[data-form=editor]');
+  if (!ed || !f) return;
+  if (f.title.value !== ed.title || f.body.value !== ed.body) ed.dirty = true;
+  ed.title = f.title.value; ed.body = f.body.value;
+  if (f.journal) ed.journalId = f.journal.value;
+}
+
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'body') { $('#body-count').textContent = `${e.target.value.length}자`; state.editor && (state.editor.dirty = true); }
+  if (e.target.id === 'title') state.editor && (state.editor.dirty = true);
+});
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.id === 'journal') { state.journal = t.value; localStorage.setItem('cdw-journal', t.value); render(); }
+  if (t.dataset.act === 'pick') { addFiles(t.files); t.value = ''; }
+  if (t.name === 'date' && state.editor) {
+    state.editor.date = t.value; state.editor.dirty = true;
+    const [y, m, d] = t.value.split('-').map(Number);
+    $('#date-text').textContent = `${y}년 ${m}월 ${d}일 ${WD[new Date(y, m - 1, d).getDay()]}`;
+  }
+  if (t.id === 'ed-journal' && state.editor) { state.editor.journalId = t.value; state.editor.dirty = true; }
+});
+document.addEventListener('submit', (e) => {
+  const f = e.target;
+  if (f.dataset.form === 'search') { e.preventDefault(); const q = f.q.value.trim(); location.hash = q ? `#/search?q=${encodeURIComponent(q)}` : '#/search'; }
+  if (f.dataset.form === 'editor') { e.preventDefault(); saveEditor(f); }
+});
+// 사진 끌어다 놓기
+document.addEventListener('dragover', (e) => { if (state.editor && e.target.closest?.('.ed-card')) { e.preventDefault(); $('.ed-card')?.classList.add('drop'); } });
+document.addEventListener('dragleave', (e) => { if (!e.relatedTarget || !e.relatedTarget.closest?.('.ed-card')) $('.ed-card')?.classList.remove('drop'); });
+document.addEventListener('drop', (e) => { if (state.editor && e.target.closest?.('.ed-card')) { e.preventDefault(); $('.ed-card')?.classList.remove('drop'); addFiles(e.dataTransfer.files); } });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { document.querySelector('.lightbox')?.remove(); document.body.classList.remove('nav-open'); }
+  if ((e.metaKey || e.ctrlKey) && e.key === 's' && state.editor) { e.preventDefault(); $('[data-form=editor]')?.requestSubmit(); }
+});
+window.addEventListener('beforeunload', (e) => { if (state.editor?.dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+window.addEventListener('hashchange', () => {
+  if (state.editor && !location.hash.startsWith('#/write') && !location.hash.startsWith('#/edit')) state.editor = null;
+  document.body.classList.remove('nav-open');
+  render();
+  window.scrollTo(0, 0);
+  $('#main')?.focus({ preventScroll: true });
+});
+// 다른 창에 다녀오면 바뀐 것만 받는다
+window.addEventListener('focus', () => { if (state.data && !state.editor && Date.now() - (state.syncedAt?.getTime() || 0) > 60_000) refresh({ quiet: true }); });
+setInterval(() => { const st = $('#sync-text'); if (st) st.textContent = syncText(); }, 30_000);
+
+// ---------- 시작 ----------
+async function boot() {
+  const app = $('#app');
+  app.innerHTML = viewLoading('여는 중…');
+  let signedIn = false;
+  try {
+    ({ signedIn } = await store.init());
+  } catch (e) {
+    console.error(e);
+    app.innerHTML = viewLogin(e?.code === 'NO_TOKEN' ? { noToken: true } : { error: 'iCloud에 연결하지 못했어요. 잠시 뒤 다시 열어 주세요.' });
+    return;
+  }
+  if (!signedIn) {
+    app.innerHTML = viewLogin();
+    await store.showSignIn();
+    await store.whenSignedIn();
+    app.innerHTML = viewLoading();
+  }
+  store.whenSignedOut().then(() => { location.href = location.pathname; });
+  const cached = await store.loadCached().catch(() => null);
+  if (cached) { state.data = cached; render(); refresh({ quiet: true }); }
+  else { app.innerHTML = viewLoading(); await refresh(); if (!state.data) app.innerHTML = viewLogin({ error: 'iCloud 일기를 받지 못했어요. 새로 고쳐 다시 해 주세요.' }); }
+}
+boot();
