@@ -260,6 +260,8 @@ function empty(title, desc, action = '') {
 
 // ---------- 화면: 홈 ----------
 // 앱은 색을 '65DCFF' 처럼 # 없이 저장하기도 한다 → 웹 색 값(#65DCFF)으로 맞춘다
+// 밝은 색 위에는 진한 글자, 어두운 색 위에는 흰 글자
+function isLight(hex) { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 170; }
 function cssHex(s) { const v = String(s || '').trim().replace(/^#/, ''); return /^[0-9a-f]{6}$/i.test(v) ? `#${v}` : ''; }
 function viewHome(params) {
   const all = diaries();
@@ -270,20 +272,22 @@ function viewHome(params) {
   for (const d of all) { const p = parts(d); if (p.y === year) { const k = p.m; if (!byMonth.has(k)) byMonth.set(k, []); byMonth.get(k).push(d); } }
   const monthCovers = new Map((state.data?.months || []).map((m) => [m.id, m]));
   const minY = Math.min(nowY, ...years), maxY = Math.max(nowY, ...years);
-  // 달 카드: 앱 MonthCardCell 과 같게 — 고른 사진 › 고른 색 › 기본 하늘색. 아래에 '일기 쓴 날 / 그달 날 수'
+  // 달 카드: 피그마 '2. 홈 (월 카드)' 모양 (3:4, 왼쪽 위 'N월', 왼쪽 아래 '일기 N개' 알약).
+  // 바탕은 앱과 같은 순서 — 고른 사진 › 고른 색 › (일기가 있으면) 기본 하늘색 › (빈 달) 회색 '아직 없어요'
+  const now = new Date();
   const cards = Array.from({ length: 12 }, (_, i) => {
     const m = i + 1;
     const list = byMonth.get(m) || [];
     const mc = monthCovers.get(`${year}-${m}`);
     const img = mc?.coverURL || '';
-    const color = (!img && cssHex(mc?.coverColor)) || CONFIG.monthDefaultColor;
-    const days = new Set(list.map((d) => parts(d).d)).size;
-    const total = new Date(year, m, 0).getDate();
-    const label = `${year}년 ${m}월, 일기 쓴 날 ${days}일`;
-    return `<a href="#/list/${year}-${m}" class="month ${img ? 'has-img' : ''}" aria-label="${label}" style="--mc:${color}">
+    const color = img ? '' : (cssHex(mc?.coverColor) || (list.length ? CONFIG.monthDefaultColor : ''));
+    const tone = img ? 'photo' : color ? (isLight(color) ? 'light' : 'dark') : 'none';
+    const isNow = year === now.getFullYear() && m === now.getMonth() + 1;
+    const label = `${year}년 ${m}월, ${list.length ? `일기 ${list.length}개` : '아직 일기 없음'}`;
+    return `<a href="#/list/${year}-${m}" class="month t-${tone} ${isNow ? 'now' : ''}" aria-label="${label}" ${color ? `style="--mc:${color}"` : ''} ${isNow ? 'aria-current="date"' : ''}>
       ${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ''}
-      <span class="m-name" aria-hidden="true"><b>${m}</b>월</span>
-      <span class="m-prog" aria-hidden="true"><span class="m-days"><b>${days}</b> / ${total}</span><span class="m-bar"><i style="width:${Math.round((days / total) * 100)}%"></i></span></span></a>`;
+      <span class="m-name" aria-hidden="true">${m}월</span>
+      ${list.length ? `<span class="m-count" aria-hidden="true">일기 ${list.length}개</span>` : '<span class="m-empty" aria-hidden="true">아직 없어요</span>'}</a>`;
   }).join('');
 
   // 과거의 오늘 — 달 카드 판 위에 가로 띠로
