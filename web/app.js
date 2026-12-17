@@ -128,6 +128,7 @@ function sidebar(active) {
         ${journalList().map((j) => `<option value="${esc(j.id)}" ${state.journal === j.id ? 'selected' : ''}>${esc(j.name)}</option>`).join('')}
       </select>${I.chevD}</div>
     </div>` : ''}
+    ${sideJournalInfo()}
     <ul class="nav">
       ${item('home', '#/home', I.home, '홈')}
       ${item('list', '#/list', I.list, '모든 일기')}
@@ -137,6 +138,7 @@ function sidebar(active) {
       ${item('places', '#/places', I.place, '장소')}
       ${item('trash', '#/trash', I.trash, '휴지통')}
     </ul>
+    ${sidePhotos()}
     <div class="side-foot">
       <div class="me">
         ${mine.avatarURL ? `<img src="${esc(mine.avatarURL)}" alt="">` : '<span class="avatar-empty" aria-hidden="true"></span>'}
@@ -150,6 +152,34 @@ function sidebar(active) {
       </div>
     </div>
   </nav>`;
+}
+// 왼쪽 메뉴: 지금 고른 일기장 정보 (홈 오른쪽 칸에서 옮김, 레인 2026-12-18)
+function sideJournalInfo() {
+  if (!state.data) return '';
+  const all = diaries();
+  const j = journalList().find((x) => x.id === state.journal);
+  const mine = state.data.mine || {};
+  const name = j ? j.name : (mine.name || '내 다이어리');
+  const bio = j ? j.memo : mine.bio;
+  const img = j ? j.coverURL : mine.avatarURL;
+  return `<section class="side-card side-profile" aria-label="일기장 정보">
+    <div class="sp-head">${img ? `<img src="${esc(img)}" alt="">` : '<span class="avatar-empty" aria-hidden="true"></span>'}
+      <div><b>${esc(name)}</b>${bio ? `<span>${esc(bio)}</span>` : ''}</div></div>
+    <div class="stats">
+      <div><strong>${all.length}</strong><span>일기</span></div>
+      <div><strong>${all.filter((d) => d.isFavorite).length}</strong><span>즐겨보기</span></div>
+      <div><strong>${streak(all)}</strong><span>연속 일</span></div>
+    </div></section>`;
+}
+function sidePhotos() {
+  if (!state.data) return '';
+  const all = diaries();
+  const photos = all.flatMap((d) => d.media.filter((m) => !m.isVideo).map((m) => ({ ...m, id: d.id }))).slice(0, 6);
+  if (!photos.length) return '';
+  const n = all.reduce((k, d) => k + d.media.length, 0);
+  return `<section class="side-card peek" aria-label="사진 / 비디오">
+    <div class="peek-head"><h2>사진 / 비디오</h2><a href="#/media">${n} ›</a></div>
+    <div class="peek-grid">${photos.map((m) => `<a href="#/d/${encodeURIComponent(m.id)}"><img src="${esc(m.url)}" alt="" loading="lazy"></a>`).join('')}</div></section>`;
 }
 function syncText() {
   if (state.syncing) return 'iCloud에서 받는 중…';
@@ -256,13 +286,9 @@ function viewHome(params) {
       <span class="m-prog" aria-hidden="true"><span class="m-days"><b>${days}</b> / ${total}</span><span class="m-bar"><i style="width:${Math.round((days / total) * 100)}%"></i></span></span></a>`;
   }).join('');
 
-  // 오른쪽: 프로필 · 과거의 오늘 · 사진
-  const mine = state.data?.mine || {};
+  // 과거의 오늘 — 달 카드 판 위에 가로 띠로
   const today = new Date();
   const otd = all.filter((d) => { const p = parts(d); return p.m === today.getMonth() + 1 && p.d === today.getDate() && p.y < today.getFullYear(); });
-  const favCount = all.filter((d) => d.isFavorite).length;
-  const photos = all.flatMap((d) => d.media.filter((m) => !m.isVideo).map((m) => ({ ...m, id: d.id }))).slice(0, 8);
-  const mediaCount = all.reduce((n, d) => n + d.media.length, 0);
   const otdCard = otd.length ? (() => {
     const d = otd[0]; const p = parts(d);
     return `<a href="#/d/${encodeURIComponent(d.id)}" class="card otd">
@@ -276,6 +302,7 @@ function viewHome(params) {
       <div class="today">${weatherTodayIcon()}<div><b>${p0.y}년 ${p0.m}월 ${p0.d}일</b><span>${WD_LONG[p0.w]}</span></div></div>
       ${searchBox()}
     </header>
+    ${otdCard}
     <div class="home-grid">
       <section class="card year-card" aria-labelledby="year">
         <div class="year-head">
@@ -288,21 +315,6 @@ function viewHome(params) {
         </div>
         <div class="months">${cards}</div>
       </section>
-      <aside class="home-side">
-        <div class="card profile">
-          ${mine.avatarURL ? `<img src="${esc(mine.avatarURL)}" alt="프로필 사진">` : ''}
-          <h2>${esc(mine.name || '내 다이어리')}</h2>
-          ${mine.bio ? `<p>${esc(mine.bio)}</p>` : ''}
-          <div class="stats">
-            <div><strong>${all.length}</strong><span>모든 일기</span></div>
-            <div><strong>${favCount}</strong><span>즐겨보는 일기</span></div>
-            <div><strong>${streak(all)}일</strong><span>연속 기록</span></div>
-          </div>
-        </div>
-        ${otdCard}
-        ${photos.length ? `<div class="card peek"><div class="peek-head"><h2>사진 / 비디오</h2><a href="#/media">${mediaCount} ›</a></div>
-          <div class="peek-grid">${photos.map((m) => `<a href="#/d/${encodeURIComponent(m.id)}"><img src="${esc(m.url)}" alt="" loading="lazy"></a>`).join('')}</div></div>` : ''}
-      </aside>
     </div>`);
 }
 function weatherTodayIcon() {
