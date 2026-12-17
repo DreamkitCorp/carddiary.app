@@ -180,7 +180,22 @@ function searchBox(q = '') {
 
 // ---------- 카드 · 줄 ----------
 function emojiIcon(d, cls = '') { const e = EMOJI[d.emoji]; return e ? `<span class="emo ${cls}" title="${e[1]}" aria-hidden="true">${e[0]}</span>` : ''; }
-function weatherIcon(d, cls = '') { return d.weather?.icon ? `<span class="wi ${cls}" title="${esc(d.weather.desc || '')}" aria-hidden="true">${esc(d.weather.icon)}</span>` : ''; }
+// 요즘 앱(날씨 자동)은 날씨를 iOS 기호 이름(sun.max 등)으로 저장한다 → 웹 날씨 글꼴 모양과 이름으로 바꿔 보여 줌
+const SF_WEATHER = {
+  'sun.max': ['\uf00d', '맑음'], 'cloud.sun': ['\uf002', '구름 조금'], 'cloud': ['\uf013', '흐림'],
+  'cloud.heavyrain': ['\uf019', '비'], 'cloud.snow': ['\uf01b', '눈'], 'cloud.bolt.rain': ['\uf01e', '천둥번개'],
+  'wind': ['\uf050', '바람'], 'sun.haze': ['\uf0b6', '안개'], 'aqi.medium': ['\uf063', '미세먼지'],
+  'tornado': ['\uf056', '돌풍'], 'humidity': ['\uf07a', '습함'],
+};
+function weatherGlyph(w) {
+  if (!w?.icon || w.icon === 'weatherIcon_none') return null;
+  const sf = SF_WEATHER[w.icon];
+  if (sf) return { glyph: sf[0], desc: w.desc || sf[1] };
+  if (/^[a-z.]+$/i.test(w.icon)) return null; // 모르는 기호 이름은 글자로 새지 않게 숨김
+  return { glyph: w.icon, desc: w.desc || '' };
+}
+function weatherDesc(d) { return weatherGlyph(d.weather)?.desc || d.weather?.desc || ''; }
+function weatherIcon(d, cls = '') { const g = weatherGlyph(d.weather); return g ? `<span class="wi ${cls}" title="${esc(g.desc)}" aria-hidden="true">${esc(g.glyph)}</span>` : ''; }
 
 function dayCard(d) {
   const p = parts(d);
@@ -468,7 +483,7 @@ function viewDetail(id, params) {
     : `<img src="${esc(cur.url)}" alt="${esc(d.title)} 사진 ${k + 1}">`) : '';
   const chips = [
     EMOJI[d.emoji] ? `<span class="info-chip"><span class="emo" aria-hidden="true">${EMOJI[d.emoji][0]}</span>${EMOJI[d.emoji][1]}</span>` : '',
-    d.weather ? `<span class="info-chip">${weatherIcon(d)}${esc(d.weather.desc || '')}${d.weather.temperature ? ` ${esc(d.weather.temperature)}°` : ''}</span>` : '',
+    d.weather && (weatherIcon(d) || weatherDesc(d)) ? `<span class="info-chip">${weatherIcon(d)}${esc(weatherDesc(d))}${d.weather.temperature ? ` ${esc(d.weather.temperature)}°` : ''}</span>` : '',
   ].join('');
   const paras = d.body.split(/\n{2,}/).map((x) => `<p>${esc(x).replace(/\n/g, '<br>')}</p>`).join('');
   return shell('list', `
