@@ -8,7 +8,7 @@ const env = params.get('env') === 'dev' ? 'development' : 'production';
 
 const TOKENS = {
   development: '',
-  production: '',
+  production: 'dfbe2c383cb372a795be2b660e483429a9b3aec2fe583c705b2b5ce9b4ed328e',
 };
 
 export const CONFIG = {
