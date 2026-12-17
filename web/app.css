@@ -9,6 +9,10 @@
   --sat: #3D8EF0; --sun: #E5337E; --accent: #2D9FFA; --link: #1677D2;
   --shadow: 0 6px 24px rgba(20, 20, 30, 0.05);
   --r-card: 28px;
+  /* 카드 비율 = 아이패드 앱 그대로: 달 카드 265×389 (HomeVC_new), 일기 카드 355×183 (DiaryListCollectionViewCell) */
+  --month-ratio: 265 / 389;
+  --day-ratio: 355 / 183;
+  --content-max: 1360px;
   font-family: 'Noto Sans KR', system-ui, -apple-system, sans-serif;
   color: var(--ink); background: var(--bg);
   -webkit-font-smoothing: antialiased;
@@ -30,6 +34,8 @@ hr { border: 0; border-top: 1px solid #EFEFF1; margin: 0; }
 /* ---------- 틀 ---------- */
 .layout { display: flex; min-height: 100vh; }
 .main { flex: 1; min-width: 0; padding: 24px 40px 56px; display: flex; flex-direction: column; gap: 24px; outline: none; }
+/* 아주 넓은 화면에서도 카드가 끝없이 늘어나지 않게 가운데 폭을 둔다 */
+.main > * { width: 100%; max-width: var(--content-max); margin-inline: auto; }
 .topbar { display: none; }
 .scrim { display: none; }
 
@@ -122,23 +128,33 @@ hr { border: 0; border-top: 1px solid #EFEFF1; margin: 0; }
 #toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; z-index: 100; background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 14px; font-size: 14px; max-width: calc(100vw - 32px); box-shadow: 0 10px 30px rgba(0,0,0,.2); transition: opacity .2s, transform .2s; }
 #toast.on { opacity: 1; transform: translate(-50%, 0); }
 
-/* ---------- 홈 ---------- */
-.home-grid { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
-.year-card { flex: 999 1 560px; min-width: 0; padding: 28px 28px 32px; display: flex; flex-direction: column; gap: 24px; }
+/* ---------- 홈 ----------
+   넓은 화면: [달 카드 판 | 옆 칸 340] · 중간: 옆 칸이 아래로 내려가 2~3칸으로 · 좁은 화면: 한 줄 */
+.home-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
+.year-card { min-width: 0; padding: 28px 28px 32px; display: flex; flex-direction: column; gap: 24px; container-type: inline-size; }
 .year-head { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .year-nav { display: flex; align-items: center; gap: 22px; }
 .year { font-family: 'Quicksand', sans-serif; font-size: 44px; font-weight: 700; letter-spacing: 1px; }
 .sub { font-size: 14px; color: var(--muted); }
-.months { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
-.month { position: relative; aspect-ratio: 3 / 4; border-radius: 22px; overflow: hidden; background: #F4F4F6; transition: transform .15s; }
+/* 달 카드 판: 판 폭에 따라 6·4·3칸 (12달이 늘 꽉 찬 줄로 떨어짐) */
+.months { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+@container (min-width: 780px) { .months { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@container (max-width: 520px) { .months { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } }
+/* 달 카드 하나 — 글자 크기도 카드 폭에 맞춰 같이 줄고 는다 (앱: 폭 265 에 글자 44) */
+.month { position: relative; aspect-ratio: var(--month-ratio); border-radius: 20px; overflow: hidden; background: var(--mc, #65DCFF); color: #fff; container-type: inline-size; transition: transform .15s; }
 .month:hover { transform: translateY(-2px); }
 .month img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.month.has-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.28), transparent 40%, transparent 70%, rgba(0,0,0,.18)); }
-.m-num { position: absolute; left: 16px; top: 12px; z-index: 1; font-family: 'Quicksand', sans-serif; font-size: 32px; font-weight: 700; color: var(--ink); }
-.month.has-img .m-num { color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.25); }
-.month.none .m-num { color: #C4C4C9; }
-.m-count { position: absolute; left: 14px; bottom: 14px; z-index: 1; font-size: 12px; font-weight: 700; color: var(--ink); background: #fff; border-radius: 999px; padding: 4px 10px; }
-.home-side { flex: 1 1 320px; max-width: 400px; display: flex; flex-direction: column; gap: 20px; }
+.month.has-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.22), rgba(0,0,0,.05) 35%, rgba(0,0,0,.05) 65%, rgba(0,0,0,.28)); }
+@container (max-width: 520px) { .month { border-radius: 14px; } }
+.m-name { position: absolute; left: 10cqw; top: 8cqw; z-index: 1; display: flex; align-items: baseline; gap: 1px; font-size: 12cqw; font-weight: 800; line-height: 1; }
+.m-name b { font-family: 'Quicksand', sans-serif; font-size: 16.6cqw; font-weight: 600; }
+.m-prog { position: absolute; left: 10cqw; right: 10cqw; bottom: 9cqw; z-index: 1; display: flex; flex-direction: column; gap: 3.5cqw; }
+.m-days { font-family: 'Quicksand', sans-serif; font-size: 6.5cqw; font-weight: 600; opacity: .92; }
+.m-days b { font-size: 9cqw; font-weight: 700; }
+.m-bar { width: 23cqw; height: 1.6cqw; min-height: 3px; border-radius: 999px; background: rgba(255,255,255,.35); overflow: hidden; }
+.m-bar i { display: block; height: 100%; background: #fff; border-radius: inherit; }
+.month.has-img .m-name, .month.has-img .m-days { text-shadow: 0 1px 6px rgba(0,0,0,.25); }
+.home-side { min-width: 0; display: flex; flex-direction: column; gap: 20px; }
 .profile { padding: 28px 24px 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
 .profile img { width: 84px; height: 84px; border-radius: 26px; object-fit: cover; border: 4px solid #fff; box-shadow: 0 4px 14px rgba(20,20,30,.12); }
 .profile h2 { margin-top: 4px; font-size: 19px; font-weight: 800; }
@@ -162,11 +178,12 @@ hr { border: 0; border-top: 1px solid #EFEFF1; margin: 0; }
 .peek-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
 
 /* ---------- 일기 카드 (목록) ---------- */
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
-.daycard { display: flex; height: 198px; background: #fff; border-radius: 24px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); transition: transform .15s, box-shadow .15s; }
+/* 일기 카드: 폭이 바뀌어도 앱과 같은 355:183 비율. 날짜 칸은 앱처럼 카드 폭의 35% */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 20px; }
+.daycard { container-type: inline-size; display: flex; aspect-ratio: var(--day-ratio); min-height: 150px; background: #fff; border-radius: 24px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); transition: transform .15s, box-shadow .15s; }
 .daycard:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(20,20,30,.08); }
-.dc-date { width: 108px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
-.dc-date .num { font-family: 'League Gothic', sans-serif; font-size: 60px; line-height: 1; }
+.dc-date { width: 35%; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.dc-date .num { font-family: 'League Gothic', sans-serif; font-size: clamp(40px, 15cqw, 64px); line-height: 1; }
 .dc-date .wd { font-size: 14px; color: var(--mid); }
 .dc-date.sat .num, .dc-date.sat .wd { color: var(--sat); }
 .dc-date.sun .num, .dc-date.sun .wd { color: var(--sun); }
@@ -176,7 +193,7 @@ hr { border: 0; border-top: 1px solid #EFEFF1; margin: 0; }
 .dc-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .dc-badge { position: absolute; right: 12px; top: 12px; font-size: 12px; font-weight: 700; color: #fff; background: rgba(0,0,0,.38); border-radius: 999px; padding: 3px 9px; }
 .dc-tag { position: absolute; right: 12px; bottom: 14px; max-width: 80%; background: #fff; padding: 6px 14px 6px 20px; clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%); font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dc-text { flex: 1; min-width: 0; border-left: 1px solid #EFEFF1; padding: 20px 22px; display: flex; flex-direction: column; gap: 8px; }
+.dc-text { flex: 1; min-width: 0; overflow: hidden; border-left: 1px solid #EFEFF1; padding: 20px 22px; display: flex; flex-direction: column; gap: 8px; }
 .quote { font-family: Georgia, serif; font-size: 34px; line-height: .6; color: #D2D2D7; }
 .dc-text strong { font-size: 17px; font-weight: 800; }
 .dc-body { font-size: 14px; line-height: 1.6; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -199,8 +216,8 @@ mark { background: #FFE9A8; color: inherit; border-radius: 3px; padding: 0 1px; 
 .trash-row > div { flex: 1; min-width: 0; }
 
 /* ---------- 달력 ---------- */
-.cal-wrap { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
-.cal { flex: 999 1 560px; padding: 20px 24px 24px; }
+.cal-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+.cal { min-width: 0; padding: 20px 24px 24px; }
 .cal-wd { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); padding: 4px 0 12px; }
 .cal-wd .sat { color: var(--sat); } .cal-wd .sun { color: var(--sun); }
 .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
@@ -215,7 +232,7 @@ mark { background: #FFE9A8; color: inherit; border-radius: 3px; padding: 0 1px; 
 .cal-cell.sel::before { content: ''; position: absolute; inset: 0; z-index: 2; border: 3px solid var(--ink); border-radius: inherit; pointer-events: none; }
 .cal-cell .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .cal-n { position: absolute; right: 6px; top: 6px; z-index: 1; font-size: 11px; font-weight: 700; color: #fff; background: rgba(0,0,0,.45); border-radius: 999px; padding: 1px 6px; }
-.cal-day { flex: 1 1 320px; max-width: 440px; padding: 22px 20px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.cal-day { min-width: 0; padding: 22px 20px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 .cal-day h2 { font-size: 18px; font-weight: 800; }
 .cal-day h2 span { font-size: 14px; font-weight: 500; color: var(--muted); margin-left: 4px; }
 .cal-day h2 .sat { color: var(--sat); } .cal-day h2 .sun { color: var(--sun); }
@@ -342,7 +359,18 @@ mark { background: #FFE9A8; color: inherit; border-radius: 3px; padding: 0 1px; 
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation-duration: 2s !important; } }
 
-/* ---------- 좁은 화면 (태블릿·폰) ---------- */
+/* ---------- 화면 폭 단계 (아이패드 가로 1180 · 세로 820 · 폰 390 기준) ---------- */
+/* 1. 아이패드 가로쯤: 메뉴는 그대로, 홈 옆 칸·달력 오른쪽 칸이 아래로 내려간다 */
+@media (max-width: 1280px) {
+  .home-grid { grid-template-columns: minmax(0, 1fr); }
+  .home-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: start; }
+}
+/* 달력: 오른쪽 '그날 일기' 칸이 아래로 내려가면 칸이 너무 커지지 않게 조금 납작하게 */
+@media (max-width: 1100px) {
+  .cal-wrap { grid-template-columns: minmax(0, 1fr); }
+  .cal-cell { aspect-ratio: 5 / 4; }
+}
+/* 2. 아이패드 세로·작은 창: 왼쪽 메뉴를 접어 서랍으로 */
 @media (max-width: 960px) {
   .layout { flex-direction: column; }
   .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: 0; z-index: 40; padding: 8px 12px; background: rgba(255,255,255,.92); backdrop-filter: blur(12px); border-bottom: 1px solid #F0F0F2; }
@@ -352,8 +380,6 @@ mark { background: #FFE9A8; color: inherit; border-radius: 3px; padding: 0 1px; 
   .nav-open .scrim { display: block; position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.3); }
   .main { padding: 16px 16px 48px; gap: 18px; }
   .searchbox { width: 100%; }
-  .home-side { max-width: none; }
-  .cards { grid-template-columns: 1fr; }
   .detail { padding: 14px; gap: 20px; }
   .det-text { padding: 4px; }
   .det-head h1 { font-size: 26px; }
@@ -362,17 +388,13 @@ mark { background: #FFE9A8; color: inherit; border-radius: 3px; padding: 0 1px; 
   .cal { padding: 14px; }
   .cal-grid { gap: 4px; }
   .cal-cell { border-radius: 10px; font-size: 14px; }
-  .cal-day { max-width: none; }
   .login-main { gap: 32px; padding: 16px; }
   .login-head { padding: 16px; }
   .login-card { padding: 28px 22px; }
 }
+/* 3. 폰 */
 @media (max-width: 480px) {
-  .months { grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .m-num { font-size: 22px; left: 10px; top: 8px; }
-  .m-count { left: 8px; bottom: 8px; }
-  .daycard { height: 170px; }
-  .dc-date { width: 88px; }
-  .dc-date .num { font-size: 50px; }
+  .year-card { padding: 20px 14px 22px; }
+  .home-side { grid-template-columns: minmax(0, 1fr); }
   .emoji-menu { width: 290px; }
 }

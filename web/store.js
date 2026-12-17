@@ -453,7 +453,14 @@ class DemoStore {
       }
     }
     return {
-      diaries, months: [],
+      diaries,
+      // 앱처럼 달마다 사진 또는 색을 고른 예 (앱은 색을 # 없이 적기도 함)
+      months: [
+        { id: `${now.getFullYear()}-1`, coverColor: 'FF8965', coverURL: null },
+        { id: `${now.getFullYear()}-2`, coverColor: '#A065FF', coverURL: null },
+        { id: `${now.getFullYear()}-3`, coverColor: '', coverURL: demoPhoto(3) },
+        { id: `${now.getFullYear()}-5`, coverColor: '86E99E', coverURL: null },
+      ],
       journals: [{ id: 'demo-j1', name: '여행 일기', memo: '', sortOrder: 0, showInAll: true, coverURL: null }],
       mine: { name: '하루 한 장', bio: '오늘의 마음을 카드 한 장에 담아요', avatarURL: '' },
     };
