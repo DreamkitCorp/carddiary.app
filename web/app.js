@@ -53,8 +53,9 @@ const state = {
   journal: localStorage.getItem('cdw-journal') ?? 'all', // 'all' | '' (기본 일기장) | 일기장 id
   syncedAt: null,
   syncing: false,
-  // PRO 여부: 아이폰 앱의 구매 상태를 웹이 아직 알 수 없다 → 지금은 모두 무료 기준 (앱에서 iCloud 에 적어 주면 켠다)
+  // PRO 여부: 아이폰 앱이 iCloud 에 적어 둔 기록(WebProStatus)으로 정한다. 기록이 없으면 무료 기준.
   pro: false,
+  proInfo: null,      // { isPro, plan, expiresAt, updatedAt } — 구독이 끝나 보이면 안내에 씀
   sortOld: false,
   editor: null,
 };
@@ -409,7 +410,22 @@ function viewCal(arg, params) {
 
 // ---------- 화면: 즐겨보는 일기 · 사진 · 장소 · 휴지통 ----------
 function proGate(title) {
-  return empty(`${title}는 PRO 기능이에요`, '아이폰 앱 › 설정에서 PRO를 시작할 수 있어요. 웹에서 PRO 확인은 아직 준비 중이에요.');
+  return empty(`${title}는 PRO 기능이에요`, proHint());
+}
+// 무료로 보일 때 안내: PRO 인데 웹이 아직 모르는 경우를 같이 풀어 준다
+function proHint() {
+  if (state.proInfo?.isPro) return '구독 기간이 지난 것으로 보여요. 아이폰 앱을 한 번 열면 새 기간이 맞춰져요. 그 뒤 웹을 새로 고쳐 주세요.';
+  return '아이폰 앱 › 설정에서 PRO를 시작할 수 있어요. 이미 PRO라면 아이폰 앱을 최신으로 바꾸고 한 번 연 뒤, 웹을 새로 고쳐 주세요.';
+}
+// 앱이 적어 둔 PRO 기록 → 웹에서 PRO 로 볼지
+function isProNow(info, now = Date.now()) {
+  if (!info?.isPro) return false;
+  if (!info.expiresAt) return true; // 평생권·후원 상품
+  return info.expiresAt.getTime() + CONFIG.proGraceDays * 86400000 > now;
+}
+async function loadPro() {
+  state.proInfo = await store.proStatus().catch(() => null);
+  state.pro = isProNow(state.proInfo);
 }
 function viewFav() {
   const list = diaries().filter((d) => d.isFavorite);
@@ -903,6 +919,7 @@ async function boot() {
     const hash = await sha256(await store.userRecordName());
     if (!CONFIG.allowedUserHashes.includes(hash)) { app.innerHTML = viewBlocked(hash.slice(0, 12)); return; }
   }
+  await loadPro();
   const cached = await store.loadCached().catch(() => null);
   if (cached) { state.data = cached; render(); refresh({ quiet: true }); }
   else { app.innerHTML = viewLoading(); await refresh(); if (!state.data) app.innerHTML = viewLogin({ error: 'iCloud 일기를 받지 못했어요. 새로 고쳐 다시 해 주세요.' }); }
