@@ -29,6 +29,8 @@ export const CONFIG = {
   proStatusRecord: 'WebProStatus',
   // 월·연 구독은 적힌 만료일 뒤 며칠까지는 PRO 로 본다 (앱 SubscriptionExpiry.graceDays 와 같게. 자동 갱신은 앱을 열어야 새 만료일이 적힌다)
   proGraceDays: 7,
+  // 달 카드 기본 색 — 앱 GVar.monthCard_defaultColor (사진·색을 안 고른 달)
+  monthDefaultColor: '#65DCFF',
   // 애플 사진 보관 서버(*.icloud-content.com)가 다른 웹사이트의 업로드 요청에 답을 주지 않아서
   // 사진은 우리 중계 서버(relay/, Cloudflare Worker)를 거쳐 iCloud 로 간다. 중계 서버는 저장하지 않는다.
   relayURL: 'https://carddiary-upload-relay.dreamkitcorp.workers.dev',

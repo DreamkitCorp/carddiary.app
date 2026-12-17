@@ -50,7 +50,8 @@ const I = {
 const store = createStore();
 const state = {
   data: null,          // { diaries, trash, months, journals, mine }
-  journal: localStorage.getItem('cdw-journal') ?? 'all', // 'all' | '' (기본 일기장) | 일기장 id
+  // '' (기본 일기장) | 일기장 id — 일기장마다 따로 본다 ('모든 일기장' 묶어 보기는 없음, 레인 2026-12-18)
+  journal: (() => { const v = localStorage.getItem('cdw-journal'); return v === null || v === 'all' ? '' : v; })(),
   syncedAt: null,
   syncing: false,
   // PRO 여부: 아이폰 앱이 iCloud 에 적어 둔 기록(WebProStatus)으로 정한다. 기록이 없으면 무료 기준.
@@ -95,13 +96,8 @@ function journalOf(d) {
   // 없어졌거나 지운 일기장을 가리키는 일기는 기본 일기장 (앱과 같음)
   return journalList().some((j) => j.id === d.journalId) ? d.journalId : '';
 }
-function inCurrentJournal(d) {
-  const j = journalOf(d);
-  if (state.journal === 'all') return j === '' || journalList().find((x) => x.id === j)?.showInAll !== false;
-  return j === state.journal;
-}
+function inCurrentJournal(d) { return journalOf(d) === state.journal; }
 function journalName(id) {
-  if (id === 'all') return '모든 일기장';
   if (!id) return defaultJournalName();
   return journalList().find((j) => j.id === id)?.name || defaultJournalName();
 }
@@ -128,7 +124,6 @@ function sidebar(active) {
     ${multi ? `<div class="journal-pick">
       <label for="journal" class="lab">일기장</label>
       <div class="select"><select id="journal">
-        <option value="all" ${state.journal === 'all' ? 'selected' : ''}>모든 일기장</option>
         <option value="" ${state.journal === '' ? 'selected' : ''}>${esc(defaultJournalName())}</option>
         ${journalList().map((j) => `<option value="${esc(j.id)}" ${state.journal === j.id ? 'selected' : ''}>${esc(j.name)}</option>`).join('')}
       </select>${I.chevD}</div>
@@ -222,7 +217,7 @@ function rowItem(d, q = '') {
   if (q) { const at = snippet.toLowerCase().indexOf(q.toLowerCase()); if (at > 40) snippet = '…' + snippet.slice(at - 30); }
   return `<a href="#/d/${encodeURIComponent(d.id)}" class="row">
     ${d.cover ? `<img src="${esc(d.cover.url)}" alt="" loading="lazy">` : `<span class="row-noimg" aria-hidden="true">“</span>`}
-    <div class="row-txt"><span class="row-meta">${p.y}년 ${p.m}월 ${p.d}일 (${WD[p.w]})${d.places[0] ? ` · ${hi(d.places[0])}` : ''}${state.journal === 'all' && journalOf(d) ? ` · ${esc(journalName(journalOf(d)))}` : ''}</span>
+    <div class="row-txt"><span class="row-meta">${p.y}년 ${p.m}월 ${p.d}일 (${WD[p.w]})${d.places[0] ? ` · ${hi(d.places[0])}` : ''}</span>
       <strong>${hi(d.title || '제목 없음')}</strong>
       <span class="row-body">${hi(snippet.slice(0, 160))}</span>
       ${d.tags.length ? `<span class="row-tags">${d.tags.map((t) => `#${hi(t)}`).join(' ')}</span>` : ''}</div>
@@ -234,7 +229,8 @@ function empty(title, desc, action = '') {
 }
 
 // ---------- 화면: 홈 ----------
-function monthKey(p) { return `${p.y}-${p.m}`; }
+// 앱은 색을 '65DCFF' 처럼 # 없이 저장하기도 한다 → 웹 색 값(#65DCFF)으로 맞춘다
+function cssHex(s) { const v = String(s || '').trim().replace(/^#/, ''); return /^[0-9a-f]{6}$/i.test(v) ? `#${v}` : ''; }
 function viewHome(params) {
   const all = diaries();
   const years = [...new Set(all.map((d) => parts(d).y))].sort((a, b) => b - a);
@@ -244,16 +240,20 @@ function viewHome(params) {
   for (const d of all) { const p = parts(d); if (p.y === year) { const k = p.m; if (!byMonth.has(k)) byMonth.set(k, []); byMonth.get(k).push(d); } }
   const monthCovers = new Map((state.data?.months || []).map((m) => [m.id, m]));
   const minY = Math.min(nowY, ...years), maxY = Math.max(nowY, ...years);
+  // 달 카드: 앱 MonthCardCell 과 같게 — 고른 사진 › 고른 색 › 기본 하늘색. 아래에 '일기 쓴 날 / 그달 날 수'
   const cards = Array.from({ length: 12 }, (_, i) => {
     const m = i + 1;
     const list = byMonth.get(m) || [];
     const mc = monthCovers.get(`${year}-${m}`);
-    const img = mc?.coverURL || list.find((d) => d.cover)?.cover?.url;
-    const label = `${year}년 ${m}월, 일기 ${list.length}개`;
-    return `<a href="#/list/${year}-${m}" class="month ${img ? 'has-img' : ''} ${list.length ? '' : 'none'}" aria-label="${label}" style="${mc?.coverColor && !img ? `background:${esc(mc.coverColor)}` : ''}">
+    const img = mc?.coverURL || '';
+    const color = (!img && cssHex(mc?.coverColor)) || CONFIG.monthDefaultColor;
+    const days = new Set(list.map((d) => parts(d).d)).size;
+    const total = new Date(year, m, 0).getDate();
+    const label = `${year}년 ${m}월, 일기 쓴 날 ${days}일`;
+    return `<a href="#/list/${year}-${m}" class="month ${img ? 'has-img' : ''}" aria-label="${label}" style="--mc:${color}">
       ${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ''}
-      <span class="m-num">${String(m).padStart(2, '0')}</span>
-      ${list.length ? `<span class="m-count">${list.length}</span>` : ''}</a>`;
+      <span class="m-name" aria-hidden="true"><b>${m}</b>월</span>
+      <span class="m-prog" aria-hidden="true"><span class="m-days"><b>${days}</b> / ${total}</span><span class="m-bar"><i style="width:${Math.round((days / total) * 100)}%"></i></span></span></a>`;
   }).join('');
 
   // 오른쪽: 프로필 · 과거의 오늘 · 사진
@@ -469,18 +469,14 @@ function matches(d, q) {
 }
 function viewSearch(params) {
   const q = (params.get('q') || '').trim();
-  const scopeAll = params.get('all') === '1';
-  const pool = (state.data?.diaries || []).sort((a, b) => b.createDate - a.createDate);
-  const mine = q ? pool.filter((d) => (scopeAll || inCurrentJournal(d)) && matches(d, q)) : [];
-  const everywhere = q && !scopeAll && state.journal !== 'all' ? pool.filter((d) => matches(d, q)).length : 0;
+  const mine = q ? diaries().filter((d) => matches(d, q)) : [];
   const recentTags = [...new Set(diaries().flatMap((d) => d.tags))].slice(0, 8);
   const body = !q
     ? `<div class="chips">${recentTags.map((t) => `<a class="chip" href="#/search?q=${encodeURIComponent(t)}">#${esc(t)}</a>`).join('')}</div>${empty('무엇을 찾을까요?', '제목, 본문, 태그, 장소에서 찾아요.')}`
     : mine.length ? `<div class="rows card-rows">${mine.map((d) => rowItem(d, q)).join('')}</div>`
-      : empty(`‘${esc(q)}’ 일기가 없어요`, scopeAll || state.journal === 'all' ? '다른 낱말로 찾아보세요.' : `${esc(journalName(state.journal))}에는 없어요.`);
+      : empty(`‘${esc(q)}’ 일기가 없어요`, journalList().length ? `${esc(journalName(state.journal))}에는 없어요. 다른 낱말로 찾아보세요.` : '다른 낱말로 찾아보세요.');
   return shell('search', `
     <header class="page-head"><div class="month-nav"><h1>검색</h1>${q ? `<span class="sub">‘${esc(q)}’ ${mine.length}개</span>` : ''}</div>${searchBox(q)}</header>
-    ${everywhere > mine.length ? `<a class="btn light wide-btn" href="#/search?q=${encodeURIComponent(q)}&all=1">모든 일기장에서 찾기 (${everywhere})</a>` : ''}
     ${body}`);
 }
 
@@ -556,7 +552,7 @@ function startEditor(id, params) {
     id: id || null, key: location.hash,
     date: pre && !d ? pre : dateValue(p),
     title: d?.title || '', body: d?.body || '', emoji: d?.emoji || '', isFavorite: d?.isFavorite || false,
-    journalId: d ? journalOf(d) : (state.journal === 'all' ? '' : state.journal),
+    journalId: d ? journalOf(d) : state.journal,
     media: d ? d.media.map((m) => ({ keep: m.index, url: m.url, isVideo: m.isVideo })) : [],
     rich: null, saving: false, dirty: false,
   };
@@ -755,7 +751,7 @@ async function refresh({ quiet = false, full = false } = {}) {
     state.syncedAt = data.syncedAt;
     const changed = data.changed || !state.data;
     state.data = data;
-    if (state.journal !== 'all' && state.journal !== '' && !data.journals.some((j) => j.id === state.journal)) state.journal = 'all';
+    if (state.journal !== '' && !data.journals.some((j) => j.id === state.journal)) state.journal = '';
     if (changed && !state.editor) render({ keepScroll: true });
   } catch (e) {
     state.syncing = false;
