@@ -314,6 +314,20 @@ class CloudKitStore {
     if (res.hasErrors) throw res.errors[0];
     return res.records[0];
   }
+  // PRO 상태: 아이폰 앱이 iCloud 개인 저장소 기본 영역에 적어 둔 'WebProStatus' 기록 하나 (앱 WebProStatus.swift, 2026-12-17).
+  // 기록이 없거나(옛 앱·아직 안 연 사람) 못 읽으면 null → 무료로 본다.
+  async proStatus() {
+    try {
+      const res = await this.db.fetchRecords([{ recordName: CONFIG.proStatusRecord }]);
+      const f = !res.hasErrors && res.records?.[0]?.fields;
+      if (!f) return null;
+      const date = (v) => (v ? new Date(v) : null);
+      return { isPro: num(f.isPro?.value) === 1, plan: f.plan?.value || '', expiresAt: date(f.expiresAt?.value), updatedAt: date(f.updatedAt?.value) };
+    } catch (e) {
+      console.warn('PRO 상태를 못 읽음', e);
+      return null;
+    }
+  }
   async hasRichText(id) {
     const rec = await this.fetchDiaryRecord(id);
     return !!rec.fields?.contentData?.value;
@@ -444,6 +458,8 @@ class DemoStore {
       mine: { name: '하루 한 장', bio: '오늘의 마음을 카드 한 장에 담아요', avatarURL: '' },
     };
   }
+  // 예시 일기: 주소에 ?pro 가 있으면 PRO 화면으로
+  async proStatus() { return new URLSearchParams(location.search).has('pro') ? { isPro: true, plan: 'lifetime', expiresAt: null } : null; }
   async hasRichText() { return false; }
   find(id) { return this.data.diaries.find((d) => d.id === id); }
   async createDiary(input, media) {
