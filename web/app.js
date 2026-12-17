@@ -754,6 +754,17 @@ async function refresh({ quiet = false, full = false } = {}) {
 }
 
 // ---------- 이벤트 ----------
+// 애플 사진 서버(icloud-content)가 처음 요청을 가끔 421 로 거절한다 → 사진·동영상을 한 번(그래도 안 되면 한 번 더) 다시 불러온다.
+document.addEventListener('error', (e) => {
+  const el = e.target;
+  if (!(el instanceof HTMLImageElement || el instanceof HTMLVideoElement)) return;
+  const src = el.currentSrc || el.src;
+  if (!src || !src.includes('icloud-content.com')) return;
+  const n = Number(el.dataset.retry || 0);
+  if (n >= 2) return;
+  el.dataset.retry = String(n + 1);
+  setTimeout(() => { el.src = src.replace(/&_r=\d+$/, '') + '&_r=' + Date.now(); }, 400 + n * 800);
+}, true);
 document.addEventListener('click', async (e) => {
   const t = e.target.closest('[data-act]');
   // 메뉴 바깥을 누르면 닫는다
