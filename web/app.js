@@ -109,6 +109,44 @@ function diaries() { return (state.data?.diaries || []).filter(inCurrentJournal)
 const byId = (id) => (state.data?.diaries || []).find((d) => d.id === id) || (state.data?.trash || []).find((d) => d.id === id);
 
 // ---------- 화면 틀 ----------
+// ---------- 달 카드 꾸미기 (앱 CardOptionVC: 사진 · 색 18가지) ----------
+const MONTH_COLORS = ['65DCFF', '65BCFF', '658EFF', '6D65FF', 'A065FF', 'FF65CE', 'FF659E', 'FF6565', 'FF8965', 'FFB565', 'FFDF00', 'B8E986',
+  '86E99E', '86E9D0', '86DDE9', 'D3D2D3', '999999', '373737'];
+function openMonthSheet(year, month) {
+  const mc = (state.data?.months || []).find((x) => x.id === `${year}-${month}`);
+  const cur = mc?.coverURL ? '' : (cssHex(mc?.coverColor) || CONFIG.monthDefaultColor).slice(1).toUpperCase();
+  const dlg = document.createElement('dialog');
+  dlg.className = 'sheet';
+  dlg.setAttribute('aria-label', `${month}월 카드 꾸미기`);
+  dlg.innerHTML = `<form method="dialog" class="sheet-in">
+    <div class="sheet-head"><h2>${year}년 ${month}월 카드</h2><button class="icon-btn" value="close" aria-label="닫기">${I.close}</button></div>
+    <label class="sheet-row"><span>${I.media}<b>사진</b></span><span class="sub">${mc?.coverURL ? '바꾸기' : '고르기'} ›</span>
+      <input type="file" accept="image/*" class="sr" data-month-photo></label>
+    <p class="sheet-label">색</p>
+    <div class="swatches" role="radiogroup" aria-label="카드 색">${MONTH_COLORS.map((c) => `<button type="button" role="radio" aria-checked="${c === cur}" class="sw ${c === cur ? 'on' : ''}" style="--c:#${c}" data-color="${c}" aria-label="색 #${c}"></button>`).join('')}</div>
+    <p class="sheet-note" hidden></p>
+  </form>`;
+  document.body.appendChild(dlg);
+  dlg.addEventListener('close', () => dlg.remove());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); // 바깥 누르면 닫기
+  const busy = (msg) => { const n = dlg.querySelector('.sheet-note'); n.hidden = !msg; n.textContent = msg || ''; dlg.querySelector('form').classList.toggle('busy', !!msg); };
+  const save = async (opts) => {
+    busy(opts.blob ? '사진을 올리는 중…' : '색을 바꾸는 중…');
+    try {
+      const data = await store.saveMonth(year, month, opts);
+      if (data) state.data = { ...state.data, ...data };
+      dlg.close(); render({ keepScroll: true });
+      toast(opts.blob ? `${month}월 카드에 사진을 넣었어요` : `${month}월 카드 색을 바꿨어요`);
+    } catch (err) { console.error(err); busy(''); toast('저장하지 못했어요. 잠시 뒤 다시 해 주세요.'); }
+  };
+  dlg.querySelectorAll('.sw').forEach((b) => b.addEventListener('click', () => save({ color: b.dataset.color })));
+  dlg.querySelector('[data-month-photo]').addEventListener('change', async (e) => {
+    const f = e.target.files?.[0]; if (!f) return;
+    try { save({ blob: await toJpeg(f, 1600) }); } catch { toast('이 사진은 열 수 없어요.'); }
+  });
+  dlg.showModal();
+}
+
 function toast(msg) {
   const t = $('#toast');
   t.textContent = msg;
@@ -300,10 +338,12 @@ function viewHome(params) {
     const total = new Date(year, m, 0).getDate();
     const label = `${year}년 ${m}월, 일기 쓴 날 ${days}일`;
     const isNow = year === new Date().getFullYear() && m === new Date().getMonth() + 1;
-    return `<a href="#/list/${year}-${m}" class="month ${img ? 'has-img' : ''} ${isNow ? 'now' : ''}" aria-label="${label}" style="--mc:${color}">
+    return `<div class="month ${img ? 'has-img' : ''} ${isNow ? 'now' : ''}" style="--mc:${color}">
       ${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ''}
+      <a href="#/list/${year}-${m}" class="m-link" aria-label="${label}"></a>
       <span class="m-name" aria-hidden="true"><b>${m}</b>월</span>
-      <span class="m-prog" aria-hidden="true"><span class="m-bar"><i style="width:${Math.round((days / total) * 100)}%"></i></span><span class="m-days"><b>${days}</b> / ${total}</span></span></a>`;
+      <span class="m-prog" aria-hidden="true"><span class="m-bar"><i style="width:${Math.round((days / total) * 100)}%"></i></span><span class="m-days"><b>${days}</b> / ${total}</span></span>
+      <button type="button" class="m-more" data-act="month-opt" data-y="${year}" data-m="${m}" aria-label="${m}월 카드 꾸미기 (사진·색)"><i></i><i></i><i></i></button></div>`;
   }).join('');
 
   // 과거의 오늘 — 달 카드 판 위에 가로 띠로
@@ -918,6 +958,7 @@ document.addEventListener('click', async (e) => {
       catch (err) { console.error(err); toast('되살리지 못했어요. 다시 해 주세요.'); t.disabled = false; }
       break;
     }
+    case 'month-opt': openMonthSheet(Number(t.dataset.y), Number(t.dataset.m)); break;
     case 'zoom': {
       const box = document.createElement('div');
       box.className = 'lightbox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '사진 크게 보기');

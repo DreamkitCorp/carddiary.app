@@ -398,6 +398,51 @@ class CloudKitStore {
     return diaryFromRecord(saved);
   }
 
+  // 달 카드 꾸미기 — 아이폰 앱 MonthCenter.updateOrCreateMonthCard_Color / _Img 와 같은 모양으로 MonthCream 기록을 적는다.
+  // 색을 고르면 사진은 지우고, 사진을 넣으면 색은 빈칸 (앱과 같음). 기록 이름 = "연-월" (예: 2026-12).
+  // { color: '65DCFF' } 또는 { blob: JPEG }
+  async saveMonth(year, month, { color, blob }) {
+    const id = `${year}-${month}`;
+    const zoneID = { zoneName: CONFIG.monthZone };
+    let prev = null;
+    try {
+      const got = await this.db.fetchRecords([{ recordName: id }], { zoneID });
+      const r = got.records?.[0];
+      if (r && r.fields && !r.serverErrorCode) prev = r;
+    } catch { /* 없으면 새로 만든다 */ }
+    const now = Date.now();
+    const f = { latestDate: { value: now, type: 'TIMESTAMP' } };
+    if (!prev) {
+      // 앱이 새 달 카드를 만들 때 넣는 칸들 (날짜는 그달 15일)
+      f.id = { value: id };
+      f.isDeleted = { value: 0 };
+      f.date = { value: new Date(year, month - 1, 15).getTime(), type: 'TIMESTAMP' };
+      f.timeZone = { value: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Seoul' };
+    }
+    if (blob) {
+      f.coverImg = { value: new Blob([blob]) }; // 타입 없는 Blob → 사전 확인(CORS preflight) 피함
+      f.coverImg_CreamAsset = { value: id }; // 앱 CreamAsset(monthId:) 파일 이름 = 달 id
+      f.coverColor = { value: '' };
+    } else {
+      f.coverColor = { value: color };
+      if (prev?.fields?.coverImg) { f.coverImg = { value: null }; f.coverImg_CreamAsset = { value: null }; }
+    }
+    const rec = { recordType: 'MonthCream', recordName: id, fields: f };
+    if (prev) rec.recordChangeTag = prev.recordChangeTag;
+    const res = await this.db.saveRecords([rec], { zoneID });
+    if (res.hasErrors) throw res.errors[0];
+    const saved = res.records[0];
+    const merged = { ...(prev?.fields || {}), ...saved.fields };
+    for (const [k, v] of Object.entries(f)) if (v.value === null) delete merged[k];
+    saved.fields = merged;
+    if (this.cache) {
+      this.cache.month.recs = [...this.cache.month.recs.filter((r) => r.recordName !== id), slim(saved)];
+      cacheSet(await this.cacheKey(), this.cache);
+      return toData(this.cache);
+    }
+    return null;
+  }
+
   async createDiary(input, media, onProgress) {
     const id = uuid();
     onProgress?.('upload');
@@ -517,6 +562,12 @@ class DemoStore {
   async proStatus() { return new URLSearchParams(location.search).has('pro') ? { isPro: true, plan: 'lifetime', expiresAt: null } : null; }
   async hasRichText() { return false; }
   find(id) { return this.data.diaries.find((d) => d.id === id); }
+  async saveMonth(year, month, { color, blob }) {
+    const id = `${year}-${month}`;
+    const m = { id, isDeleted: false, coverColor: blob ? '' : color, coverURL: blob ? URL.createObjectURL(blob) : null };
+    this.data.months = [...this.data.months.filter((x) => x.id !== id), m];
+    return this.sync();
+  }
   async createDiary(input, media) {
     await new Promise((r) => setTimeout(r, 600));
     const list = media.add.map((b, i) => ({ index: i, url: URL.createObjectURL(b), isVideo: false }));

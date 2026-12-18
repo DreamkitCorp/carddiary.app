@@ -458,3 +458,31 @@ img:not(.ok), video:not(.ok) { opacity: 0; }
 :is(.dc-photo, .row-img, .otd-img, .media-cell, .det-main, .thumb, .peek-grid a, .sp-head, .cal-cell, .ed-media, .ed-tile):has(> :is(img, video):not(.ok):not(.bad)) {
   background: linear-gradient(100deg, #EEEEF1 30%, #F7F7F9 50%, #EEEEF1 70%) 0 0 / 200% 100% #EEEEF1; animation: skel 1.3s linear infinite; }
 @media (prefers-reduced-motion: reduce) { :is(.dc-photo, .row-img, .otd-img, .media-cell, .det-main, .thumb, .peek-grid a, .sp-head, .cal-cell) { animation: none !important; } }
+
+/* 달 카드: 카드 전체가 링크, 오른쪽 아래 ••• = 꾸미기 (앱 MonthCardCell more 버튼) */
+.m-link { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.m-link:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.m-more { position: absolute; z-index: 2; right: 4cqw; bottom: 7.5cqw; width: max(30px, 15cqw); height: max(30px, 15cqw); border: 0; border-radius: 50%; background: none; color: #fff;
+  display: flex; align-items: center; justify-content: center; gap: max(3px, 1.6cqw); cursor: pointer; }
+.m-more i { width: max(3px, 1.9cqw); height: max(3px, 1.9cqw); border-radius: 50%; background: currentColor; }
+.m-more:hover, .m-more:focus-visible { background: rgba(255,255,255,.22); outline: none; }
+.m-name, .m-prog { z-index: 1; pointer-events: none; }
+/* 꾸미기 창 (폰에선 아래에서 올라오는 시트) */
+dialog.sheet { border: 0; padding: 0; border-radius: 24px; width: min(420px, calc(100% - 32px)); box-shadow: 0 20px 60px rgba(0,0,0,.2); }
+dialog.sheet::backdrop { background: rgba(0,0,0,.35); }
+.sheet-in { padding: 18px 22px 24px; display: flex; flex-direction: column; gap: 10px; }
+.sheet-in.busy { pointer-events: none; opacity: .6; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; }
+.sheet-head h2 { margin: 0; font-size: 18px; font-weight: 800; }
+.sheet-row { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 14px; border-radius: 14px; background: var(--soft); cursor: pointer; }
+.sheet-row span:first-child { display: flex; align-items: center; gap: 10px; }
+.sheet-row:focus-within { outline: 2px solid var(--ink); }
+.sheet-label { margin: 8px 0 0; font-size: 14px; font-weight: 700; color: var(--muted); }
+.swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+.sw { aspect-ratio: 1; border-radius: 50%; border: 0; background: var(--c); cursor: pointer; position: relative; }
+.sw.on::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2.5px solid var(--ink); }
+.sw:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.sheet-note { margin: 4px 0 0; font-size: 14px; color: var(--muted); text-align: center; }
+@media (max-width: 600px) {
+  dialog.sheet { margin: auto 0 0; width: 100%; max-width: none; border-radius: 26px 26px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+}
