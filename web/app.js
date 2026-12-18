@@ -47,6 +47,8 @@ const I = {
   apple: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M16.37 12.64c-.02-2.33 1.9-3.45 1.99-3.5-1.08-1.58-2.77-1.8-3.37-1.82-1.43-.15-2.8.85-3.52.85-.73 0-1.85-.83-3.04-.81-1.56.02-3 .91-3.81 2.31-1.62 2.82-.41 6.99 1.17 9.28.77 1.12 1.69 2.38 2.9 2.33 1.16-.05 1.6-.75 3.01-.75 1.4 0 1.8.75 3.03.73 1.25-.02 2.04-1.14 2.81-2.27.88-1.3 1.25-2.56 1.27-2.62-.03-.01-2.43-.93-2.44-3.73zM14.06 5.8c.64-.78 1.08-1.86.96-2.94-.93.04-2.05.62-2.71 1.39-.6.69-1.12 1.79-.98 2.85 1.03.08 2.09-.53 2.73-1.3z"/></svg>',
   mood: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5c1.8 2 5.2 2 7 0"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/></svg>',
   weather: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="3.2"/><path d="M9 2.5v1.3M2.5 9h1.3M4.4 4.4l.9.9M13.6 4.4l-.9.9"/><path d="M9 20h8.5a3.5 3.5 0 0 0 .3-7A5 5 0 0 0 9.4 14 3 3 0 0 0 9 20z"/></svg>',
+  help: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6"/><circle cx="12" cy="17" r=".7" fill="currentColor"/></svg>',
+  logout: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h3.5A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5H14"/><path d="M10 16l-4-4 4-4M6 12h10"/></svg>',
   play: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',
 };
 
@@ -207,19 +209,14 @@ function sidebar(active) {
   const multi = journalList().length > 0;
   return `
   <nav class="side" id="side" aria-label="메뉴">
-    <a href="#/home" class="brand"><span class="logo" aria-hidden="true"><i></i><i></i></span><span>카드 다이어리</span>${isDemo ? '<span class="badge-web">예시</span>' : ''}</a>
+    <a href="#/home" class="brand"><img class="app-icon" src="app-icon.png" alt="" width="32" height="32"><span>카드 다이어리</span>${isDemo ? '<span class="badge-web">예시</span>' : ''}</a>
     <a href="#/write" class="btn-new"><span class="plus">${I.plus}</span>새 일기 쓰기</a>
-    ${multi ? `<div class="journal-pick">
-      <label for="journal" class="lab">일기장</label>
-      <div class="select"><select id="journal">
-        <option value="" ${state.journal === '' ? 'selected' : ''}>${esc(defaultJournalName())}</option>
-        ${journalList().map((j) => `<option value="${esc(j.id)}" ${state.journal === j.id ? 'selected' : ''}>${esc(j.name)}</option>`).join('')}
-      </select>${I.chevD}</div>
-    </div>` : ''}
     ${sideJournalInfo()}
     <ul class="nav">
       ${item('home', '#/home', I.list, '일기', cnt(all.length))}
       ${item('cal', '#/cal', I.cal, '캘린더', cnt(thisMonth))}
+    </ul>
+    <ul class="nav nav-sub">
       ${item('media', '#/media', I.media, '사진 / 비디오', cnt(all.reduce((n, d) => n + d.media.length, 0)))}
       ${item('mood', '#/mood', I.mood, '감정', cnt(kinds('mood')))}
       ${item('weather', '#/weather', I.weather, '날씨', cnt(kinds('weather')))}
@@ -227,51 +224,44 @@ function sidebar(active) {
       ${item('places', '#/places', I.place, '장소', cnt(kinds('places')))}
     </ul>
     <ul class="nav nav-sub">
+      ${item('all', '#/all', I.list, '모든 일기', cnt(all.length))}
       ${item('fav', '#/fav', I.heart, '즐겨보는 일기', state.pro ? cnt(all.filter((d) => d.isFavorite).length) : `<span class="pro-ic">${I.pro}</span>`)}
       ${item('trash', '#/trash', I.trash, '휴지통', cnt((state.data?.trash || []).filter(inCurrentJournal).length))}
     </ul>
-    ${sidePhotos()}
-    <div class="side-foot">
-      <div class="me">
-        ${mine.avatarURL ? `<img src="${esc(mine.avatarURL)}" alt="">` : '<span class="avatar-empty" aria-hidden="true"></span>'}
-        <div class="me-txt"><b>${esc(mine.name || '내 다이어리')}</b>
-          <span>${state.pro ? '<span class="chip-pro">PRO</span>' : '<span class="chip-free">무료</span>'} Apple 계정</span></div>
-      </div>
-      <button type="button" class="sync-line" data-act="sync">${I.cloud}<span id="sync-text">${syncText()}</span></button>
-      <div class="foot-btns">
-        <a href="https://carddiary.dreamkit.me/help/" target="_blank" rel="noopener">도움말</a>
-        <button type="button" data-act="signout">로그아웃</button>
-      </div>
-    </div>
+    <ul class="nav side-foot">
+      <li><button type="button" class="nav-item" data-act="pro-info">${I.pro}<span>PRO</span><span class="${state.pro ? 'chip-pro' : 'chip-free'}">${state.pro ? '사용 중' : '무료'}</span></button></li>
+      <li><button type="button" class="nav-item" data-act="sync">${I.cloud}<span class="sync-txt"><span>iCloud 동기화</span><small id="sync-text">${syncText()}</small></span></button></li>
+      <li><a class="nav-item" href="https://carddiary.dreamkit.me/help/" target="_blank" rel="noopener">${I.help || I.list}<span>도움말</span></a></li>
+      <li><button type="button" class="nav-item" data-act="signout">${I.logout || I.close}<span>로그아웃</span></button></li>
+    </ul>
   </nav>`;
 }
 // 왼쪽 메뉴: 지금 고른 일기장 정보 (홈 오른쪽 칸에서 옮김, 레인 2026-12-18)
+// 아이폰 앱 '마이' 탭 위쪽과 같은 모양: 사진(카드 위로 걸침) · 일기장 이름 ⌄(누르면 일기장 고르기) · 소개 / 모든 일기 · 즐겨보는 일기 · 연속 기록
 function sideJournalInfo() {
   if (!state.data) return '';
   const all = diaries();
   const j = journalList().find((x) => x.id === state.journal);
   const mine = state.data.mine || {};
-  const name = j ? j.name : (mine.name || '내 다이어리');
+  const name = j ? j.name : (mine.name || defaultJournalName());
   const bio = j ? j.memo : mine.bio;
   const img = j ? j.coverURL : mine.avatarURL;
-  return `<section class="side-card side-profile" aria-label="일기장 정보">
-    <div class="sp-head">${img ? `<img src="${esc(img)}" alt="">` : '<span class="avatar-empty" aria-hidden="true"></span>'}
-      <div><b>${esc(name)}</b>${bio ? `<span>${esc(bio)}</span>` : ''}</div></div>
-    <div class="stats">
-      <div><strong>${all.length}</strong><span>일기</span></div>
-      <div><strong>${all.filter((d) => d.isFavorite).length}</strong><span>즐겨보기</span></div>
-      <div><strong>${streak(all)}</strong><span>연속 일</span></div>
+  const multi = journalList().length > 0;
+  return `<section class="my-top" aria-label="일기장 정보">
+    <div class="my-avatar">${img ? `<img src="${esc(img)}" alt="">` : '<span class="avatar-empty" aria-hidden="true"></span>'}</div>
+    <div class="my-card">
+      ${multi ? `<label class="my-name pick"><span class="sr">일기장 고르기</span><b>${esc(name)}</b>${I.chevD}
+        <select id="journal">
+          <option value="" ${state.journal === '' ? 'selected' : ''}>${esc(defaultJournalName())}</option>
+          ${journalList().map((jj) => `<option value="${esc(jj.id)}" ${state.journal === jj.id ? 'selected' : ''}>${esc(jj.name)}</option>`).join('')}
+        </select></label>` : `<div class="my-name"><b>${esc(name)}</b></div>`}
+      ${bio ? `<p class="my-bio">${esc(bio)}</p>` : ''}
+    </div>
+    <div class="my-stats">
+      <a href="#/all"><strong>${all.length}</strong><span>모든 일기</span></a>
+      <a href="#/fav"><strong>${all.filter((d) => d.isFavorite).length}</strong><span>즐겨보는 일기</span></a>
+      <div><strong>${streak(all)}일</strong><span>연속 기록</span></div>
     </div></section>`;
-}
-function sidePhotos() {
-  if (!state.data) return '';
-  const all = diaries();
-  const photos = all.flatMap((d) => d.media.filter((m) => !m.isVideo).map((m) => ({ ...m, id: d.id }))).slice(0, 6);
-  if (!photos.length) return '';
-  const n = all.reduce((k, d) => k + d.media.length, 0);
-  return `<section class="side-card peek" aria-label="사진 / 비디오">
-    <div class="peek-head"><h2>사진 / 비디오</h2><a href="#/media">${n} ›</a></div>
-    <div class="peek-grid">${photos.map((m) => `<a href="#/d/${encodeURIComponent(m.id)}"><img src="${esc(m.url)}" alt="" loading="lazy"></a>`).join('')}</div></section>`;
 }
 function syncText() {
   if (state.syncing) return 'iCloud에서 받는 중…';
@@ -282,7 +272,7 @@ function syncText() {
 function shell(active, main, { wide = false } = {}) {
   return `<div class="layout">
     <header class="topbar"><button type="button" class="icon-btn" data-act="menu" aria-label="메뉴 열기" aria-controls="side">${I.menu}</button>
-      <a href="#/home" class="brand sm"><span class="logo" aria-hidden="true"><i></i><i></i></span><span>카드 다이어리</span></a>
+      <a href="#/home" class="brand sm"><img class="app-icon" src="app-icon.png" alt="" width="28" height="28"><span>카드 다이어리</span></a>
       <a href="#/write" class="icon-btn dark" aria-label="새 일기 쓰기">${I.plus}</a></header>
     ${sidebar(active)}
     <div class="scrim" data-act="menu"></div>
@@ -541,6 +531,11 @@ function isProNow(info, now = Date.now()) {
 async function loadPro() {
   state.proInfo = await store.proStatus().catch(() => null);
   state.pro = isProNow(state.proInfo);
+}
+function viewAll() {
+  const list = diaries();
+  const body = list.length ? `<div class="cards">${list.map(dayCard).join('')}</div>` : empty('아직 일기가 없어요', '첫 일기를 써 보세요.', '<a class="btn dark" href="#/write">새 일기 쓰기</a>');
+  return shell('all', `<header class="page-head"><div class="month-nav"><h1>모든 일기</h1><span class="sub">${list.length}개</span></div>${searchBox()}</header>${body}`);
 }
 function viewFav() {
   const list = diaries().filter((d) => d.isFavorite);
@@ -853,6 +848,7 @@ function route() {
     case 'list': return viewList(arg, params);
     case 'cal': return viewCal(arg, params);
     case 'fav': return viewFav();
+    case 'all': return viewAll();
     case 'media': return viewMedia();
     case 'places': case 'mood': case 'weather': case 'tags': return viewGroup(name, params);
     case 'trash': return viewTrash();
@@ -1001,6 +997,7 @@ document.addEventListener('click', async (e) => {
       break;
     }
     case 'viewer': openViewer(Number(t.dataset.i)); break;
+    case 'pro-info': toast(state.pro ? 'PRO 사용 중이에요. 사진 20장·동영상까지 쓸 수 있어요.' : 'PRO는 아이폰 앱 › 설정에서 시작할 수 있어요. 시작하면 웹에도 바로 적용돼요.'); break;
     case 'month-opt': openMonthSheet(Number(t.dataset.y), Number(t.dataset.m)); break;
     case 'zoom': {
       const box = document.createElement('div');
