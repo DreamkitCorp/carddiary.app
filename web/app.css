@@ -150,14 +150,15 @@ hr { border: 0; border-top: 1px solid #EFEFF1; margin: 0; }
 
 /* ---------- 홈 ----------
    넓은 화면: [달 카드 판 | 옆 칸 340] · 중간: 옆 칸이 아래로 내려가 2~3칸으로 · 좁은 화면: 한 줄 */
-.home-grid { flex: 1; display: flex; flex-direction: column; justify-content: center; } /* 달 카드 판을 남은 세로 공간 가운데로 */
+.home-grid { flex: 1; display: flex; flex-direction: column; justify-content: center; max-width: 1480px; } /* 달 카드 판을 남은 세로 공간 가운데로 */
 .year-card { min-width: 0; padding: 8px 0 16px; display: flex; flex-direction: column; gap: 24px; container-type: inline-size; }
 .year-head { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .year-nav { display: flex; align-items: center; gap: 22px; }
 .year { font-family: 'Quicksand', sans-serif; font-size: 44px; font-weight: 700; letter-spacing: 1px; }
 .sub { font-size: 14px; color: var(--muted); }
 /* 달 카드 판: 카드 폭 약 150~190 이 되게 판 폭에 따라 6·4·3칸 (12달이 늘 꽉 찬 줄) */
-.months { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; max-width: 1180px; margin-inline: auto; width: 100%; }
+/* 카드 최대 폭 약 233 (레인 2026-12-19: 183 → +50) */
+.months { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; max-width: 1480px; margin-inline: auto; width: 100%; }
 @container (max-width: 960px) { .months { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @container (max-width: 600px) { .months { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } }
 /* 달 카드 하나 — 아이폰 앱 MonthCardCell (폭 265 기준: 모서리 30, 글자 44, 여백 26, 막대 60×6) 을 카드 폭에 맞춰 줄인 것 */
