@@ -249,7 +249,7 @@ function sidebar(active) {
     <ul class="nav side-foot">
       <li><button type="button" class="nav-item" data-act="pro-info">${I.pro}<span>PRO</span><span class="${state.pro ? 'chip-pro' : 'chip-free'}">${state.pro ? '사용 중' : '무료'}</span></button></li>
       <li><button type="button" class="nav-item" data-act="sync">${I.cloud}<span class="sync-txt"><span>iCloud 동기화</span><small id="sync-text">${syncText()}</small></span></button></li>
-      <li><a class="nav-item" href="https://carddiary.dreamkit.me/help/" target="_blank" rel="noopener">${I.help || I.list}<span>도움말</span></a></li>
+      <li><a class="nav-item" href="https://carddiary.dreamkit.me/faq/ko/" target="_blank" rel="noopener">${I.help || I.list}<span>도움말</span></a></li>
       <li><button type="button" class="nav-item" data-act="signout">${I.logout || I.close}<span>로그아웃</span></button></li>
     </ul>
   </nav>`;
