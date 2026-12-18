@@ -111,6 +111,26 @@ function diaries() { return (state.data?.diaries || []).filter(inCurrentJournal)
 const byId = (id) => (state.data?.diaries || []).find((d) => d.id === id) || (state.data?.trash || []).find((d) => d.id === id);
 
 // ---------- 화면 틀 ----------
+// 과거의 오늘 목록 창
+function openOtd() {
+  const list = state.otd || []; if (!list.length) return;
+  const today = new Date();
+  const dlg = document.createElement('dialog');
+  dlg.className = 'sheet otd-sheet';
+  dlg.setAttribute('aria-label', '과거의 오늘');
+  dlg.innerHTML = `<div class="sheet-in">
+    <div class="sheet-head"><h2>과거의 오늘 <span class="sub">${today.getMonth() + 1}월 ${today.getDate()}일 · ${list.length}개</span></h2><button type="button" class="icon-btn" data-close aria-label="닫기">${I.close}</button></div>
+    <ul class="otd-list">${list.map((d) => { const p = parts(d); return `<li><a href="#/d/${encodeURIComponent(d.id)}">
+      <span class="ol-txt"><span class="ol-ago">${today.getFullYear() - p.y}년 전 · ${p.y}년 ${p.m}월 ${p.d}일 (${WD[p.w]})</span><b>${esc(d.title || '제목 없음')}</b>${d.body ? `<span class="ol-body">${esc(d.body.replace(/\s+/g, ' ').slice(0, 120))}</span>` : ''}</span>
+      ${d.cover ? `<span class="ol-img"><img src="${esc(d.cover.url)}" alt="" loading="lazy"></span>` : ''}</a></li>`; }).join('')}</ul></div>`;
+  document.body.appendChild(dlg);
+  const close = () => dlg.close();
+  dlg.addEventListener('close', () => { dlg.remove(); window.removeEventListener('hashchange', close); });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-close]')) close(); });
+  window.addEventListener('hashchange', close);
+  dlg.showModal();
+}
+
 // 일기장 고르기 (사진 + 이름 목록)
 function pickJournal(id) {
   state.journal = id; localStorage.setItem('cdw-journal', id); render();
@@ -403,12 +423,10 @@ function viewHome(params) {
   // 과거의 오늘 — 달 카드 판 위에 가로 띠로
   const today = new Date();
   const otd = all.filter((d) => { const p = parts(d); return p.m === today.getMonth() + 1 && p.d === today.getDate() && p.y < today.getFullYear(); });
-  const otdCard = otd.length ? (() => {
-    const d = otd[0]; const p = parts(d);
-    return `<a href="#/d/${encodeURIComponent(d.id)}" class="card otd">
-      <div class="otd-img">${d.cover ? `<img src="${esc(d.cover.url)}" alt="">` : ''}<span class="pill dark l">과거의 오늘</span>${otd.length > 1 ? `<span class="pill dark r">${otd.length}개의 추억</span>` : ''}</div>
-      <div class="otd-txt"><div class="otd-meta"><span>${today.getFullYear() - p.y}년 전</span><span>${p.y}년 ${p.m}월 ${p.d}일 (${WD[p.w]})</span></div><strong>${esc(d.title || '제목 없음')}</strong></div></a>`;
-  })() : '';
+  // 과거의 오늘: 연도 오른쪽에 작게, 누르면 목록 창 (레인 2026-12-19)
+  state.otd = otd;
+  const otdPill = otd.length ? `<button type="button" class="otd-pill" data-act="otd" aria-haspopup="dialog">
+      ${otd[0].cover ? `<img src="${esc(otd[0].cover.url)}" alt="">` : ''}<span>과거의 오늘</span><b>${otd.length}</b></button>` : '';
 
   const p0 = { y: today.getFullYear(), m: today.getMonth() + 1, d: today.getDate(), w: today.getDay() };
   return shell('home', `
@@ -417,7 +435,6 @@ function viewHome(params) {
       ${searchBox()}
       <a href="#/search" class="icon-btn phone-only" aria-label="일기 검색">${I.search}</a>
     </header>
-    ${otdCard}
     <div class="home-grid">
       <section class="year-card" aria-labelledby="year">
         <div class="year-head">
@@ -427,6 +444,7 @@ function viewHome(params) {
             <a class="round-btn ${year >= maxY ? 'off' : ''}" href="#/home?y=${year + 1}" aria-label="${year + 1}년">${I.chevR}</a>
           </div>
           <span class="sub">${esc(journalName(state.journal))} · 일기 ${all.length}개</span>
+          ${otdPill}
         </div>
         <div class="months">${cards}</div>
         <a href="#/cal" class="cal-fab phone-only" aria-label="캘린더">${I.cal}</a>
@@ -1020,6 +1038,7 @@ document.addEventListener('click', async (e) => {
       break;
     }
     case 'viewer': openViewer(Number(t.dataset.i)); break;
+    case 'otd': openOtd(); break;
     case 'jp-toggle': {
       const list = t.nextElementSibling; const open = list.hidden;
       list.hidden = !open; t.setAttribute('aria-expanded', String(open));

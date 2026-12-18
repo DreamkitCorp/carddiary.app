@@ -545,6 +545,12 @@ class DemoStore {
         k++;
       }
     }
+    // 과거의 오늘 예시: 1년 전·3년 전 오늘
+    [[1, '작년 오늘, 한강 불꽃놀이', '처음으로 한강 불꽃놀이를 봤다. 돗자리 하나 펴고 두 시간 전부터 자리 잡고 기다렸다.', 2], [3, '3년 전 겨울', '첫눈이 왔다. 동네 놀이터에서 눈사람을 만들었다.', 0]].forEach(([ago, t, b, n], x) => {
+      const d = new Date(now.getFullYear() - ago, now.getMonth(), now.getDate(), 20, 10);
+      const media = Array.from({ length: n }, (_, i) => ({ index: i, url: demoPhoto(40 + x + i), isVideo: false }));
+      diaries.push({ id: `demo-otd-${x}`, isDeleted: false, createDate: d, title: t, body: b, emoji: 'emoji_smile', isFavorite: false, weather: null, places: [], tags: [], journalId: '', coverIndex: 0, media, cover: media[0] || null });
+    });
     return {
       diaries,
       // 앱처럼 달마다 사진 또는 색을 고른 예 (앱은 색을 # 없이 적기도 함)
