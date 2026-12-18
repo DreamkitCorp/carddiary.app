@@ -109,6 +109,47 @@ function diaries() { return (state.data?.diaries || []).filter(inCurrentJournal)
 const byId = (id) => (state.data?.diaries || []).find((d) => d.id === id) || (state.data?.trash || []).find((d) => d.id === id);
 
 // ---------- 화면 틀 ----------
+// ---------- 사진 / 비디오 전체 화면 보기 (앞뒤 넘기기: 화살표 · 키보드 ← → · 옆으로 밀기, 닫기: × · Esc) ----------
+function openViewer(start) {
+  const items = state.mediaItems || [];
+  if (!items[start]) return;
+  let i = start;
+  const back = document.activeElement;
+  const box = document.createElement('div');
+  box.className = 'viewer'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '사진 / 비디오 크게 보기');
+  box.tabIndex = -1;
+  const draw = () => {
+    const m = items[i]; const p = parts(m.d);
+    box.innerHTML = `<div class="vw-top"><span class="vw-count">${i + 1} / ${items.length}</span>
+        <a class="vw-diary" href="#/d/${encodeURIComponent(m.d.id)}">${p.y}년 ${p.m}월 ${p.d}일 · ${esc(m.d.title || '제목 없음')} ›</a>
+        <button type="button" class="vw-btn" data-vw="close" aria-label="닫기">${I.close}</button></div>
+      <div class="vw-stage">${m.isVideo ? `<video src="${esc(m.url)}" controls autoplay playsinline></video>` : `<img src="${esc(m.url)}" alt="${esc(m.d.title || '')} 사진">`}</div>
+      ${i > 0 ? `<button type="button" class="vw-btn vw-prev" data-vw="prev" aria-label="이전">${I.chevL}</button>` : ''}
+      ${i < items.length - 1 ? `<button type="button" class="vw-btn vw-next" data-vw="next" aria-label="다음">${I.chevR}</button>` : ''}`;
+  };
+  const go = (d) => { const n = i + d; if (n < 0 || n >= items.length) return; i = n; draw(); };
+  const close = () => { box.remove(); document.removeEventListener('keydown', onKey, true); window.removeEventListener('hashchange', close); document.body.classList.remove('no-scroll'); back?.focus?.(); };
+  const onKey = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+  };
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-vw]');
+    if (b) { e.stopPropagation(); const a = b.dataset.vw; if (a === 'close') close(); else go(a === 'prev' ? -1 : 1); return; }
+    if (e.target.classList.contains('vw-stage')) close(); // 사진 바깥 빈 곳을 누르면 닫기
+  });
+  let x0 = null;
+  box.addEventListener('touchstart', (e) => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+  box.addEventListener('touchend', (e) => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); x0 = null; });
+  document.addEventListener('keydown', onKey, true);
+  window.addEventListener('hashchange', close);
+  document.body.classList.add('no-scroll');
+  draw();
+  document.body.appendChild(box);
+  box.focus();
+}
+
 // ---------- 달 카드 꾸미기 (앱 CardOptionVC: 사진 · 색 18가지) ----------
 const MONTH_COLORS = ['65DCFF', '65BCFF', '658EFF', '6D65FF', 'A065FF', 'FF65CE', 'FF659E', 'FF6565', 'FF8965', 'FFB565', 'FFDF00', 'B8E986',
   '86E99E', '86E9D0', '86DDE9', 'D3D2D3', '999999', '373737'];
@@ -509,8 +550,9 @@ function viewFav() {
 }
 function viewMedia() {
   const items = diaries().flatMap((d) => d.media.map((m) => ({ ...m, d })));
-  const body = items.length ? `<div class="media-grid">${items.map((m) => `<a href="#/d/${encodeURIComponent(m.d.id)}" class="media-cell" aria-label="${esc(m.d.title || '제목 없음')}${m.isVideo ? ', 동영상' : ''}">
-      ${m.isVideo ? `<video src="${esc(m.url)}#t=0.1" muted playsinline preload="metadata"></video><span class="vid">${I.play}</span>` : `<img src="${esc(m.url)}" alt="" loading="lazy">`}</a>`).join('')}</div>`
+  state.mediaItems = items; // 전체 화면 보기에서 앞뒤로 넘길 목록
+  const body = items.length ? `<div class="media-grid">${items.map((m, i) => `<button type="button" class="media-cell" data-act="viewer" data-i="${i}" aria-label="${esc(m.d.title || '제목 없음')}${m.isVideo ? ' 동영상' : ' 사진'} 크게 보기">
+      ${m.isVideo ? `<video src="${esc(m.url)}#t=0.1" muted playsinline preload="metadata"></video><span class="vid">${I.play}</span>` : `<img src="${esc(m.url)}" alt="" loading="lazy">`}</button>`).join('')}</div>`
     : empty('사진이 있는 일기가 없어요', '일기에 사진을 붙이면 여기에 모여요.');
   return shell('media', `<header class="page-head"><div class="month-nav"><h1>사진 / 비디오</h1><span class="sub">${items.length}개</span></div></header>${body}`);
 }
@@ -958,6 +1000,7 @@ document.addEventListener('click', async (e) => {
       catch (err) { console.error(err); toast('되살리지 못했어요. 다시 해 주세요.'); t.disabled = false; }
       break;
     }
+    case 'viewer': openViewer(Number(t.dataset.i)); break;
     case 'month-opt': openMonthSheet(Number(t.dataset.y), Number(t.dataset.m)); break;
     case 'zoom': {
       const box = document.createElement('div');
