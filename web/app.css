@@ -152,7 +152,7 @@ hr { border: 0; border-top: 1px solid #EFEFF1; margin: 0; }
    넓은 화면: [달 카드 판 | 옆 칸 340] · 중간: 옆 칸이 아래로 내려가 2~3칸으로 · 좁은 화면: 한 줄 */
 .home-grid { flex: 1; display: flex; flex-direction: column; justify-content: center; max-width: 1480px; } /* 달 카드 판을 남은 세로 공간 가운데로 */
 .year-card { min-width: 0; padding: 8px 0 16px; display: flex; flex-direction: column; gap: 24px; container-type: inline-size; }
-.year-head { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.year-head { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .year-nav { display: flex; align-items: center; gap: 22px; }
 .year { font-family: 'Quicksand', sans-serif; font-size: 44px; font-weight: 700; letter-spacing: 1px; }
 .sub { font-size: 14px; color: var(--muted); }
@@ -557,3 +557,27 @@ button.my-name:hover { background: var(--soft); }
 .jp-txt small { font-size: 12px; color: var(--muted); }
 .jp-opt.on b { color: var(--ink); }
 .jp-opt svg { flex: none; }
+
+/* 과거의 오늘: 연도 오른쪽 작은 알약 + 목록 창 */
+.otd-pill { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 5px; border: 1px solid #E8E8EC; border-radius: 999px; background: #fff; font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.04); }
+.otd-pill:not(:has(img)) { padding-left: 14px; }
+.otd-pill:hover { background: #FAFAFB; }
+.otd-pill img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
+.otd-pill b { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #2E9BF0; color: #fff; font-family: 'Quicksand', sans-serif; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+dialog.otd-sheet { width: min(520px, calc(100% - 32px)); }
+.otd-sheet .sheet-head h2 .sub { font-size: 13px; font-weight: 500; color: var(--muted); margin-left: 6px; }
+.otd-list { list-style: none; margin: 0; padding: 0; max-height: min(60vh, 560px); overflow-y: auto; }
+.otd-list li + li { border-top: 1px solid #F0F0F2; }
+.otd-list a { display: flex; gap: 14px; align-items: center; padding: 14px 4px; border-radius: 12px; color: inherit; }
+.otd-list a:hover { background: #F7F7F9; }
+.ol-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.ol-ago { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.ol-txt b { font-size: 16px; font-weight: 800; }
+.ol-body { font-size: 14px; color: var(--mid); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ol-img { width: 76px; height: 76px; border-radius: 14px; overflow: hidden; flex: none; background: var(--soft); }
+.ol-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@media (max-width: 600px) {
+  .otd-pill { position: static; transform: none; margin-top: 6px; }
+  .year-card .sub { display: none; }
+  dialog.otd-sheet { width: 100%; }
+}
