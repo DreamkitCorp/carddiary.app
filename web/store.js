@@ -293,7 +293,8 @@ class CloudKitStore {
       throw e;
     }
     const changed = !prev || diary.changed || month.changed;
-    this.cache = { diary: { token: diary.token, recs: diary.recs }, month: { token: month.token, recs: month.recs }, savedAt: Date.now() };
+    this.cache = { diary: { token: diary.token, recs: diary.recs }, month: { token: month.token, recs: month.recs }, savedAt: Date.now(),
+      urlsAt: prev ? prev.urlsAt || 0 : Date.now() };
     cacheSet(await this.cacheKey(), this.cache);
     return { ...toData(this.cache), changed, syncedAt: new Date() };
   }
@@ -306,6 +307,34 @@ class CloudKitStore {
       else map.set(r.recordName, slim(r));
     }
     return { token: syncToken, recs: [...map.values()], changed: records.length > 0 };
+  }
+
+  // 사본의 사진 주소가 오래됐는지 (바뀐 일기만 받는 동기화로는 안 바뀐 일기의 주소가 새로 오지 않는다)
+  urlsStale(maxAgeMs = 60 * 60 * 1000) { return !!this.cache && Date.now() - (this.cache.urlsAt || 0) > maxAgeMs; }
+
+  // 사진이 있는 모든 일기·달·일기장의 사진 주소만 새로 받아 사본을 바꾼다 (글 등 다른 칸은 그대로).
+  async refreshAssetURLs() {
+    if (!this.cache) return null;
+    const isAsset = (k) => /^photo\d+$/.test(k) || k === 'coverImg';
+    for (const [kind, zoneName, keys] of [['diary', CONFIG.diaryZone, SLOTS.map((i) => `photo${i}`)], ['month', CONFIG.monthZone, ['coverImg']]]) {
+      const recs = this.cache[kind].recs;
+      const ids = recs.filter((r) => Object.keys(r.fields || {}).some(isAsset)).map((r) => r.recordName);
+      const byId = new Map(recs.map((r) => [r.recordName, r]));
+      for (let i = 0; i < ids.length; i += 200) {
+        const res = await this.db.fetchRecords(ids.slice(i, i + 200).map((recordName) => ({ recordName })), { zoneID: { zoneName }, desiredKeys: keys });
+        for (const r of res.records || []) {
+          const old = byId.get(r.recordName);
+          if (!old || !r.fields || r.serverErrorCode) continue;
+          const fields = { ...old.fields };
+          for (const k of keys) if (r.fields[k]) fields[k] = r.fields[k];
+          byId.set(r.recordName, { ...old, fields });
+        }
+      }
+      this.cache[kind].recs = [...byId.values()];
+    }
+    this.cache.urlsAt = Date.now();
+    cacheSet(await this.cacheKey(), this.cache);
+    return toData(this.cache);
   }
 
   // 사진 주소(downloadURL)는 시간이 지나면 만료된다. 사본에 남은 옛 주소로 사진이 안 열리면
@@ -438,6 +467,8 @@ class DemoStore {
   async signOut() { location.href = location.pathname; }
   async loadCached() { return null; }
   async refreshRecords() { return null; }
+  urlsStale() { return false; }
+  async refreshAssetURLs() { return null; }
   async sync() {
     if (!this.data) this.data = this.makeData();
     return { ...this.data, diaries: this.data.diaries.filter((d) => !d.isDeleted), trash: this.data.diaries.filter((d) => d.isDeleted), changed: true, syncedAt: new Date() };
