@@ -448,3 +448,10 @@ mark { background: #FFE9A8; color: inherit; border-radius: 3px; padding: 0 1px; 
   .otd-img { width: 120px; }
   .emoji-menu { width: 290px; }
 }
+
+/* 사진·동영상 불러오는 동안: 깨진 그림 대신 반짝이는 회색 뼈대 (레인 2026-12-19) */
+@keyframes skel { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+img:not(.ok), video:not(.ok) { color: transparent; font-size: 0; background: linear-gradient(100deg, #EEEEF1 30%, #F7F7F9 50%, #EEEEF1 70%) 0 0 / 200% 100% #EEEEF1; animation: skel 1.3s linear infinite; }
+img.bad, video.bad { animation: none; background: #EEEEF1; }
+img[src^="data:"], img[src^="blob:"] { animation: none; background: none; }
+@media (prefers-reduced-motion: reduce) { img:not(.ok), video:not(.ok) { animation: none; } }
