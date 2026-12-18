@@ -57,6 +57,10 @@ hr { border: 0; border-top: 1px solid #EFEFF1; margin: 0; }
 .nav-item:hover { background: #F7F7F8; }
 .nav-item.on { background: var(--soft); color: var(--ink); font-weight: 700; }
 .nav-item .pro-ic { margin-left: auto; display: flex; }
+.nav-n { margin-left: auto; font-family: 'Quicksand', sans-serif; font-size: 13px; font-weight: 700; color: var(--muted); }
+.nav-item.on .nav-n { color: var(--ink); }
+.nav-sub { border-top: 1px solid var(--line2); padding-top: 10px; }
+.place-list .emo, .place-list .wi { font-size: 20px; width: 20px; text-align: center; }
 .side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--line2); padding-top: 18px; }
 .me { display: flex; align-items: center; gap: 10px; padding: 0 8px; }
 .me img, .avatar-empty { width: 36px; height: 36px; border-radius: 12px; object-fit: cover; flex: none; background: var(--soft); }
@@ -146,8 +150,8 @@ hr { border: 0; border-top: 1px solid #EFEFF1; margin: 0; }
 
 /* ---------- 홈 ----------
    넓은 화면: [달 카드 판 | 옆 칸 340] · 중간: 옆 칸이 아래로 내려가 2~3칸으로 · 좁은 화면: 한 줄 */
-.home-grid { display: block; }
-.year-card { min-width: 0; padding: 28px 28px 32px; display: flex; flex-direction: column; gap: 24px; container-type: inline-size; }
+.home-grid { flex: 1; display: flex; flex-direction: column; justify-content: center; } /* 달 카드 판을 남은 세로 공간 가운데로 */
+.year-card { min-width: 0; padding: 8px 0 16px; display: flex; flex-direction: column; gap: 24px; container-type: inline-size; }
 .year-head { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .year-nav { display: flex; align-items: center; gap: 22px; }
 .year { font-family: 'Quicksand', sans-serif; font-size: 44px; font-weight: 700; letter-spacing: 1px; }
@@ -258,7 +262,7 @@ mark { background: #FFE9A8; color: inherit; border-radius: 3px; padding: 0 1px; 
 .place-list { list-style: none; margin: 0; padding: 8px; background: #fff; border-radius: var(--r-card); border: 1px solid var(--line); box-shadow: var(--shadow); max-width: 720px; }
 .place-list a { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 14px; border-radius: 14px; font-size: 16px; color: var(--sub); }
 .place-list a:hover { background: var(--soft2); }
-.place-list span { flex: 1; color: var(--ink); }
+.place-list .pl-name { flex: 1; color: var(--ink); }
 .place-list b { font-family: 'Quicksand', sans-serif; font-size: 16px; color: var(--muted); }
 
 /* ---------- 일기 보기 ---------- */
@@ -405,7 +409,7 @@ mark { background: #FFE9A8; color: inherit; border-radius: 3px; padding: 0 1px; 
 }
 /* 3. 폰 */
 @media (max-width: 480px) {
-  .year-card { padding: 20px 14px 22px; }
+  .year-card { padding: 4px 0 12px; }
   .otd-img { width: 120px; }
   .emoji-menu { width: 290px; }
 }

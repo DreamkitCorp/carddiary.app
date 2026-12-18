@@ -43,6 +43,8 @@ const I = {
   tag: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 12.5V4h8.5L21 13.5 13.5 21 3 12.5z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg>',
   menu: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
   apple: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M16.37 12.64c-.02-2.33 1.9-3.45 1.99-3.5-1.08-1.58-2.77-1.8-3.37-1.82-1.43-.15-2.8.85-3.52.85-.73 0-1.85-.83-3.04-.81-1.56.02-3 .91-3.81 2.31-1.62 2.82-.41 6.99 1.17 9.28.77 1.12 1.69 2.38 2.9 2.33 1.16-.05 1.6-.75 3.01-.75 1.4 0 1.8.75 3.03.73 1.25-.02 2.04-1.14 2.81-2.27.88-1.3 1.25-2.56 1.27-2.62-.03-.01-2.43-.93-2.44-3.73zM14.06 5.8c.64-.78 1.08-1.86.96-2.94-.93.04-2.05.62-2.71 1.39-.6.69-1.12 1.79-.98 2.85 1.03.08 2.09-.53 2.73-1.3z"/></svg>',
+  mood: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5c1.8 2 5.2 2 7 0"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/></svg>',
+  weather: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="3.2"/><path d="M9 2.5v1.3M2.5 9h1.3M4.4 4.4l.9.9M13.6 4.4l-.9.9"/><path d="M9 20h8.5a3.5 3.5 0 0 0 .3-7A5 5 0 0 0 9.4 14 3 3 0 0 0 9 20z"/></svg>',
   play: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',
 };
 
@@ -115,6 +117,11 @@ function toast(msg) {
 
 function sidebar(active) {
   const item = (key, href, icon, label, extra = '') => `<li><a href="${href}" class="nav-item ${active === key ? 'on' : ''}" ${active === key ? 'aria-current="page"' : ''}>${icon}<span>${label}</span>${extra}</a></li>`;
+  const cnt = (n) => `<span class="nav-n">${n}</span>`;
+  const all = state.data ? diaries() : [];
+  const now = new Date();
+  const thisMonth = all.filter((d) => { const p = parts(d); return p.y === now.getFullYear() && p.m === now.getMonth() + 1; }).length;
+  const kinds = (k) => (state.data ? groupsOf(k).size : 0);
   const mine = state.data?.mine || {};
   const multi = journalList().length > 0;
   return `
@@ -130,13 +137,17 @@ function sidebar(active) {
     </div>` : ''}
     ${sideJournalInfo()}
     <ul class="nav">
-      ${item('home', '#/home', I.home, '홈')}
-      ${item('list', '#/list', I.list, '모든 일기')}
-      ${item('cal', '#/cal', I.cal, '달력')}
-      ${item('fav', '#/fav', I.heart, '즐겨보는 일기', state.pro ? '' : `<span class="pro-ic">${I.pro}</span>`)}
-      ${item('media', '#/media', I.media, '사진 / 비디오')}
-      ${item('places', '#/places', I.place, '장소')}
-      ${item('trash', '#/trash', I.trash, '휴지통')}
+      ${item('home', '#/home', I.list, '일기', cnt(all.length))}
+      ${item('cal', '#/cal', I.cal, '캘린더', cnt(thisMonth))}
+      ${item('media', '#/media', I.media, '사진 / 비디오', cnt(all.reduce((n, d) => n + d.media.length, 0)))}
+      ${item('mood', '#/mood', I.mood, '감정', cnt(kinds('mood')))}
+      ${item('weather', '#/weather', I.weather, '날씨', cnt(kinds('weather')))}
+      ${item('tags', '#/tags', I.tag, '태그', cnt(kinds('tags')))}
+      ${item('places', '#/places', I.place, '장소', cnt(kinds('places')))}
+    </ul>
+    <ul class="nav nav-sub">
+      ${item('fav', '#/fav', I.heart, '즐겨보는 일기', state.pro ? cnt(all.filter((d) => d.isFavorite).length) : `<span class="pro-ic">${I.pro}</span>`)}
+      ${item('trash', '#/trash', I.trash, '휴지통', cnt((state.data?.trash || []).filter(inCurrentJournal).length))}
     </ul>
     ${sidePhotos()}
     <div class="side-foot">
@@ -305,7 +316,7 @@ function viewHome(params) {
     </header>
     ${otdCard}
     <div class="home-grid">
-      <section class="card year-card" aria-labelledby="year">
+      <section class="year-card" aria-labelledby="year">
         <div class="year-head">
           <div class="year-nav">
             <a class="round-btn ${year <= minY ? 'off' : ''}" href="#/home?y=${year - 1}" aria-label="${year - 1}년">${I.chevL}</a>
@@ -358,7 +369,7 @@ function viewList(arg, params) {
   const body = list.length
     ? (asRows ? `<div class="rows">${list.map((d) => rowItem(d)).join('')}</div>` : `<div class="cards">${list.map(dayCard).join('')}</div>`)
     : empty(`${y}년 ${m}월에는 일기가 없어요`, '새 일기를 써 보거나 다른 달로 넘겨 보세요.', `<a class="btn dark" href="#/write">새 일기 쓰기</a>`);
-  return shell('list', `
+  return shell('home', `
     <header class="page-head">
       <div class="month-nav">
         <a href="#/home?y=${y}" class="icon-btn" aria-label="홈으로">${I.back}</a>
@@ -453,19 +464,35 @@ function viewMedia() {
     : empty('사진이 있는 일기가 없어요', '일기에 사진을 붙이면 여기에 모여요.');
   return shell('media', `<header class="page-head"><div class="month-nav"><h1>사진 / 비디오</h1><span class="sub">${items.length}개</span></div></header>${body}`);
 }
-function viewPlaces(params) {
-  const sel = params.get('p');
+// 감정 · 날씨 · 태그 · 장소: 같은 값끼리 묶어 개수와 함께 보여 주고, 누르면 그 일기들
+const GROUPS = {
+  mood: { title: '감정', unit: '가지', param: 'k', emptyT: '감정을 고른 일기가 없어요', emptyD: '일기를 쓸 때 기분을 고르면 여기에 모여요.',
+    of: (d) => (EMOJI[d.emoji] ? [{ name: EMOJI[d.emoji][1], icon: `<span class="emo" aria-hidden="true">${EMOJI[d.emoji][0]}</span>` }] : []) },
+  weather: { title: '날씨', unit: '가지', param: 'k', emptyT: '날씨가 있는 일기가 없어요', emptyD: '아이폰 앱에서 일기에 날씨를 넣으면 여기에 모여요.',
+    of: (d) => { const g = weatherGlyph(d.weather); const name = g?.desc || d.weather?.desc; return name ? [{ name, icon: g ? `<span class="wi" aria-hidden="true">${esc(g.glyph)}</span>` : I.weather }] : []; } },
+  tags: { title: '태그', unit: '개', param: 'k', emptyT: '태그가 있는 일기가 없어요', emptyD: '아이폰 앱에서 일기에 태그를 넣으면 여기에 모여요.',
+    of: (d) => d.tags.map((t) => ({ name: `#${t}`, icon: I.tag })) },
+  places: { title: '장소', unit: '곳', param: 'p', emptyT: '장소가 있는 일기가 없어요', emptyD: '아이폰 앱에서 일기에 장소를 넣으면 여기에 모여요.',
+    of: (d) => d.places.map((p) => ({ name: p, icon: I.place })) },
+};
+function groupsOf(kind) {
   const map = new Map();
-  for (const d of diaries()) for (const pl of d.places) { if (!map.has(pl)) map.set(pl, []); map.get(pl).push(d); }
-  const places = [...map.entries()].sort((a, b) => b[1].length - a[1].length);
+  for (const d of diaries()) for (const g of GROUPS[kind].of(d)) { if (!map.has(g.name)) map.set(g.name, { icon: g.icon, list: [] }); map.get(g.name).list.push(d); }
+  return map;
+}
+function viewGroup(kind, params) {
+  const cfg = GROUPS[kind];
+  const sel = params.get(cfg.param);
+  const map = groupsOf(kind);
   if (sel && map.has(sel)) {
-    const list = map.get(sel);
-    return shell('places', `<header class="page-head"><div class="month-nav"><a href="#/places" class="icon-btn" aria-label="장소 목록으로">${I.back}</a><h1>${esc(sel)}</h1><span class="sub">일기 ${list.length}개</span></div></header>
+    const { list } = map.get(sel);
+    return shell(kind, `<header class="page-head"><div class="month-nav"><a href="#/${kind}" class="icon-btn" aria-label="${cfg.title} 목록으로">${I.back}</a><h1>${esc(sel)}</h1><span class="sub">일기 ${list.length}개</span></div></header>
       <div class="rows card-rows">${list.map((d) => rowItem(d)).join('')}</div>`);
   }
-  const body = places.length ? `<ul class="place-list">${places.map(([name, list]) => `<li><a href="#/places?p=${encodeURIComponent(name)}">${I.place}<span>${esc(name)}</span><b>${list.length}</b></a></li>`).join('')}</ul>`
-    : empty('장소가 있는 일기가 없어요', '아이폰 앱에서 일기에 장소를 넣으면 여기에 모여요.');
-  return shell('places', `<header class="page-head"><div class="month-nav"><h1>장소</h1><span class="sub">${places.length}곳</span></div></header>${body}`);
+  const groups = [...map.entries()].sort((a, b) => b[1].list.length - a[1].list.length);
+  const body = groups.length ? `<ul class="place-list">${groups.map(([name, g]) => `<li><a href="#/${kind}?${cfg.param}=${encodeURIComponent(name)}">${g.icon}<span class="pl-name">${esc(name)}</span><b>${g.list.length}</b></a></li>`).join('')}</ul>`
+    : empty(cfg.emptyT, cfg.emptyD);
+  return shell(kind, `<header class="page-head"><div class="month-nav"><h1>${cfg.title}</h1><span class="sub">${groups.length}${cfg.unit}</span></div></header>${body}`);
 }
 function viewTrash() {
   const list = (state.data?.trash || []).filter(inCurrentJournal).sort((a, b) => b.createDate - a.createDate);
@@ -496,7 +523,7 @@ function viewSearch(params) {
 // ---------- 화면: 일기 보기 ----------
 function viewDetail(id, params) {
   const d = byId(id);
-  if (!d) return shell('list', empty('일기를 찾을 수 없어요', '지워졌거나 아직 받는 중일 수 있어요.', '<a class="btn dark" href="#/list">모든 일기로</a>'));
+  if (!d) return shell('home', empty('일기를 찾을 수 없어요', '지워졌거나 아직 받는 중일 수 있어요.', '<a class="btn dark" href="#/list">모든 일기로</a>'));
   const p = parts(d);
   const list = diaries();
   const at = list.findIndex((x) => x.id === d.id);
@@ -511,7 +538,7 @@ function viewDetail(id, params) {
     d.weather && (weatherIcon(d) || weatherDesc(d)) ? `<span class="info-chip">${weatherIcon(d)}${esc(weatherDesc(d))}${d.weather.temperature ? ` ${esc(d.weather.temperature)}°` : ''}</span>` : '',
   ].join('');
   const paras = d.body.split(/\n{2,}/).map((x) => `<p>${esc(x).replace(/\n/g, '<br>')}</p>`).join('');
-  return shell('list', `
+  return shell('home', `
     <header class="page-head">
       <div class="month-nav">
         <a href="#/list/${p.y}-${p.m}" class="back-link">${I.back}${p.m}월 일기</a>
@@ -545,7 +572,7 @@ function viewDetail(id, params) {
         ${chips ? `<div class="info-chips">${chips}</div>` : ''}
         <div class="det-body">${paras || '<p class="muted">본문이 없어요.</p>'}</div>
         ${d.tags.length || d.places.length ? `<div class="det-foot">
-          ${d.tags.length ? `<div class="foot-line">${I.tag}${d.tags.map((t) => `<a href="#/search?q=${encodeURIComponent(t)}">#${esc(t)}</a>`).join(' ')}</div>` : ''}
+          ${d.tags.length ? `<div class="foot-line">${I.tag}${d.tags.map((t) => `<a href="#/tags?k=${encodeURIComponent('#' + t)}">#${esc(t)}</a>`).join(' ')}</div>` : ''}
           ${d.places.length ? `<div class="foot-line">${I.place}${d.places.map((pl) => `<a href="#/places?p=${encodeURIComponent(pl)}">${esc(pl)}</a>`).join(', ')}</div>` : ''}
         </div>` : ''}
       </div>
@@ -735,7 +762,7 @@ function route() {
     case 'cal': return viewCal(arg, params);
     case 'fav': return viewFav();
     case 'media': return viewMedia();
-    case 'places': return viewPlaces(params);
+    case 'places': case 'mood': case 'weather': case 'tags': return viewGroup(name, params);
     case 'trash': return viewTrash();
     case 'search': return viewSearch(params);
     case 'd': return viewDetail(arg, params);
