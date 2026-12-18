@@ -111,6 +111,24 @@ function diaries() { return (state.data?.diaries || []).filter(inCurrentJournal)
 const byId = (id) => (state.data?.diaries || []).find((d) => d.id === id) || (state.data?.trash || []).find((d) => d.id === id);
 
 // ---------- 화면 틀 ----------
+// 일기장 고르기 (사진 + 이름 목록)
+function pickJournal(id) {
+  state.journal = id; localStorage.setItem('cdw-journal', id); render();
+  document.querySelector('[data-act="jp-toggle"]')?.focus();
+}
+// 목록: ↑↓ 로 옮기고 Enter·Space 로 고르기, Esc 로 닫기, 바깥 누르면 닫기
+document.addEventListener('keydown', (e) => {
+  const opt = e.target.closest?.('.jp-opt'); if (!opt) return;
+  const list = opt.parentElement;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); (e.key === 'ArrowDown' ? opt.nextElementSibling : opt.previousElementSibling)?.focus(); }
+  else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickJournal(opt.dataset.id); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); list.hidden = true; list.previousElementSibling.setAttribute('aria-expanded', 'false'); list.previousElementSibling.focus(); }
+}, true);
+document.addEventListener('click', (e) => {
+  if (e.target.closest('.jp')) return;
+  document.querySelectorAll('.jp-list:not([hidden])').forEach((l) => { l.hidden = true; l.previousElementSibling.setAttribute('aria-expanded', 'false'); });
+});
+
 // ---------- 사진 / 비디오 전체 화면 보기 (앞뒤 넘기기: 화살표 · 키보드 ← → · 옆으로 밀기, 닫기: × · Esc) ----------
 function openViewer(start) {
   const items = state.mediaItems || [];
@@ -250,11 +268,16 @@ function sideJournalInfo() {
   return `<section class="my-top" aria-label="일기장 정보">
     <div class="my-avatar">${img ? `<img src="${esc(img)}" alt="">` : '<span class="avatar-empty" aria-hidden="true"></span>'}</div>
     <div class="my-card">
-      ${multi ? `<label class="my-name pick"><span class="sr">일기장 고르기</span><b>${esc(name)}</b>${I.chevD}
-        <select id="journal">
-          <option value="" ${state.journal === '' ? 'selected' : ''}>${esc(defaultJournalName())}</option>
-          ${journalList().map((jj) => `<option value="${esc(jj.id)}" ${state.journal === jj.id ? 'selected' : ''}>${esc(jj.name)}</option>`).join('')}
-        </select></label>` : `<div class="my-name"><b>${esc(name)}</b></div>`}
+      ${multi ? `<div class="jp">
+        <button type="button" class="my-name pick" data-act="jp-toggle" aria-haspopup="listbox" aria-expanded="false" aria-label="일기장 고르기, 지금 ${esc(name)}"><b>${esc(name)}</b>${I.chevD}</button>
+        <ul class="jp-list" role="listbox" aria-label="일기장" hidden>
+          ${[{ id: '', name: defaultJournalName(), img: mine.avatarURL }, ...journalList().map((jj) => ({ id: jj.id, name: jj.name, img: jj.coverURL }))].map((o) => {
+            const on = state.journal === o.id; const n = state.data.diaries.filter((d) => journalOf(d) === o.id).length;
+            return `<li role="option" aria-selected="${on}" tabindex="-1" class="jp-opt ${on ? 'on' : ''}" data-act="jp-pick" data-id="${esc(o.id)}">
+              ${o.img ? `<img src="${esc(o.img)}" alt="">` : '<span class="avatar-empty" aria-hidden="true"></span>'}
+              <span class="jp-txt"><b>${esc(o.name)}</b><small>일기 ${n}개</small></span>${on ? I.check : ''}</li>`;
+          }).join('')}
+        </ul></div>` : `<div class="my-name"><b>${esc(name)}</b></div>`}
       ${bio ? `<p class="my-bio">${esc(bio)}</p>` : ''}
     </div>
     <div class="my-stats">
@@ -997,6 +1020,13 @@ document.addEventListener('click', async (e) => {
       break;
     }
     case 'viewer': openViewer(Number(t.dataset.i)); break;
+    case 'jp-toggle': {
+      const list = t.nextElementSibling; const open = list.hidden;
+      list.hidden = !open; t.setAttribute('aria-expanded', String(open));
+      if (open) (list.querySelector('.on') || list.firstElementChild).focus();
+      break;
+    }
+    case 'jp-pick': pickJournal(t.dataset.id); break;
     case 'pro-info': toast(state.pro ? 'PRO 사용 중이에요. 사진 20장·동영상까지 쓸 수 있어요.' : 'PRO는 아이폰 앱 › 설정에서 시작할 수 있어요. 시작하면 웹에도 바로 적용돼요.'); break;
     case 'month-opt': openMonthSheet(Number(t.dataset.y), Number(t.dataset.m)); break;
     case 'zoom': {
