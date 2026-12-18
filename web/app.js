@@ -806,16 +806,47 @@ async function refresh({ quiet = false, full = false } = {}) {
 }
 
 // ---------- 이벤트 ----------
-// 애플 사진 서버(icloud-content)가 처음 요청을 가끔 421 로 거절한다 → 사진·동영상을 한 번(그래도 안 되면 한 번 더) 다시 불러온다.
+// 사진·동영상이 안 열릴 때:
+// 1) 애플 사진 서버(icloud-content)가 처음 요청을 가끔 421 로 거절한다 → 한 번 다시 불러온다.
+// 2) 그래도 안 되면 브라우저 사본에 남은 사진 주소가 만료된 것 → 그 일기(또는 달 카드) 레코드만 iCloud 에서 새로 받아 다시 그린다.
+const stale = { diary: new Set(), month: new Set(), tried: new Set(), timer: 0 };
+const bareURL = (u) => String(u || '').replace(/&_r=\d+$/, '');
+function ownerOf(url) {
+  const u = bareURL(url);
+  for (const d of [...(state.data?.diaries || []), ...(state.data?.trash || [])]) {
+    if (d.media.some((m) => m.url === u) || d.cover?.url === u) return ['diary', d.id];
+  }
+  const m = (state.data?.months || []).find((x) => x.coverURL === u);
+  return m ? ['month', m.id] : null;
+}
+function queueRefresh(kind, id) {
+  if (stale.tried.has(id)) return; // 한 번 새로 받아도 안 되면 더 하지 않는다
+  stale.tried.add(id); stale[kind].add(id);
+  clearTimeout(stale.timer);
+  stale.timer = setTimeout(async () => {
+    const d = [...stale.diary], m = [...stale.month];
+    stale.diary.clear(); stale.month.clear();
+    try {
+      let data = null;
+      if (d.length) data = await store.refreshRecords(d, 'diary');
+      if (m.length) data = (await store.refreshRecords(m, 'month')) || data;
+      if (data) { state.data = { ...state.data, ...data }; if (!state.editor) render({ keepScroll: true }); }
+    } catch (err) { console.error(err); }
+  }, 300);
+}
 document.addEventListener('error', (e) => {
   const el = e.target;
   if (!(el instanceof HTMLImageElement || el instanceof HTMLVideoElement)) return;
   const src = el.currentSrc || el.src;
   if (!src || !src.includes('icloud-content.com')) return;
   const n = Number(el.dataset.retry || 0);
-  if (n >= 2) return;
-  el.dataset.retry = String(n + 1);
-  setTimeout(() => { el.src = src.replace(/&_r=\d+$/, '') + '&_r=' + Date.now(); }, 400 + n * 800);
+  if (n === 0) {
+    el.dataset.retry = '1';
+    setTimeout(() => { el.src = bareURL(src) + '&_r=' + Date.now(); }, 400);
+    return;
+  }
+  const owner = ownerOf(src);
+  if (owner) queueRefresh(owner[0], owner[1]);
 }, true);
 document.addEventListener('click', async (e) => {
   const t = e.target.closest('[data-act]');

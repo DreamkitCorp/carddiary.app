@@ -308,6 +308,22 @@ class CloudKitStore {
     return { token: syncToken, recs: [...map.values()], changed: records.length > 0 };
   }
 
+  // 사진 주소(downloadURL)는 시간이 지나면 만료된다. 사본에 남은 옛 주소로 사진이 안 열리면
+  // 그 레코드만 iCloud 에서 다시 받아 새 주소로 바꾼다 (레인 2026-12-19: 사진이 안 뜨는 날이 있음).
+  async refreshRecords(ids, kind = 'diary') {
+    if (!this.cache || !ids.length) return null;
+    const zoneName = kind === 'diary' ? CONFIG.diaryZone : CONFIG.monthZone;
+    const part = this.cache[kind];
+    const map = new Map(part.recs.map((r) => [r.recordName, r]));
+    for (let i = 0; i < ids.length; i += 100) {
+      const res = await this.db.fetchRecords(ids.slice(i, i + 100).map((recordName) => ({ recordName })), { zoneID: { zoneName } });
+      for (const r of res.records || []) if (r.fields && !r.serverErrorCode) map.set(r.recordName, slim(r));
+    }
+    part.recs = [...map.values()];
+    cacheSet(await this.cacheKey(), this.cache);
+    return toData(this.cache);
+  }
+
   // 고치기 전에 그 일기의 지금 레코드를 통째로 받는다 (꾸민 글자 여부·최신 변경 표시까지).
   async fetchDiaryRecord(id) {
     const res = await this.db.fetchRecords([{ recordName: id }], { zoneID: { zoneName: CONFIG.diaryZone } });
@@ -421,6 +437,7 @@ class DemoStore {
   whenSignedOut() { return new Promise(() => {}); }
   async signOut() { location.href = location.pathname; }
   async loadCached() { return null; }
+  async refreshRecords() { return null; }
   async sync() {
     if (!this.data) this.data = this.makeData();
     return { ...this.data, diaries: this.data.diaries.filter((d) => !d.isDeleted), trash: this.data.diaries.filter((d) => d.isDeleted), changed: true, syncedAt: new Date() };
