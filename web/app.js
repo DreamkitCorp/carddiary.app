@@ -470,7 +470,7 @@ function viewFav() {
 function viewMedia() {
   const items = diaries().flatMap((d) => d.media.map((m) => ({ ...m, d })));
   const body = items.length ? `<div class="media-grid">${items.map((m) => `<a href="#/d/${encodeURIComponent(m.d.id)}" class="media-cell" aria-label="${esc(m.d.title || '제목 없음')}${m.isVideo ? ', 동영상' : ''}">
-      ${m.isVideo ? `<video src="${esc(m.url)}#t=0.1" muted preload="metadata"></video><span class="vid">${I.play}</span>` : `<img src="${esc(m.url)}" alt="" loading="lazy">`}</a>`).join('')}</div>`
+      ${m.isVideo ? `<video src="${esc(m.url)}#t=0.1" muted playsinline preload="metadata"></video><span class="vid">${I.play}</span>` : `<img src="${esc(m.url)}" alt="" loading="lazy">`}</a>`).join('')}</div>`
     : empty('사진이 있는 일기가 없어요', '일기에 사진을 붙이면 여기에 모여요.');
   return shell('media', `<header class="page-head"><div class="month-nav"><h1>사진 / 비디오</h1><span class="sub">${items.length}개</span></div></header>${body}`);
 }
@@ -542,7 +542,7 @@ function viewDetail(id, params) {
   const cur = d.media[k];
   const mediaMain = cur ? (cur.isVideo
     ? `<video src="${esc(cur.url)}" controls playsinline preload="metadata"></video>`
-    : `<img src="${esc(cur.url)}" alt="${esc(d.title)} 사진 ${k + 1}">`) : '';
+    : `<img src="${esc(cur.url)}" alt="" role="presentation">`) : '';
   const chips = [
     EMOJI[d.emoji] ? `<span class="info-chip"><span class="emo" aria-hidden="true">${EMOJI[d.emoji][0]}</span>${EMOJI[d.emoji][1]}</span>` : '',
     d.weather && (weatherIcon(d) || weatherDesc(d)) ? `<span class="info-chip">${weatherIcon(d)}${esc(weatherDesc(d))}${d.weather.temperature ? ` ${esc(d.weather.temperature)}°` : ''}</span>` : '',
@@ -566,12 +566,12 @@ function viewDetail(id, params) {
     </header>
     <article class="card detail ${cur ? '' : 'no-media'}">
       ${cur ? `<div class="det-media">
-        <div class="det-main">${mediaMain}
+        <div class="det-main" role="img" aria-label="${esc(d.title || '제목 없음')} ${cur.isVideo ? '동영상' : '사진'} ${k + 1}">${mediaMain}
           ${d.media.length > 1 ? `<span class="det-count">${k + 1}/${d.media.length}</span>` : ''}
           ${!cur.isVideo ? `<button type="button" class="det-zoom" data-act="zoom" data-src="${esc(cur.url)}" aria-label="크게 보기">${I.expand}</button>` : ''}
         </div>
         ${d.media.length > 1 ? `<div class="thumbs">${d.media.map((mm, i) => `<a href="#/d/${encodeURIComponent(d.id)}?m=${i}" class="thumb ${i === k ? 'on' : ''}" aria-label="${mm.isVideo ? '동영상' : '사진'} ${i + 1}" ${i === k ? 'aria-current="true"' : ''}>
-          ${mm.isVideo ? `<video src="${esc(mm.url)}#t=0.1" muted preload="metadata"></video><span class="vid">${I.play}</span>` : `<img src="${esc(mm.url)}" alt="" loading="lazy">`}</a>`).join('')}</div>` : ''}
+          ${mm.isVideo ? `<video src="${esc(mm.url)}#t=0.1" muted playsinline preload="metadata"></video><span class="vid">${I.play}</span>` : `<img src="${esc(mm.url)}" alt="" loading="lazy">`}</a>`).join('')}</div>` : ''}
       </div>` : ''}
       <div class="det-text">
         <div class="det-head">
@@ -614,7 +614,7 @@ function editorMedia(ed) {
   const limit = mediaLimit();
   const canAdd = ed.media.length < limit;
   const tiles = ed.media.map((m, i) => `<div class="ed-tile">
-      ${m.isVideo ? `<video src="${esc(m.url)}#t=0.1" muted preload="metadata"></video><span class="vid">${I.play}</span>` : `<img src="${esc(m.url)}" alt="${i === 0 ? '표지 사진' : `사진 ${i + 1}`}">`}
+      ${m.isVideo ? `<video src="${esc(m.url)}#t=0.1" muted playsinline preload="metadata"></video><span class="vid">${I.play}</span>` : `<img src="${esc(m.url)}" alt="${i === 0 ? '표지 사진' : `사진 ${i + 1}`}">`}
       ${i === 0 ? '<span class="cover-tag">표지</span>' : `<button type="button" class="to-cover" data-act="cover" data-i="${i}">표지로</button>`}
       <button type="button" class="rm" data-act="rm" data-i="${i}" aria-label="${m.isVideo ? '동영상' : '사진'} ${i + 1} 빼기">${I.close}</button></div>`).join('');
   const addTile = canAdd
@@ -829,7 +829,8 @@ async function refresh({ quiet = false, full = false } = {}) {
 // 1) 애플 사진 서버(icloud-content)가 처음 요청을 가끔 421 로 거절한다 → 한 번 다시 불러온다.
 // 2) 그래도 안 되면 브라우저 사본에 남은 사진 주소가 만료된 것 → 그 일기(또는 달 카드) 레코드만 iCloud 에서 새로 받아 다시 그린다.
 const stale = { diary: new Set(), month: new Set(), tried: new Set(), timer: 0 };
-const bareURL = (u) => String(u || '').replace(/&_r=\d+$/, '');
+// 주소 끝의 '#t=0.1'(동영상 첫 장면)·'&_r=…'(다시 불러오기 표시)를 뗀 원래 주소
+const bareURL = (u) => String(u || '').replace(/#.*$/, '').replace(/&_r=\d+$/, '');
 function ownerOf(url) {
   const u = bareURL(url);
   for (const d of [...(state.data?.diaries || []), ...(state.data?.trash || [])]) {
@@ -861,12 +862,17 @@ document.addEventListener('error', (e) => {
   const n = Number(el.dataset.retry || 0);
   if (n === 0) {
     el.dataset.retry = '1';
-    setTimeout(() => { el.src = bareURL(src) + '&_r=' + Date.now(); }, 400);
+    setTimeout(() => { el.src = bareURL(src) + '&_r=' + Date.now() + (el instanceof HTMLVideoElement ? '#t=0.1' : ''); }, 400);
     return;
   }
   const owner = ownerOf(src);
-  if (owner) queueRefresh(owner[0], owner[1]);
+  if (owner && !stale.tried.has(owner[1])) queueRefresh(owner[0], owner[1]);
+  else el.classList.add('bad'); // 새로 받아도 안 되면 빈 회색 칸으로
 }, true);
+// 사진·동영상 첫 장면이 다 불러와지면 뼈대(반짝이는 회색) 걷기
+const markLoaded = (e) => { const el = e.target; if (el instanceof HTMLImageElement || el instanceof HTMLVideoElement) el.classList.add('ok'); };
+document.addEventListener('load', markLoaded, true);
+document.addEventListener('loadeddata', markLoaded, true);
 document.addEventListener('click', async (e) => {
   const t = e.target.closest('[data-act]');
   // 메뉴 바깥을 누르면 닫는다
