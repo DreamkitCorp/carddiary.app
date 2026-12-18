@@ -264,7 +264,7 @@ function rowItem(d, q = '') {
   let snippet = d.body.replace(/\s+/g, ' ');
   if (q) { const at = snippet.toLowerCase().indexOf(q.toLowerCase()); if (at > 40) snippet = '…' + snippet.slice(at - 30); }
   return `<a href="#/d/${encodeURIComponent(d.id)}" class="row">
-    ${d.cover ? `<img src="${esc(d.cover.url)}" alt="" loading="lazy">` : `<span class="row-noimg" aria-hidden="true">“</span>`}
+    ${d.cover ? `<span class="row-img"><img src="${esc(d.cover.url)}" alt="" loading="lazy"></span>` : `<span class="row-noimg" aria-hidden="true">“</span>`}
     <div class="row-txt"><span class="row-meta">${p.y}년 ${p.m}월 ${p.d}일 (${WD[p.w]})${d.places[0] ? ` · ${hi(d.places[0])}` : ''}</span>
       <strong>${hi(d.title || '제목 없음')}</strong>
       <span class="row-body">${hi(snippet.slice(0, 160))}</span>
@@ -789,6 +789,8 @@ function render({ keepScroll = false } = {}) {
   const h = state.editor ? (state.editor.id ? '일기 고치기' : '새 일기') : (document.querySelector('.main h1')?.textContent || '').trim();
   document.title = `${h || '홈'} · 카드 다이어리 웹`;
   if (keepScroll) window.scrollTo(0, y);
+  // 이미 받아 둔(캐시) 사진은 바로 보이게
+  document.querySelectorAll('#app img').forEach((i) => { if (i.complete && i.naturalWidth && i.src !== BLANK) i.classList.add('ok'); });
   // 폰 화면 홈: 앱처럼 달 카드를 옆으로 넘기고, 처음엔 이번 달(없으면 마지막 달)이 가운데
   const strip = document.querySelector('.months');
   if (strip && prevStrip) strip.scrollLeft = prevStrip;
@@ -836,7 +838,7 @@ function ownerOf(url) {
   for (const d of [...(state.data?.diaries || []), ...(state.data?.trash || [])]) {
     if (d.media.some((m) => m.url === u) || d.cover?.url === u) return ['diary', d.id];
   }
-  const m = (state.data?.months || []).find((x) => x.coverURL === u);
+  const m = [...(state.data?.months || []), ...(state.data?.journals || [])].find((x) => x.coverURL === u);
   return m ? ['month', m.id] : null;
 }
 function queueRefresh(kind, id) {
@@ -860,6 +862,7 @@ document.addEventListener('error', (e) => {
   const src = el.currentSrc || el.src;
   if (!src || !src.includes('icloud-content.com')) return;
   const n = Number(el.dataset.retry || 0);
+  if (el instanceof HTMLImageElement) el.src = BLANK; // 다시 불러오는 동안 깨진 그림 대신 뼈대만 보이게
   if (n === 0) {
     el.dataset.retry = '1';
     setTimeout(() => { el.src = bareURL(src) + '&_r=' + Date.now() + (el instanceof HTMLVideoElement ? '#t=0.1' : ''); }, 400);
@@ -870,9 +873,11 @@ document.addEventListener('error', (e) => {
   else el.classList.add('bad'); // 새로 받아도 안 되면 빈 회색 칸으로
 }, true);
 // 사진·동영상 첫 장면이 다 불러와지면 뼈대(반짝이는 회색) 걷기
-const markLoaded = (e) => { const el = e.target; if (el instanceof HTMLImageElement || el instanceof HTMLVideoElement) el.classList.add('ok'); };
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+const markLoaded = (e) => { const el = e.target; if ((el instanceof HTMLImageElement && el.src !== BLANK) || el instanceof HTMLVideoElement) el.classList.add('ok'); };
 document.addEventListener('load', markLoaded, true);
 document.addEventListener('loadeddata', markLoaded, true);
+document.addEventListener('loadedmetadata', markLoaded, true); // 사파리는 첫 장면(loadeddata)을 늦게 알릴 때가 있다
 document.addEventListener('click', async (e) => {
   const t = e.target.closest('[data-act]');
   // 메뉴 바깥을 누르면 닫는다
@@ -1013,7 +1018,14 @@ async function boot() {
   }
   await loadPro();
   const cached = await store.loadCached().catch(() => null);
-  if (cached) { state.data = cached; render(); refresh({ quiet: true }); }
+  if (cached) {
+    state.data = cached; render();
+    // 사본의 사진 주소가 1시간 넘게 묵었으면 먼저 사진 주소만 새로 받아 다시 그린다 (만료된 주소로 사진이 깨지지 않게)
+    if (store.urlsStale()) {
+      try { const fresh = await store.refreshAssetURLs(); if (fresh) { state.data = { ...state.data, ...fresh }; if (!state.editor) render({ keepScroll: true }); } } catch (err) { console.error(err); }
+    }
+    refresh({ quiet: true });
+  }
   else { app.innerHTML = viewLoading(); await refresh(); if (!state.data) app.innerHTML = viewLogin({ error: 'iCloud 일기를 받지 못했어요. 새로 고쳐 다시 해 주세요.' }); }
 }
 boot();
