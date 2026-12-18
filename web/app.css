@@ -408,7 +408,41 @@ mark { background: #FFE9A8; color: inherit; border-radius: 3px; padding: 0 1px; 
   .login-head { padding: 16px; }
   .login-card { padding: 28px 22px; }
 }
-/* 3. 폰 */
+.tabbar, .phone-only { display: none; }
+/* 3. 폰 (600 이하): 아이폰 앱 화면과 똑같이 — 위 막대 없음, 아래 떠 있는 탭 막대(일기 · + · 메뉴), 홈 달 카드는 한 장씩 옆으로 넘김 */
+@media (max-width: 600px) {
+  .topbar { display: none; }
+  .phone-only { display: flex; }
+  .main { padding: 18px 20px 120px; }
+  .page-head { flex-wrap: nowrap; }
+  .page-head .searchbox { display: none; }
+  .tabbar { display: flex; align-items: center; justify-content: space-around; position: fixed; z-index: 45; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    width: min(272px, calc(100% - 80px)); height: 50px; padding: 0 4px; border-radius: 999px; background: rgba(255,255,255,.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid #E4E4E8; box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+  .tb-item { flex: 1; border: 0; background: none; font: inherit; cursor: pointer; height: 42px; margin: 0 1px; display: flex; align-items: center; justify-content: center; border-radius: 999px; color: var(--ink); }
+  .tb-item.on { background: #EEEEF0; }
+  .tb-plus { flex: none; width: 34px; height: 34px; margin: 0 14px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #2E9BF0; color: #fff; }
+  .nav-open .tabbar { visibility: hidden; }
+  /* 홈: 연도 + 큰 달 카드 한 장 (양옆 카드 살짝 보임), 아래 캘린더 동그란 버튼 */
+  .home-grid { justify-content: flex-start; }
+  .year-card { padding: 8px 0 0; gap: 22px; }
+  .year-card .sub { display: none; }
+  .year { font-size: 32px; }
+  .months { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -20px; padding: 6px 16.5vw 24px; max-width: none; width: auto; }
+  .months::-webkit-scrollbar { display: none; }
+  .month { flex: 0 0 67vw; scroll-snap-align: center; border-radius: 26px; box-shadow: 0 14px 30px rgba(0,0,0,.12); }
+  .cal-fab { align-self: center; width: 52px; height: 52px; border-radius: 50%; align-items: center; justify-content: center; background: #fff; color: var(--ink); box-shadow: 0 6px 20px rgba(0,0,0,.1); }
+  .cal-fab svg { width: 26px; height: 26px; }
+  /* 목록 화면 위: 앱처럼 ← · 가운데 제목 · 개수 (달 넘기기·보기 방식은 숨김) */
+  .wide-only, .page-head .head-tools { display: none !important; }
+  .page-head:has(.month-nav) { position: relative; min-height: 44px; justify-content: center; }
+  .page-head .month-nav { width: 100%; justify-content: center; gap: 6px; }
+  .page-head .month-nav > .icon-btn:first-child { position: absolute; left: -8px; top: 0; }
+  .page-head .month-nav h1 { font-size: 18px; }
+  .page-head .month-nav .sub { font-size: 16px; color: var(--muted); }
+  .cards { gap: 14px; }
+  .daycard { border-radius: 24px; box-shadow: 0 8px 22px rgba(0,0,0,.06); }
+}
 @media (max-width: 480px) {
   .year-card { padding: 4px 0 12px; }
   .otd-img { width: 120px; }
