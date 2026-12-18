@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>카드 다이어리 - 자주하는 질문</title>
-  <meta property="og:title" content="카드 다이어리 - 자주하는 질문">
+  <title>카드 다이어리 - 도움말</title>
+  <meta property="og:title" content="카드 다이어리 - 도움말">
   <meta name="theme-color" content="#ffffff">
   <meta name="color-scheme" content="light">
   <link rel="icon" type="image/png" sizes="32x32" href="/img/icon/favicon-32x32.png">
@@ -42,12 +42,23 @@
     .contact { margin-top: 36px; background: var(--card); border-radius: 20px; padding: 24px; }
     .contact strong { display: block; font-size: 16px; margin-bottom: 6px; }
     .contact p { margin: 0; color: var(--sub); font-size: 15px; }
+    /* 도움말 검색 칸 · 묶음 칸 (2026-12-19) */
+    .help-tools { position: sticky; top: 0; z-index: 5; margin: 6px -4px 18px; padding: 10px 4px 12px; background: var(--bg, #fff); display: flex; flex-direction: column; gap: 12px; }
+    .help-search { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px; border-radius: 14px; background: color-mix(in srgb, var(--sub) 10%, transparent); color: var(--sub); }
+    .help-search:focus-within { outline: 2px solid var(--accent); }
+    .help-search input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 16px; color: var(--text); outline: none; }
+    .help-cats { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .help-cats::-webkit-scrollbar { display: none; }
+    .help-cats button { flex: none; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--sub) 25%, transparent); background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--sub); cursor: pointer; }
+    .help-cats button.on { background: var(--text); border-color: var(--text); color: var(--bg, #fff); }
+    .help-empty { margin: 30px 0; text-align: center; color: var(--sub); }
+    .sec[hidden], .list[hidden], details[hidden] { display: none; }
   </style>
 </head>
 <body>
   <div class="page">
     <div class="page-top"><a class="home" href="/"><img src="/img/icon/apple-icon-180x180.png" width="26" height="26" alt=""><span data-i18n="back">Card Diary</span></a><label class="lang-pick"><svg class="globe" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M1.7 8h12.6M8 1.7c1.8 1.9 2.6 4 2.6 6.3S9.8 12.4 8 14.3C6.2 12.4 5.4 10.3 5.4 8S6.2 3.6 8 1.7Z"/></svg><select class="lang-select" aria-label="언어 선택"></select><svg class="chev" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.8 5 6.8 8 3.8"/></svg></label></div>
-    <h1 data-i18n="title">자주하는 질문</h1>
+    <h1 data-i18n="title">도움말</h1>
     <div id="faq"></div>
     <div class="contact"><strong data-i18n="contact_t">답을 찾지 못하셨나요?</strong><p data-i18n="contact_d"></p></div>
   </div>

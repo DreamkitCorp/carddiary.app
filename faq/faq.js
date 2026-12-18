@@ -62,7 +62,7 @@ window.FAQ = {
     ]}
   ]
 };
-window.FAQ_KO_UI = { _title: "카드 다이어리 - 자주하는 질문", title: "자주하는 질문", contact_t: "답을 찾지 못하셨나요?", contact_d: "앱의 설정 › 1:1 문의로 남겨 주시면 확인 후 답변 드릴게요. 답변은 같은 화면의 '내 문의 내역'에서 볼 수 있고, 앱을 다시 설치해도 그대로 남아 있어요." };
+window.FAQ_KO_UI = { _title: "카드 다이어리 - 도움말", title: "도움말", contact_t: "답을 찾지 못하셨나요?", contact_d: "앱의 설정 › 1:1 문의로 남겨 주시면 확인 후 답변 드릴게요. 답변은 같은 화면의 '내 문의 내역'에서 볼 수 있고, 앱을 다시 설치해도 그대로 남아 있어요." };
 (function () {
   var root = document.documentElement;
   var page = (root.lang || 'en').indexOf('ko') === 0 ? 'ko' : 'en';
@@ -134,23 +134,108 @@ window.FAQ_KO_UI = { _title: "카드 다이어리 - 자주하는 질문", title:
     });
     box.appendChild(wrap);
   }
+  /* '자주하는 질문' → '도움말' (레인 2026-12-19): 제목 · 검색 칸 안내 · 결과 없음 · '전체' 칸. l10n 파일의 title 보다 이게 먼저 */
+  var HELP = {
+    ko: ['도움말', '궁금한 걸 검색해 보세요', '찾는 내용이 없어요. 다른 말로 검색해 보세요.', '전체'],
+    en: ['Help', 'Search for help', 'No results. Try different words.', 'All'],
+    ar: ['المساعدة', 'ابحث عن المساعدة', 'لا توجد نتائج. جرّب كلمات أخرى.', 'الكل'],
+    bg: ['Помощ', 'Търсене в помощта', 'Няма резултати. Опитайте с други думи.', 'Всички'],
+    ca: ['Ajuda', "Cerca a l'ajuda", 'No hi ha resultats. Prova amb altres paraules.', 'Tot'],
+    cs: ['Nápověda', 'Hledat v nápovědě', 'Nic nenalezeno. Zkuste jiná slova.', 'Vše'],
+    da: ['Hjælp', 'Søg i hjælp', 'Ingen resultater. Prøv andre ord.', 'Alle'],
+    de: ['Hilfe', 'Hilfe durchsuchen', 'Keine Ergebnisse. Versuche andere Wörter.', 'Alle'],
+    el: ['Βοήθεια', 'Αναζήτηση στη βοήθεια', 'Δεν βρέθηκαν αποτελέσματα. Δοκιμάστε άλλες λέξεις.', 'Όλα'],
+    es: ['Ayuda', 'Buscar en la ayuda', 'No hay resultados. Prueba con otras palabras.', 'Todo'],
+    fa: ['راهنما', 'جستجو در راهنما', 'نتیجه‌ای پیدا نشد. واژه‌های دیگری را امتحان کنید.', 'همه'],
+    fi: ['Ohje', 'Hae ohjeista', 'Ei tuloksia. Kokeile muita sanoja.', 'Kaikki'],
+    fr: ['Aide', "Rechercher dans l'aide", 'Aucun résultat. Essayez d’autres mots.', 'Tout'],
+    he: ['עזרה', 'חיפוש בעזרה', 'לא נמצאו תוצאות. נסו מילים אחרות.', 'הכול'],
+    hi: ['सहायता', 'सहायता में खोजें', 'कोई परिणाम नहीं मिला। दूसरे शब्द आज़माएँ।', 'सभी'],
+    hr: ['Pomoć', 'Pretraži pomoć', 'Nema rezultata. Pokušajte drugim riječima.', 'Sve'],
+    hu: ['Súgó', 'Keresés a súgóban', 'Nincs találat. Próbálj más szavakat.', 'Mind'],
+    id: ['Bantuan', 'Cari bantuan', 'Tidak ada hasil. Coba kata lain.', 'Semua'],
+    it: ['Aiuto', "Cerca nell'aiuto", 'Nessun risultato. Prova con altre parole.', 'Tutto'],
+    ja: ['ヘルプ', 'ヘルプを検索', '見つかりませんでした。別の言葉で検索してください。', 'すべて'],
+    ms: ['Bantuan', 'Cari bantuan', 'Tiada hasil. Cuba perkataan lain.', 'Semua'],
+    nl: ['Help', 'Zoeken in help', 'Geen resultaten. Probeer andere woorden.', 'Alles'],
+    'nn-NO': ['Hjelp', 'Søk i hjelp', 'Ingen resultat. Prøv andre ord.', 'Alle'],
+    pl: ['Pomoc', 'Szukaj w pomocy', 'Brak wyników. Spróbuj innych słów.', 'Wszystko'],
+    'pt-BR': ['Ajuda', 'Pesquisar na ajuda', 'Nenhum resultado. Tente outras palavras.', 'Tudo'],
+    ro: ['Ajutor', 'Caută în ajutor', 'Niciun rezultat. Încearcă alte cuvinte.', 'Toate'],
+    ru: ['Помощь', 'Поиск по справке', 'Ничего не найдено. Попробуйте другие слова.', 'Все'],
+    sk: ['Pomocník', 'Hľadať v pomocníkovi', 'Nič sa nenašlo. Skúste iné slová.', 'Všetko'],
+    sv: ['Hjälp', 'Sök i hjälpen', 'Inga resultat. Prova andra ord.', 'Alla'],
+    th: ['ความช่วยเหลือ', 'ค้นหาความช่วยเหลือ', 'ไม่พบผลลัพธ์ ลองใช้คำอื่น', 'ทั้งหมด'],
+    tr: ['Yardım', 'Yardımda ara', 'Sonuç bulunamadı. Başka kelimeler deneyin.', 'Tümü'],
+    uk: ['Довідка', 'Пошук у довідці', 'Нічого не знайдено. Спробуйте інші слова.', 'Усі'],
+    vi: ['Trợ giúp', 'Tìm trong trợ giúp', 'Không có kết quả. Hãy thử từ khác.', 'Tất cả'],
+    'zh-Hans': ['帮助', '搜索帮助', '没有找到结果，请换个说法试试。', '全部'],
+    'zh-Hant': ['說明', '搜尋說明', '找不到結果，請換個說法試試。', '全部']
+  };
+  /* 검색: 질문·답 글에서 찾는다 (띄어쓰기·대소문자 무시, 여러 낱말이면 모두 들어간 것만) */
+  function norm(t) { return String(t || '').toLowerCase().replace(/\s+/g, ''); }
+  function setupSearch(box, words) {
+    var wrap = document.querySelector('.help-tools');
+    if (!wrap) {
+      wrap = document.createElement('div'); wrap.className = 'help-tools';
+      wrap.innerHTML = '<label class="help-search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input type="search" autocomplete="off"></label><nav class="help-cats"></nav>';
+      box.parentNode.insertBefore(wrap, box);
+    }
+    var input = wrap.querySelector('input');
+    input.placeholder = words[1]; input.setAttribute('aria-label', words[1]);
+    var cats = wrap.querySelector('.help-cats');
+    cats.setAttribute('aria-label', words[0]);
+    cats.innerHTML = '';
+    var secs = [].slice.call(box.querySelectorAll('.sec'));
+    var all = document.createElement('button'); all.type = 'button'; all.textContent = words[3]; all.className = 'on'; cats.appendChild(all);
+    secs.forEach(function (h) { var b = document.createElement('button'); b.type = 'button'; b.textContent = h.textContent; b.dataset.sec = h.id; cats.appendChild(b); });
+    var empty = document.querySelector('.help-empty');
+    if (!empty) { empty = document.createElement('p'); empty.className = 'help-empty'; box.parentNode.insertBefore(empty, box.nextSibling); }
+    empty.textContent = words[2]; empty.hidden = true;
+    var curSec = '';
+    function apply() {
+      var terms = input.value.trim().split(/\s+/).map(norm).filter(Boolean);
+      var shown = 0;
+      secs.forEach(function (h) {
+        var list = h.nextElementSibling, n = 0;
+        var inSec = !curSec || curSec === h.id;
+        [].forEach.call(list.children, function (d) {
+          var ok = inSec && terms.every(function (t) { return d.dataset.text.indexOf(t) >= 0; });
+          d.hidden = !ok; if (ok) n++;
+          if (terms.length) d.open = ok && shown + n <= 3; /* 찾은 것 앞의 3개는 답을 펼쳐 둔다 */
+        });
+        h.hidden = list.hidden = !n; shown += n;
+      });
+      empty.hidden = shown > 0;
+    }
+    input.oninput = apply;
+    cats.onclick = function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      [].forEach.call(cats.children, function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+      curSec = b.dataset.sec || ''; apply();
+    };
+    var q = new URLSearchParams(location.search).get('q');
+    if (q) { input.value = q; apply(); }
+  }
   function setText(sel, v) { var el = document.querySelector(sel); if (el && v != null) el.textContent = v; }
   function render(data, code) {
     root.lang = code;
     root.dir = RTL[code] ? 'rtl' : 'ltr';
     var ui = data.ui;
-    if (ui._title) document.title = ui._title;
-    setText('h1', ui.title);
+    var words = HELP[code] || HELP.en;
+    document.title = (ui._title ? ui._title.split(' - ')[0] : 'Card Diary') + ' - ' + words[0];
+    setText('h1', words[0]);
     setText('.contact strong', ui.contact_t);
     setText('.contact p', ui.contact_d);
     var box = document.getElementById('faq');
     if (!box) return;
     box.innerHTML = '';
-    data.faq.forEach(function (group) {
-      var h = document.createElement('h2'); h.className = 'sec'; h.textContent = group.t; box.appendChild(h);
+    data.faq.forEach(function (group, gi) {
+      var h = document.createElement('h2'); h.className = 'sec'; h.id = 'sec-' + (gi + 1); h.textContent = group.t; box.appendChild(h);
       var list = document.createElement('div'); list.className = 'list';
       group.q.forEach(function (row) {
         var d = document.createElement('details');
+        d.dataset.text = norm(row[0] + ' ' + row[1] + ' ' + group.t);
         var s = document.createElement('summary');
         var q = document.createElement('span'); q.className = 'q'; q.textContent = row[0];
         s.appendChild(q); d.appendChild(s);
@@ -161,6 +246,7 @@ window.FAQ_KO_UI = { _title: "카드 다이어리 - 자주하는 질문", title:
       });
       box.appendChild(list);
     });
+    setupSearch(box, words);
   }
   /* 한국어는 이 파일, 그 밖은 /faq/l10n/<언어>.js 를 불러온다 (없으면 English) */
   function load(code, done) {
