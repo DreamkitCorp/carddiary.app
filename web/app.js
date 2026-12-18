@@ -27,6 +27,8 @@ const I = {
   media: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M5 17l5-5 4 4 2-2 3 3"/></svg>',
   place: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg>',
   trash: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>',
+  stats: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="9" width="4.2" height="11" rx="2.1"/><rect x="9.9" y="4" width="4.2" height="16" rx="2.1"/><rect x="16.3" y="7" width="4.2" height="13" rx="2.1"/></svg>',
+  diary: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="currentColor"/><path d="M8 10h8M8 14h5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>',
   search: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>',
   chevD: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
   chevL: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -206,6 +208,11 @@ function shell(active, main, { wide = false } = {}) {
     ${sidebar(active)}
     <div class="scrim" data-act="menu"></div>
     <main class="main ${wide ? 'wide' : ''}" id="main" tabindex="-1">${main}</main>
+    <nav class="tabbar" aria-label="아래 메뉴">
+      <a href="#/home" class="tb-item ${active === 'home' ? 'on' : ''}" aria-label="일기">${I.diary}</a>
+      <a href="#/write" class="tb-plus" aria-label="새 일기 쓰기">${I.plus}</a>
+      <button type="button" class="tb-item" data-act="menu" aria-label="메뉴 열기">${I.stats}</button>
+    </nav>
   </div>`;
 }
 
@@ -292,7 +299,8 @@ function viewHome(params) {
     const days = new Set(list.map((d) => parts(d).d)).size;
     const total = new Date(year, m, 0).getDate();
     const label = `${year}년 ${m}월, 일기 쓴 날 ${days}일`;
-    return `<a href="#/list/${year}-${m}" class="month ${img ? 'has-img' : ''}" aria-label="${label}" style="--mc:${color}">
+    const isNow = year === new Date().getFullYear() && m === new Date().getMonth() + 1;
+    return `<a href="#/list/${year}-${m}" class="month ${img ? 'has-img' : ''} ${isNow ? 'now' : ''}" aria-label="${label}" style="--mc:${color}">
       ${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ''}
       <span class="m-name" aria-hidden="true"><b>${m}</b>월</span>
       <span class="m-prog" aria-hidden="true"><span class="m-bar"><i style="width:${Math.round((days / total) * 100)}%"></i></span><span class="m-days"><b>${days}</b> / ${total}</span></span></a>`;
@@ -313,6 +321,7 @@ function viewHome(params) {
     <header class="page-head">
       <div class="today">${weatherTodayIcon()}<div><b>${p0.y}년 ${p0.m}월 ${p0.d}일</b><span>${WD_LONG[p0.w]}</span></div></div>
       ${searchBox()}
+      <a href="#/search" class="icon-btn phone-only" aria-label="일기 검색">${I.search}</a>
     </header>
     ${otdCard}
     <div class="home-grid">
@@ -326,6 +335,7 @@ function viewHome(params) {
           <span class="sub">${esc(journalName(state.journal))} · 일기 ${all.length}개</span>
         </div>
         <div class="months">${cards}</div>
+        <a href="#/cal" class="cal-fab phone-only" aria-label="캘린더">${I.cal}</a>
       </section>
     </div>`);
 }
@@ -373,9 +383,9 @@ function viewList(arg, params) {
     <header class="page-head">
       <div class="month-nav">
         <a href="#/home?y=${y}" class="icon-btn" aria-label="홈으로">${I.back}</a>
-        <a href="#/list/${py}-${pm}${asRows ? '?v=row' : ''}" class="icon-btn" aria-label="이전 달">${I.chevL}</a>
+        <a href="#/list/${py}-${pm}${asRows ? '?v=row' : ''}" class="icon-btn wide-only" aria-label="이전 달">${I.chevL}</a>
         <h1>${y}년 ${m}월</h1>
-        <a href="#/list/${ny}-${nm}${asRows ? '?v=row' : ''}" class="icon-btn" aria-label="다음 달">${I.chevR}</a>
+        <a href="#/list/${ny}-${nm}${asRows ? '?v=row' : ''}" class="icon-btn wide-only" aria-label="다음 달">${I.chevR}</a>
         <span class="sub">일기 ${list.length}개</span>
       </div>
       <div class="head-tools">${viewToggle(asRows ? 'row' : 'card', y, m)}
@@ -774,10 +784,19 @@ function route() {
 function render({ keepScroll = false } = {}) {
   if (!state.data) return;
   const y = window.scrollY;
+  const prevStrip = keepScroll ? document.querySelector('.months')?.scrollLeft : undefined;
   $('#app').innerHTML = route();
   const h = state.editor ? (state.editor.id ? '일기 고치기' : '새 일기') : (document.querySelector('.main h1')?.textContent || '').trim();
   document.title = `${h || '홈'} · 카드 다이어리 웹`;
   if (keepScroll) window.scrollTo(0, y);
+  // 폰 화면 홈: 앱처럼 달 카드를 옆으로 넘기고, 처음엔 이번 달(없으면 마지막 달)이 가운데
+  const strip = document.querySelector('.months');
+  if (strip && prevStrip) strip.scrollLeft = prevStrip;
+  else if (strip && matchMedia('(max-width: 600px)').matches) {
+    const cur = strip.querySelector('.month.now') || strip.lastElementChild;
+    const a = cur.getBoundingClientRect(), b = strip.getBoundingClientRect();
+    strip.scrollLeft += a.left - b.left - (b.width - a.width) / 2;
+  }
 }
 
 // ---------- 동기화 ----------
