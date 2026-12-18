@@ -507,3 +507,38 @@ body.no-scroll { overflow: hidden; }
   .vw-prev, .vw-next { display: none; } /* 폰은 옆으로 밀어서 넘김 */
   .vw-diary { text-align: left; }
 }
+
+/* 왼쪽 메뉴 정리 (레인 2026-12-19): 앱 아이콘, 밝은 새 일기 버튼, 아이폰 '마이' 탭 위쪽 모양, 아래 PRO · iCloud · 도움말 · 로그아웃 */
+.side { background: #F7F7F9; gap: 16px; }
+.app-icon { width: 32px; height: 32px; border-radius: 8px; flex: none; }
+.brand.sm .app-icon { width: 28px; height: 28px; }
+.btn-new { background: #fff; color: var(--ink); border: 1px solid #E6E6EA; box-shadow: 0 2px 8px rgba(0,0,0,.04); }
+.btn-new:hover { background: #FBFBFC; }
+.btn-new .plus { background: #2E9BF0; color: #fff; }
+.my-top { display: flex; flex-direction: column; gap: 10px; }
+.my-avatar { align-self: center; margin-bottom: -46px; z-index: 1; width: 72px; height: 72px; border-radius: 22px; padding: 4px; background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+.my-avatar img, .my-avatar .avatar-empty { width: 100%; height: 100%; border-radius: 18px; object-fit: cover; display: block; background: var(--soft); }
+.my-card, .my-stats { background: #fff; border-radius: 20px; box-shadow: 0 2px 12px rgba(0,0,0,.04); }
+.my-card { padding: 54px 14px 16px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.my-name { position: relative; display: inline-flex; align-items: center; gap: 4px; max-width: 100%; }
+.my-name b { font-size: 16px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.my-name svg { flex: none; width: 16px; height: 16px; color: var(--muted); }
+.my-name.pick { cursor: pointer; }
+.my-name select { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.my-name.pick:focus-within { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+.my-bio { margin: 0; font-size: 13px; color: var(--mid); line-height: 1.5; }
+.my-stats { display: grid; grid-template-columns: repeat(3, 1fr); padding: 14px 4px; }
+.my-stats > * { display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; color: inherit; border-radius: 12px; }
+.my-stats > * + *::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 1px; background: #ECECEF; }
+.my-stats strong { font-size: 19px; font-weight: 800; }
+.my-stats span { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.my-stats a:hover strong { text-decoration: underline; }
+.side .nav-item:hover { background: #EFEFF2; }
+.side .nav-item.on { background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.05); }
+.nav-sub { border-top: 1px solid #E6E6EA; padding-top: 10px; }
+.side-foot { margin-top: auto; border-top: 1px solid #E6E6EA; padding-top: 10px; }
+.side-foot .nav-item { width: 100%; border: 0; background: none; font: inherit; font-size: 15px; color: var(--sub); cursor: pointer; text-align: left; }
+.side-foot .chip-pro, .side-foot .chip-free { margin-left: auto; }
+.sync-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.sync-txt small { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side-foot .nav-item:has(.sync-txt) { height: 52px; }
