@@ -72,6 +72,13 @@
       .help-page .list summary .q { font-size: 17px; }
       .help-page .list .a { padding: 0 8px 26px; font-size: 16px; max-width: 720px; }
     }
+    .help-cats button { display: inline-flex; align-items: center; gap: 6px; }
+    .help-cats .ci { display: none; flex: none; }
+    @media (min-width: 1024px) {
+      .help-page .help-cats button { gap: 10px; }
+      .help-page .help-cats .ci { display: block; opacity: .8; }
+      .help-page .help-cats button.on .ci { opacity: 1; }
+    }
   </style>
 </head>
 <body>
