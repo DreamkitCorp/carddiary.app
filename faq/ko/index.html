@@ -53,10 +53,29 @@
     .help-cats button.on { background: var(--text); border-color: var(--text); color: var(--bg, #fff); }
     .help-empty { margin: 30px 0; text-align: center; color: var(--sub); }
     .sec[hidden], .list[hidden], details[hidden] { display: none; }
+    /* PC: 넓은 화면은 왼쪽에 검색·묶음 목록(따라 내려옴), 오른쪽에 질문 (레인 2026-12-19) */
+    @media (min-width: 1024px) {
+      .page.help-page { max-width: 1200px; padding-left: 40px; padding-right: 40px; display: grid; grid-template-columns: 272px minmax(0, 1fr); column-gap: 64px; align-items: start; }
+      .help-page > .page-top, .help-page > h1 { grid-column: 1 / -1; }
+      .help-page > h1 { font-size: 40px; margin-bottom: 28px; }
+      .help-page > .help-tools { grid-column: 1; grid-row: 3 / span 3; position: sticky; top: 24px; margin: 0; padding: 0; background: none; gap: 18px; }
+      .help-page > #faq, .help-page > .help-empty, .help-page > .contact { grid-column: 2; }
+      .help-page > .help-empty { grid-row: 4; }
+      .help-page > .contact { grid-row: 5; }
+      .help-page .help-cats { flex-direction: column; overflow: visible; gap: 2px; }
+      .help-page .help-cats button { height: auto; min-height: 42px; padding: 9px 14px; border: 0; border-radius: 12px; text-align: start; font-size: 15px; line-height: 1.35; white-space: normal; }
+      .help-page .help-cats button:hover { background: color-mix(in srgb, var(--sub) 10%, transparent); color: var(--text); }
+      .help-page .help-cats button.on { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+      .help-page .sec { font-size: 20px; color: var(--text); margin: 48px 0 10px; }
+      .help-page .sec:first-child { margin-top: 0; }
+      .help-page .list summary { padding: 22px 8px; }
+      .help-page .list summary .q { font-size: 17px; }
+      .help-page .list .a { padding: 0 8px 26px; font-size: 16px; max-width: 720px; }
+    }
   </style>
 </head>
 <body>
-  <div class="page">
+  <div class="page help-page">
     <div class="page-top"><a class="home" href="/"><img src="/img/icon/apple-icon-180x180.png" width="26" height="26" alt=""><span data-i18n="back">Card Diary</span></a><label class="lang-pick"><svg class="globe" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M1.7 8h12.6M8 1.7c1.8 1.9 2.6 4 2.6 6.3S9.8 12.4 8 14.3C6.2 12.4 5.4 10.3 5.4 8S6.2 3.6 8 1.7Z"/></svg><select class="lang-select" aria-label="언어 선택"></select><svg class="chev" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.8 5 6.8 8 3.8"/></svg></label></div>
     <h1 data-i18n="title">도움말</h1>
     <div id="faq"></div>
