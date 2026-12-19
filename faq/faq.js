@@ -175,6 +175,19 @@ window.FAQ_KO_UI = { _title: "카드 다이어리 - 도움말", title: "도움�
     'zh-Hans': ['帮助', '搜索帮助', '没有找到结果，请换个说法试试。', '全部'],
     'zh-Hant': ['說明', '搜尋說明', '找不到結果，請換個說法試試。', '全部']
   };
+  /* 묶음 칸 아이콘 (레인 2026-12-19). 묶음 순서는 모든 언어가 같다: 기기 · 일기 탭 · 일기 쓰기 · MY 탭 · 꾸미기 · iCloud · 백업 · 잠금 · PRO */
+  var CAT_ICONS = {
+    all: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+    0: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
+    1: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    2: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
+    3: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1-3.8 4-5.8 7.5-5.8s6.5 2 7.5 5.8"/>',
+    4: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 2-.8 2-1.8 0-1.3-1.2-1.6-1.2-2.8 0-1 .8-1.7 1.8-1.7h2.2a3.7 3.7 0 0 0 3.7-3.7C20.5 6.6 16.7 3.5 12 3.5z"/><circle cx="7.8" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="7.8" r="1"/>',
+    5: '<path d="M7 18.5a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.5 1.3A3.9 3.9 0 0 1 17.5 18.5z"/>',
+    6: '<rect x="3.5" y="4.5" width="17" height="4.5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>',
+    7: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+    8: '<path d="M4 8l4 3.5L12 5l4 6.5L20 8l-1.6 10.5H5.6z"/>'
+  };
   /* 검색: 질문·답 글에서 찾는다 (띄어쓰기·대소문자 무시, 여러 낱말이면 모두 들어간 것만) */
   function norm(t) { return String(t || '').toLowerCase().replace(/\s+/g, ''); }
   function setupSearch(box, words) {
@@ -190,8 +203,13 @@ window.FAQ_KO_UI = { _title: "카드 다이어리 - 도움말", title: "도움�
     cats.setAttribute('aria-label', words[0]);
     cats.innerHTML = '';
     var secs = [].slice.call(box.querySelectorAll('.sec'));
-    var all = document.createElement('button'); all.type = 'button'; all.textContent = words[3]; all.className = 'on'; cats.appendChild(all);
-    secs.forEach(function (h) { var b = document.createElement('button'); b.type = 'button'; b.textContent = h.textContent; b.dataset.sec = h.id; cats.appendChild(b); });
+    function catBtn(icon, label) {
+      var b = document.createElement('button'); b.type = 'button';
+      b.innerHTML = '<svg class="ci" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (icon || '') + '</svg><span></span>';
+      b.lastChild.textContent = label; cats.appendChild(b); return b;
+    }
+    var all = catBtn(CAT_ICONS.all, words[3]); all.className = 'on';
+    secs.forEach(function (h, i) { catBtn(CAT_ICONS[i], h.textContent).dataset.sec = h.id; });
     var empty = document.querySelector('.help-empty');
     if (!empty) { empty = document.createElement('p'); empty.className = 'help-empty'; box.parentNode.insertBefore(empty, box.nextSibling); }
     empty.textContent = words[2]; empty.hidden = true;
