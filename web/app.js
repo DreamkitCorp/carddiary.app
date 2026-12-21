@@ -2,7 +2,7 @@
 // 디자인: 피그마 '카드 다이어리 - 개선 시안 모음' › [웹] 카드 다이어리 웹 버전 시안 (2026-12-17)
 // 주소(#/…)마다 화면 하나: home · list/연-월 · cal/연-월 · fav · media · places · trash · search?q= · d/일기id · write · edit/일기id
 import { CONFIG } from './config.js';
-import { createStore, toJpeg } from './store.js';
+import { createStore, toJpeg, monthCardId } from './store.js';
 
 // ---------- 작은 도우미 ----------
 const $ = (sel, el = document) => el.querySelector(sel);
@@ -194,7 +194,7 @@ function openViewer(start) {
 const MONTH_COLORS = ['65DCFF', '65BCFF', '658EFF', '6D65FF', 'A065FF', 'FF65CE', 'FF659E', 'FF6565', 'FF8965', 'FFB565', 'FFDF00', 'B8E986',
   '86E99E', '86E9D0', '86DDE9', 'D3D2D3', '999999', '373737'];
 function openMonthSheet(year, month) {
-  const mc = (state.data?.months || []).find((x) => x.id === `${year}-${month}`);
+  const mc = (state.data?.months || []).find((x) => x.id === monthCardId(year, month, state.journal)); // 지금 보는 일기장의 달 카드
   const cur = mc?.coverURL ? '' : (cssHex(mc?.coverColor) || CONFIG.monthDefaultColor).slice(1).toUpperCase();
   const dlg = document.createElement('dialog');
   dlg.className = 'sheet';
@@ -214,7 +214,7 @@ function openMonthSheet(year, month) {
   const save = async (opts) => {
     busy(opts.blob ? '사진을 올리는 중…' : '색을 바꾸는 중…');
     try {
-      const data = await store.saveMonth(year, month, opts);
+      const data = await store.saveMonth(year, month, opts, state.journal);
       if (data) state.data = { ...state.data, ...data };
       dlg.close(); render({ keepScroll: true });
       toast(opts.blob ? `${month}월 카드에 사진을 넣었어요` : `${month}월 카드 색을 바꿨어요`);
@@ -405,7 +405,7 @@ function viewHome(params) {
   const cards = Array.from({ length: 12 }, (_, i) => {
     const m = i + 1;
     const list = byMonth.get(m) || [];
-    const mc = monthCovers.get(`${year}-${m}`);
+    const mc = monthCovers.get(monthCardId(year, m, state.journal)); // 달 카드는 일기장마다 따로 (2026-12-21)
     const img = mc?.coverURL || '';
     const color = (!img && cssHex(mc?.coverColor)) || CONFIG.monthDefaultColor;
     const days = new Set(list.map((d) => parts(d).d)).size;

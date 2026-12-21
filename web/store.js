@@ -1,7 +1,8 @@
 // 데이터 층: 사용자의 iCloud(CloudKit 개인 저장소)를 직접 읽고 쓴다. 우리 서버는 거치지 않는다 (사진 중계만 예외).
 // 앱(iOS)의 구조를 그대로 따른다 — App-CardDiary CardDiary/Realm/SyncHelper.swift, CloudKitEngine.swift, DiaryCream.swift 참고.
 //   DiaryCreamsZone : DiaryCream (일기)
-//   MonthCreamsZone : MonthCream (달 카드 표지), JournalCream (일기장), MineStruct (내 프로필 = 기본 일기장 이름·사진)
+//   MonthCreamsZone : MonthCream (기본 일기장 달 카드 표지, 이름 "연-월"), JournalMonthCream (다른 일기장 달 카드 표지,
+//     이름 "<일기장 번호>_연-월", 2026-12-21 앱 12.1.3~), JournalCream (일기장), MineStruct (내 프로필 = 기본 일기장 이름·사진)
 //   DiaryCream 칸: content(JSON {title, content}), contentData(아이폰 꾸민 글자), createDate, timeZone, modifyDate,
 //     emoji, isFavorite, weather(JSON), location(JSON, 첫 장소), extraLocations(JSON 배열), tags("a,b"), coverIndex,
 //     isDeleted(휴지통), journalId(빈칸 = 기본 일기장), assetFlags(JSON {flags:{photoN: 2001년 기준 초}}),
@@ -19,7 +20,14 @@ const DIARY_KEYS = [
   'isFavorite', 'emoji', 'coverIndex', 'tags', 'journalId', 'assetFlags',
   ...SLOTS.flatMap((i) => [`photo${i}`, `photo${i}_CreamAsset`]),
 ];
-const MONTH_KEYS = ['isDeleted', 'coverColor', 'coverImg', 'name', 'memo', 'sortOrder', 'showInAll', 'content', 'avatar'];
+const MONTH_KEYS = ['isDeleted', 'coverColor', 'coverImg', 'name', 'memo', 'sortOrder', 'showInAll', 'content', 'avatar', 'journalId'];
+
+// 달 카드는 일기장마다 따로 (2026-12-21, 앱 MonthCenter.cardId 와 같은 규칙).
+// 기본 일기장 = "2026-12" (MonthCream, 예전 그대로), 다른 일기장 = "<일기장 번호>_2026-12" (JournalMonthCream).
+export function monthCardId(year, month, journalId = '') {
+  return journalId ? `${journalId}_${year}-${month}` : `${year}-${month}`;
+}
+const MONTH_TYPES = ['MonthCream', 'JournalMonthCream'];
 
 function parseJSON(s, fallback) {
   if (!s || typeof s !== 'string') return fallback;
@@ -80,7 +88,10 @@ export function diaryFromRecord(rec) {
 function monthFromRecord(rec) {
   const f = rec.fields || {};
   const val = (k) => (f[k] ? f[k].value : undefined);
-  return { id: rec.recordName, isDeleted: !!num(val('isDeleted')), coverColor: val('coverColor') || '', coverURL: assetURL(val('coverImg')) };
+  // 일기장 칸이 없으면 기록 이름 앞부분에서 꺼낸다. 기본 일기장 기록(MonthCream)은 늘 기본 일기장
+  const name = rec.recordName || '';
+  const journalId = rec.recordType === 'JournalMonthCream' ? (val('journalId') || (name.includes('_') ? name.slice(0, name.lastIndexOf('_')) : '')) : '';
+  return { id: name, journalId, isDeleted: !!num(val('isDeleted')), coverColor: val('coverColor') || '', coverURL: assetURL(val('coverImg')) };
 }
 function journalFromRecord(rec) {
   const f = rec.fields || {};
@@ -101,7 +112,7 @@ function mineFromRecord(rec) {
 function toData(c) {
   const all = c.diary.recs.filter((r) => r.recordType === 'DiaryCream').map(diaryFromRecord);
   const monthRecs = c.month?.recs || [];
-  const months = monthRecs.filter((r) => r.recordType === 'MonthCream').map(monthFromRecord).filter((m) => !m.isDeleted);
+  const months = monthRecs.filter((r) => MONTH_TYPES.includes(r.recordType)).map(monthFromRecord).filter((m) => !m.isDeleted);
   const journals = monthRecs.filter((r) => r.recordType === 'JournalCream').map(journalFromRecord).filter((j) => !j.isDeleted)
     .sort((a, b) => a.sortOrder - b.sortOrder);
   const mineRec = monthRecs.find((r) => r.recordType === 'MineStruct');
@@ -398,11 +409,13 @@ class CloudKitStore {
     return diaryFromRecord(saved);
   }
 
-  // 달 카드 꾸미기 — 아이폰 앱 MonthCenter.updateOrCreateMonthCard_Color / _Img 와 같은 모양으로 MonthCream 기록을 적는다.
-  // 색을 고르면 사진은 지우고, 사진을 넣으면 색은 빈칸 (앱과 같음). 기록 이름 = "연-월" (예: 2026-12).
+  // 달 카드 꾸미기 — 아이폰 앱 MonthCenter.updateOrCreateMonthCard_Color / _Img 와 같은 모양으로 달 카드 기록을 적는다.
+  // 색을 고르면 사진은 지우고, 사진을 넣으면 색은 빈칸 (앱과 같음).
+  // 일기장마다 따로 (2026-12-21): 기본 일기장 = MonthCream "연-월", 다른 일기장 = JournalMonthCream "<일기장 번호>_연-월".
   // { color: '65DCFF' } 또는 { blob: JPEG }
-  async saveMonth(year, month, { color, blob }) {
-    const id = `${year}-${month}`;
+  async saveMonth(year, month, { color, blob }, journalId = '') {
+    const id = monthCardId(year, month, journalId);
+    const recordType = journalId ? 'JournalMonthCream' : 'MonthCream';
     const zoneID = { zoneName: CONFIG.monthZone };
     let prev = null;
     try {
@@ -418,16 +431,18 @@ class CloudKitStore {
       f.isDeleted = { value: 0 };
       f.date = { value: new Date(year, month - 1, 15).getTime(), type: 'TIMESTAMP' };
       f.timeZone = { value: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Seoul' };
+      // 기본 일기장 기록(MonthCream)엔 이 칸이 없다 (운영 iCloud 에 없는 칸을 보내면 저장이 실패한다)
+      if (journalId) f.journalId = { value: journalId };
     }
     if (blob) {
       f.coverImg = { value: new Blob([blob]) }; // 타입 없는 Blob → 사전 확인(CORS preflight) 피함
-      f.coverImg_CreamAsset = { value: id }; // 앱 CreamAsset(monthId:) 파일 이름 = 달 id
+      f.coverImg_CreamAsset = { value: id }; // 앱 CreamAsset(monthId:) 파일 이름 = 달 카드 번호
       f.coverColor = { value: '' };
     } else {
       f.coverColor = { value: color };
       if (prev?.fields?.coverImg) { f.coverImg = { value: null }; f.coverImg_CreamAsset = { value: null }; }
     }
-    const rec = { recordType: 'MonthCream', recordName: id, fields: f };
+    const rec = { recordType, recordName: id, fields: f };
     if (prev) rec.recordChangeTag = prev.recordChangeTag;
     const res = await this.db.saveRecords([rec], { zoneID });
     if (res.hasErrors) throw res.errors[0];
@@ -559,6 +574,8 @@ class DemoStore {
         { id: `${now.getFullYear()}-2`, coverColor: '#A065FF', coverURL: null },
         { id: `${now.getFullYear()}-3`, coverColor: '', coverURL: demoPhoto(3) },
         { id: `${now.getFullYear()}-5`, coverColor: '86E99E', coverURL: null },
+        // 다른 일기장 달 카드는 따로 (여행 일기 1월은 주황)
+        { id: `demo-j1_${now.getFullYear()}-1`, journalId: 'demo-j1', coverColor: 'FFB565', coverURL: null },
       ],
       journals: [{ id: 'demo-j1', name: '여행 일기', memo: '', sortOrder: 0, showInAll: true, coverURL: null }],
       mine: { name: '하루 한 장', bio: '오늘의 마음을 카드 한 장에 담아요', avatarURL: '' },
@@ -568,9 +585,9 @@ class DemoStore {
   async proStatus() { return new URLSearchParams(location.search).has('pro') ? { isPro: true, plan: 'lifetime', expiresAt: null } : null; }
   async hasRichText() { return false; }
   find(id) { return this.data.diaries.find((d) => d.id === id); }
-  async saveMonth(year, month, { color, blob }) {
-    const id = `${year}-${month}`;
-    const m = { id, isDeleted: false, coverColor: blob ? '' : color, coverURL: blob ? URL.createObjectURL(blob) : null };
+  async saveMonth(year, month, { color, blob }, journalId = '') {
+    const id = monthCardId(year, month, journalId);
+    const m = { id, journalId, isDeleted: false, coverColor: blob ? '' : color, coverURL: blob ? URL.createObjectURL(blob) : null };
     this.data.months = [...this.data.months.filter((x) => x.id !== id), m];
     return this.sync();
   }
