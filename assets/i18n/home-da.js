@@ -5,7 +5,7 @@
 "feat_title": "Let at skrive, lavet til at holde",
 "feat_lead": "Pynt med billeder og skrifttyper, og gem alt sikkert i iCloud.",
 "f1_t": "Billeder og skrifttyper",
-"f1_d": "Tilføj billeder og videoer, og giv kortet stil med mange skrifttyper.",
+"f1_d": "Tilføj billeder og videoer, og giv kortet stil med mange skrifttyper. Med PRO også levende Live Photos.",
 "f2_t": "Humør og tags",
 "f2_d": "Gem humør, tags og steder, og se tilbage med statistik og billedgalleri.",
 "f3_t": "Lås",

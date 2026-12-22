@@ -5,7 +5,7 @@
 "feat_title": "Makkelijk te schrijven, gemaakt om te blijven",
 "feat_lead": "Versier met foto’s en lettertypes en bewaar alles veilig in iCloud.",
 "f1_t": "Foto’s en lettertypes",
-"f1_d": "Voeg foto’s en video’s toe en geef je kaart stijl met veel lettertypes.",
+"f1_d": "Voeg foto’s en video’s toe en geef je kaart stijl met veel lettertypes. Met PRO ook bewegende Live Photos.",
 "f2_t": "Stemming en tags",
 "f2_d": "Bewaar stemming, tags en plekken en kijk terug met statistieken en een fotogalerij.",
 "f3_t": "Vergrendeling",
