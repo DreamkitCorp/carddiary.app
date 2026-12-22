@@ -5,7 +5,7 @@
 "feat_title": "Ușor de scris, făcut să dureze",
 "feat_lead": "Decorează cu poze și fonturi și păstrează totul în siguranță în iCloud.",
 "f1_t": "Poze și fonturi",
-"f1_d": "Adaugă poze și videoclipuri și personalizează cardul cu multe fonturi.",
+"f1_d": "Adaugă poze și videoclipuri și personalizează cardul cu multe fonturi. Cu PRO, și Live Photos în mișcare.",
 "f2_t": "Stare și etichete",
 "f2_d": "Salvează starea, etichetele și locurile, apoi revezi-le cu statistici și galerie.",
 "f3_t": "Blocare",

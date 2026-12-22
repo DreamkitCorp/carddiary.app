@@ -5,7 +5,7 @@
 "feat_title": "Mudah ditulis, awet disimpan",
 "feat_lead": "Hias dengan foto dan font, simpan aman di iCloud.",
 "f1_t": "Foto & font",
-"f1_d": "Tambahkan foto dan video, lalu hias kartumu dengan banyak font.",
+"f1_d": "Tambahkan foto dan video, lalu hias kartumu dengan banyak font. Dengan PRO, Live Photos yang bergerak juga bisa.",
 "f2_t": "Suasana hati & tag",
 "f2_d": "Simpan suasana hati, tag, dan tempat, lalu kenang lewat statistik dan galeri foto.",
 "f3_t": "Kunci",

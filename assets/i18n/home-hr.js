@@ -5,7 +5,7 @@
 "feat_title": "Lako se piše, ostaje zauvijek",
 "feat_lead": "Ukrasi fotografijama i fontovima, čuvaj sigurno u iCloudu.",
 "f1_t": "Fotografije i fontovi",
-"f1_d": "Dodaj fotografije i videozapise i uredi karticu brojnim fontovima.",
+"f1_d": "Dodaj fotografije i videozapise i uredi karticu brojnim fontovima. Uz PRO i pokretne Live Photos.",
 "f2_t": "Raspoloženje i oznake",
 "f2_d": "Spremi raspoloženje, oznake i mjesta te se prisjeti uz statistiku i galeriju.",
 "f3_t": "Zaključavanje",

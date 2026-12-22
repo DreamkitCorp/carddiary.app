@@ -5,7 +5,7 @@
 "feat_title": "Fácil de escribir, hecho para durar",
 "feat_lead": "Decóralo con fotos y fuentes, y guárdalo seguro con iCloud.",
 "f1_t": "Fotos y fuentes",
-"f1_d": "Añade fotos y vídeos y personaliza tu tarjeta con muchas fuentes.",
+"f1_d": "Añade fotos y vídeos y personaliza tu tarjeta con muchas fuentes. Con PRO, también Live Photos en movimiento.",
 "f2_t": "Ánimo y etiquetas",
 "f2_d": "Guarda tu ánimo, etiquetas y lugares, y repásalos con estadísticas y una galería.",
 "f3_t": "Bloqueo",

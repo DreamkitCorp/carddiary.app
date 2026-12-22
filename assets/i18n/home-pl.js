@@ -5,7 +5,7 @@
 "feat_title": "Łatwo pisać, zostaje na długo",
 "feat_lead": "Ozdabiaj zdjęciami i czcionkami, przechowuj bezpiecznie w iCloud.",
 "f1_t": "Zdjęcia i czcionki",
-"f1_d": "Dodawaj zdjęcia i filmy i stylizuj kartę wieloma czcionkami.",
+"f1_d": "Dodawaj zdjęcia i filmy i stylizuj kartę wieloma czcionkami. W PRO także ruchome Live Photos.",
 "f2_t": "Nastrój i tagi",
 "f2_d": "Zapisuj nastrój, tagi i miejsca, wracaj do nich dzięki statystykom i galerii.",
 "f3_t": "Blokada",

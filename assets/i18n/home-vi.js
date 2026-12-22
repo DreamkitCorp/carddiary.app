@@ -5,7 +5,7 @@
 "feat_title": "Dễ viết, lưu giữ lâu dài",
 "feat_lead": "Trang trí bằng ảnh và phông chữ, giữ an toàn với iCloud.",
 "f1_t": "Ảnh và phông chữ",
-"f1_d": "Thêm ảnh, video và tạo tấm thẻ riêng với nhiều phông chữ.",
+"f1_d": "Thêm ảnh, video và tạo tấm thẻ riêng với nhiều phông chữ. PRO còn có cả Ảnh Live chuyển động.",
 "f2_t": "Tâm trạng và thẻ",
 "f2_d": "Lưu tâm trạng, thẻ và địa điểm, rồi xem lại bằng thống kê và thư viện ảnh.",
 "f3_t": "Khóa",

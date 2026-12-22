@@ -5,7 +5,7 @@
 "feat_title": "Leicht zu schreiben, gemacht zum Bleiben",
 "feat_lead": "Mit Fotos und Schriften gestalten, sicher in iCloud aufbewahrt.",
 "f1_t": "Fotos & Schriften",
-"f1_d": "Füge Fotos und Videos hinzu und gestalte deine Karte mit vielen Schriften.",
+"f1_d": "Füge Fotos und Videos hinzu und gestalte deine Karte mit vielen Schriften. Mit PRO auch bewegte Live Photos.",
 "f2_t": "Stimmung & Tags",
 "f2_d": "Halte Stimmung, Tags und Orte fest und blicke mit Statistiken und Fotogalerie zurück.",
 "f3_t": "Sperre",

@@ -5,7 +5,7 @@
 "feat_title": "Mudah ditulis, kekal disimpan",
 "feat_lead": "Hias dengan foto dan fon, simpan dengan selamat dalam iCloud.",
 "f1_t": "Foto & fon",
-"f1_d": "Tambah foto dan video, dan gayakan kad anda dengan pelbagai fon.",
+"f1_d": "Tambah foto dan video, dan gayakan kad anda dengan pelbagai fon. Dengan PRO, Live Photos yang bergerak juga boleh ditambah.",
 "f2_t": "Mood & tag",
 "f2_d": "Simpan mood, tag dan tempat, kemudian imbas kembali dengan statistik dan galeri.",
 "f3_t": "Kunci",

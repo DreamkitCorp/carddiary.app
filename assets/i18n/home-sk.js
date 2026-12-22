@@ -5,7 +5,7 @@
 "feat_title": "Ľahko sa píše, vydrží navždy",
 "feat_lead": "Zdobte fotkami a písmami, uchovajte všetko bezpečne v iCloude.",
 "f1_t": "Fotky a písma",
-"f1_d": "Pridávajte fotky a videá a štýlujte kartu mnohými písmami.",
+"f1_d": "Pridávajte fotky a videá a štýlujte kartu mnohými písmami. S PRO aj pohyblivé Live Photos.",
 "f2_t": "Nálada a štítky",
 "f2_d": "Ukladajte náladu, štítky a miesta a vracajte sa k nim so štatistikami a galériou.",
 "f3_t": "Zámok",
