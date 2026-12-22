@@ -247,6 +247,20 @@ window.FAQ_KO_UI = { _title: "카드 다이어리 - 도움말", title: "도움�
     var q = new URLSearchParams(location.search).get('q');
     if (q) { input.value = q; apply(); }
   }
+  /* 맥·아이패드 단축키 + 사진 끌어다 놓기 (12.1.2) 는 아직 시험 전이라 모든 언어에서 숨긴다 (레인 2026-12-22). 글은 그대로 둠.
+   * 시험이 끝나면 false 로만 바꾸면 다시 보인다.
+   * - 단축키 질문(답에 ⌘N 이 있는 것)은 통째로
+   * - '사진·동영상은 어떻게 넣나요?' 는 끌어다 놓기 줄(12.1.2)과 첫 줄('세 가지 방법이 있어요')만 */
+  var HIDE_MAC_KEYS_DROP = true;
+  function visibleRows(rows) {
+    if (!HIDE_MAC_KEYS_DROP) return rows;
+    return rows.filter(function (row) { return row[1].indexOf('⌘N') < 0; }).map(function (row) {
+      var lines = row[1].split('\n');
+      var kept = lines.filter(function (line) { return !(line.charAt(0) === '·' && line.indexOf('12.1.2') >= 0); });
+      if (kept.length === lines.length) return row;
+      return [row[0], kept.slice(1).join('\n')].concat(row.slice(2));
+    });
+  }
   function setText(sel, v) { var el = document.querySelector(sel); if (el && v != null) el.textContent = v; }
   function render(data, code) {
     root.lang = code;
@@ -263,7 +277,7 @@ window.FAQ_KO_UI = { _title: "카드 다이어리 - 도움말", title: "도움�
     data.faq.forEach(function (group, gi) {
       var h = document.createElement('h2'); h.className = 'sec'; h.id = 'sec-' + (gi + 1); h.textContent = group.t; box.appendChild(h);
       var list = document.createElement('div'); list.className = 'list';
-      group.q.forEach(function (row) {
+      visibleRows(group.q).forEach(function (row) {
         var d = document.createElement('details');
         d.dataset.text = norm(row[0] + ' ' + row[1] + ' ' + group.t);
         var s = document.createElement('summary');
