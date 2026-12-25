@@ -5,7 +5,7 @@
 "feat_title": "Yazması kolay, kalıcı bir günlük",
 "feat_lead": "Fotoğraf ve yazı tipleriyle süsle, iCloud ile güvende tut.",
 "f1_t": "Fotoğraf ve yazı tipleri",
-"f1_d": "Fotoğraf ve video ekle, kartını birçok yazı tipiyle süsle. PRO ile hareketli Live Photos da ekle.",
+"f1_d": "Fotoğraf ve video ekle, kartını birçok yazı tipiyle süsle. PRO ile hareketli Live Photos da ekle. 12.1.3 sürümünden itibaren PRO ile her fotoğrafa açıklama da ekleyebilirsin.",
 "f2_t": "Ruh hâli ve etiketler",
 "f2_d": "Ruh hâlini, etiketleri ve yerleri kaydet; istatistik ve galeriyle geriye bak. 12.1.3 sürümünden itibaren PRO, yazma süresini ve karakter sayısını da gösterir.",
 "f3_t": "Kilit",

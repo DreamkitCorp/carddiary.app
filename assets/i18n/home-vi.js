@@ -5,7 +5,7 @@
 "feat_title": "Dễ viết, lưu giữ lâu dài",
 "feat_lead": "Trang trí bằng ảnh và phông chữ, giữ an toàn với iCloud.",
 "f1_t": "Ảnh và phông chữ",
-"f1_d": "Thêm ảnh, video và tạo tấm thẻ riêng với nhiều phông chữ. PRO còn có cả Ảnh Live chuyển động.",
+"f1_d": "Thêm ảnh, video và tạo tấm thẻ riêng với nhiều phông chữ. PRO còn có cả Ảnh Live chuyển động. Từ phiên bản 12.1.3, PRO còn cho phép thêm mô tả cho từng ảnh.",
 "f2_t": "Tâm trạng và thẻ",
 "f2_d": "Lưu tâm trạng, thẻ và địa điểm, rồi xem lại bằng thống kê và thư viện ảnh. Từ phiên bản 12.1.3, PRO còn hiển thị thời gian viết và số ký tự.",
 "f3_t": "Khóa",

@@ -5,7 +5,7 @@
 "feat_title": "Fácil de escrever, feito para durar",
 "feat_lead": "Decore com fotos e fontes e guarde tudo com segurança no iCloud.",
 "f1_t": "Fotos e fontes",
-"f1_d": "Adicione fotos e vídeos e personalize seu cartão com várias fontes. Com o PRO, também Live Photos em movimento.",
+"f1_d": "Adicione fotos e vídeos e personalize seu cartão com várias fontes. Com o PRO, também Live Photos em movimento. A partir da versão 12.1.3, o PRO também permite adicionar uma legenda a cada foto.",
 "f2_t": "Humor e tags",
 "f2_d": "Registre humor, tags e lugares e relembre com estatísticas e galeria de fotos. A partir da versão 12.1.3, o PRO também mostra o tempo de escrita e o número de caracteres.",
 "f3_t": "Bloqueio",
