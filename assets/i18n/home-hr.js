@@ -7,7 +7,7 @@
 "f1_t": "Fotografije i fontovi",
 "f1_d": "Dodaj fotografije i videozapise i uredi karticu brojnim fontovima. Uz PRO i pokretne Live Photos.",
 "f2_t": "Raspoloženje i oznake",
-"f2_d": "Spremi raspoloženje, oznake i mjesta te se prisjeti uz statistiku i galeriju.",
+"f2_d": "Spremi raspoloženje, oznake i mjesta te se prisjeti uz statistiku i galeriju. Od verzije 12.1.3 PRO prikazuje i vrijeme pisanja i broj znakova.",
 "f3_t": "Zaključavanje",
 "f3_d": "Čuvaj dnevnik privatnim uz Face ID ili šifru.",
 "f4_t": "iCloud sinkronizacija",

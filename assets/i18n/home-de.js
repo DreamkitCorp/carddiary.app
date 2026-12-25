@@ -7,7 +7,7 @@
 "f1_t": "Fotos & Schriften",
 "f1_d": "Füge Fotos und Videos hinzu und gestalte deine Karte mit vielen Schriften. Mit PRO auch bewegte Live Photos.",
 "f2_t": "Stimmung & Tags",
-"f2_d": "Halte Stimmung, Tags und Orte fest und blicke mit Statistiken und Fotogalerie zurück.",
+"f2_d": "Halte Stimmung, Tags und Orte fest und blicke mit Statistiken und Fotogalerie zurück. Ab Version 12.1.3 zeigt PRO auch Schreibzeit und Zeichenzahl.",
 "f3_t": "Sperre",
 "f3_d": "Schütze dein Tagebuch mit Face ID oder Code.",
 "f4_t": "iCloud-Sync",

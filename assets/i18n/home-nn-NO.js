@@ -7,7 +7,7 @@
 "f1_t": "Bilder og skrifttyper",
 "f1_d": "Legg til bilder og videoer, og gi kortet stil med mange skrifttyper. Med PRO også levende Live Photos.",
 "f2_t": "Humør og tagger",
-"f2_d": "Lagre humør, tagger og steder, og se tilbake med statistikk og bildegalleri.",
+"f2_d": "Lagre humør, tagger og steder, og se tilbake med statistikk og bildegalleri. Fra versjon 12.1.3 viser PRO også skrivetid og antall tegn.",
 "f3_t": "Lås",
 "f3_d": "Hold dagboken privat med Face ID eller kode.",
 "f4_t": "iCloud-synk",

@@ -7,7 +7,7 @@
 "f1_t": "Foto’s en lettertypes",
 "f1_d": "Voeg foto’s en video’s toe en geef je kaart stijl met veel lettertypes. Met PRO ook bewegende Live Photos.",
 "f2_t": "Stemming en tags",
-"f2_d": "Bewaar stemming, tags en plekken en kijk terug met statistieken en een fotogalerij.",
+"f2_d": "Bewaar stemming, tags en plekken en kijk terug met statistieken en een fotogalerij. Vanaf versie 12.1.3 toont PRO ook je schrijftijd en het aantal tekens.",
 "f3_t": "Vergrendeling",
 "f3_d": "Houd je dagboek privé met Face ID of een code.",
 "f4_t": "iCloud-synchronisatie",

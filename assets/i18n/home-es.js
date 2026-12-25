@@ -7,7 +7,7 @@
 "f1_t": "Fotos y fuentes",
 "f1_d": "Añade fotos y vídeos y personaliza tu tarjeta con muchas fuentes. Con PRO, también Live Photos en movimiento.",
 "f2_t": "Ánimo y etiquetas",
-"f2_d": "Guarda tu ánimo, etiquetas y lugares, y repásalos con estadísticas y una galería.",
+"f2_d": "Guarda tu ánimo, etiquetas y lugares, y repásalos con estadísticas y una galería. Desde la versión 12.1.3, PRO también muestra el tiempo de escritura y el número de caracteres.",
 "f3_t": "Bloqueo",
 "f3_d": "Mantén tu diario privado con Face ID o un código.",
 "f4_t": "Sincronización con iCloud",
