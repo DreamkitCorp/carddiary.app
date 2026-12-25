@@ -5,7 +5,7 @@
 "feat_title": "Facile à écrire, fait pour durer",
 "feat_lead": "Décorez avec photos et polices, gardez tout en sécurité avec iCloud.",
 "f1_t": "Photos et polices",
-"f1_d": "Ajoutez photos et vidéos, et personnalisez votre carte avec de nombreuses polices. Avec PRO, ajoutez aussi des Live Photos animées.",
+"f1_d": "Ajoutez photos et vidéos, et personnalisez votre carte avec de nombreuses polices. Avec PRO, ajoutez aussi des Live Photos animées. À partir de la version 12.1.3, PRO permet aussi d'ajouter une légende à chaque photo.",
 "f2_t": "Humeurs et tags",
 "f2_d": "Notez humeurs, tags et lieux, puis revivez-les avec des statistiques et une galerie. À partir de la version 12.1.3, PRO affiche aussi le temps d'écriture et le nombre de caractères.",
 "f3_t": "Verrouillage",

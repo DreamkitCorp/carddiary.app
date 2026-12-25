@@ -5,7 +5,7 @@
 "feat_title": "Snadno se píše, vydrží navždy",
 "feat_lead": "Zdobte fotkami a písmy, uchovejte vše bezpečně v iCloudu.",
 "f1_t": "Fotky a písma",
-"f1_d": "Přidávejte fotky a videa a stylujte kartu mnoha písmy. S PRO i pohyblivé Live Photos.",
+"f1_d": "Přidávejte fotky a videa a stylujte kartu mnoha písmy. S PRO i pohyblivé Live Photos. Od verze 12.1.3 můžete s PRO přidat i popisek ke každé fotce.",
 "f2_t": "Nálada a štítky",
 "f2_d": "Ukládejte náladu, štítky a místa a vracejte se k nim se statistikami a galerií. Od verze 12.1.3 PRO ukazuje i dobu psaní a počet znaků.",
 "f3_t": "Zámek",

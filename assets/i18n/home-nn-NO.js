@@ -5,7 +5,7 @@
 "feat_title": "Lett å skrive, laget for å vare",
 "feat_lead": "Pynt med bilder og skrifttyper, og ta vare på alt trygt i iCloud.",
 "f1_t": "Bilder og skrifttyper",
-"f1_d": "Legg til bilder og videoer, og gi kortet stil med mange skrifttyper. Med PRO også levende Live Photos.",
+"f1_d": "Legg til bilder og videoer, og gi kortet stil med mange skrifttyper. Med PRO også levende Live Photos. Fra versjon 12.1.3 kan du med PRO også skrive en bildetekst til hvert bilde.",
 "f2_t": "Humør og tagger",
 "f2_d": "Lagre humør, tagger og steder, og se tilbake med statistikk og bildegalleri. Fra versjon 12.1.3 viser PRO også skrivetid og antall tegn.",
 "f3_t": "Lås",

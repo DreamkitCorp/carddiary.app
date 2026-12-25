@@ -5,7 +5,7 @@
 "feat_title": "Könnyű írni, sokáig megmarad",
 "feat_lead": "Díszítsd fotókkal és betűtípusokkal, őrizd biztonságban az iCloudban.",
 "f1_t": "Fotók és betűtípusok",
-"f1_d": "Adj hozzá fotókat és videókat, és tedd egyedivé a kártyát sok betűtípussal. A PRO-val mozgó Live Photos képeket is.",
+"f1_d": "Adj hozzá fotókat és videókat, és tedd egyedivé a kártyát sok betűtípussal. A PRO-val mozgó Live Photos képeket is. A 12.1.3-as verziótól a PRO-val minden fotóhoz leírást is írhatsz.",
 "f2_t": "Hangulat és címkék",
 "f2_d": "Mentsd a hangulatot, címkéket és helyeket, és nézz vissza statisztikákkal és galériával. A 12.1.3-as verziótól a PRO az írási időt és a karakterszámot is mutatja.",
 "f3_t": "Zár",

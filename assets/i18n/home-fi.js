@@ -5,7 +5,7 @@
 "feat_title": "Helppo kirjoittaa, tehty kestämään",
 "feat_lead": "Koristele kuvilla ja fonteilla ja säilytä kaikki turvassa iCloudissa.",
 "f1_t": "Kuvat ja fontit",
-"f1_d": "Lisää kuvia ja videoita ja tyylittele korttisi monilla fonteilla. PRO-versiolla myös liikkuvat Live Photos -kuvat.",
+"f1_d": "Lisää kuvia ja videoita ja tyylittele korttisi monilla fonteilla. PRO-versiolla myös liikkuvat Live Photos -kuvat. Versiosta 12.1.3 alkaen voit PROlla lisätä myös kuvatekstin jokaiseen kuvaan.",
 "f2_t": "Mieliala ja tunnisteet",
 "f2_d": "Tallenna mieliala, tunnisteet ja paikat ja muistele tilastojen ja galleriaan avulla. Versiosta 12.1.3 alkaen PRO näyttää myös kirjoitusajan ja merkkimäärän.",
 "f3_t": "Lukitus",

@@ -5,7 +5,7 @@
 "feat_title": "Facile da scrivere, fatto per durare",
 "feat_lead": "Decora con foto e font, e tieni tutto al sicuro con iCloud.",
 "f1_t": "Foto e font",
-"f1_d": "Aggiungi foto e video e personalizza la card con tanti font. Con PRO anche le Live Photo in movimento.",
+"f1_d": "Aggiungi foto e video e personalizza la card con tanti font. Con PRO anche le Live Photo in movimento. Dalla versione 12.1.3, con PRO puoi anche aggiungere una didascalia a ogni foto.",
 "f2_t": "Umore e tag",
 "f2_d": "Salva umore, tag e luoghi, poi ripercorrili con statistiche e galleria. Dalla versione 12.1.3, PRO mostra anche il tempo di scrittura e il numero di caratteri.",
 "f3_t": "Blocco",

@@ -5,7 +5,7 @@
 "feat_title": "Fàcil d’escriure, fet per durar",
 "feat_lead": "Decora-ho amb fotos i tipus de lletra, i guarda-ho segur a l’iCloud.",
 "f1_t": "Fotos i tipus de lletra",
-"f1_d": "Afegeix fotos i vídeos i personalitza la targeta amb molts tipus de lletra. Amb PRO, també Live Photos en moviment.",
+"f1_d": "Afegeix fotos i vídeos i personalitza la targeta amb molts tipus de lletra. Amb PRO, també Live Photos en moviment. Des de la versió 12.1.3, amb PRO també pots afegir una descripció a cada foto.",
 "f2_t": "Estat d’ànim i etiquetes",
 "f2_d": "Desa l’estat d’ànim, etiquetes i llocs, i recorda-ho amb estadístiques i galeria. Des de la versió 12.1.3, PRO també mostra el temps d'escriptura i el nombre de caràcters.",
 "f3_t": "Bloqueig",
