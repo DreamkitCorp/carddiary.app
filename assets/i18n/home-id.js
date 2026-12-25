@@ -7,7 +7,7 @@
 "f1_t": "Foto & font",
 "f1_d": "Tambahkan foto dan video, lalu hias kartumu dengan banyak font. Dengan PRO, Live Photos yang bergerak juga bisa.",
 "f2_t": "Suasana hati & tag",
-"f2_d": "Simpan suasana hati, tag, dan tempat, lalu kenang lewat statistik dan galeri foto.",
+"f2_d": "Simpan suasana hati, tag, dan tempat, lalu kenang lewat statistik dan galeri foto. Mulai versi 12.1.3, PRO juga menampilkan waktu menulis dan jumlah karakter.",
 "f3_t": "Kunci",
 "f3_d": "Jaga buku harianmu tetap pribadi dengan Face ID atau kode sandi.",
 "f4_t": "Sinkron iCloud",

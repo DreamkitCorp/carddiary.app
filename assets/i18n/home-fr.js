@@ -7,7 +7,7 @@
 "f1_t": "Photos et polices",
 "f1_d": "Ajoutez photos et vidéos, et personnalisez votre carte avec de nombreuses polices. Avec PRO, ajoutez aussi des Live Photos animées.",
 "f2_t": "Humeurs et tags",
-"f2_d": "Notez humeurs, tags et lieux, puis revivez-les avec des statistiques et une galerie.",
+"f2_d": "Notez humeurs, tags et lieux, puis revivez-les avec des statistiques et une galerie. À partir de la version 12.1.3, PRO affiche aussi le temps d'écriture et le nombre de caractères.",
 "f3_t": "Verrouillage",
 "f3_d": "Gardez votre journal privé avec Face ID ou un code.",
 "f4_t": "Synchro iCloud",

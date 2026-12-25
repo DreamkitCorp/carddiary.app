@@ -7,7 +7,7 @@
 "f1_t": "Fotók és betűtípusok",
 "f1_d": "Adj hozzá fotókat és videókat, és tedd egyedivé a kártyát sok betűtípussal. A PRO-val mozgó Live Photos képeket is.",
 "f2_t": "Hangulat és címkék",
-"f2_d": "Mentsd a hangulatot, címkéket és helyeket, és nézz vissza statisztikákkal és galériával.",
+"f2_d": "Mentsd a hangulatot, címkéket és helyeket, és nézz vissza statisztikákkal és galériával. A 12.1.3-as verziótól a PRO az írási időt és a karakterszámot is mutatja.",
 "f3_t": "Zár",
 "f3_d": "Tartsd privátan a naplód Face ID-val vagy jelkóddal.",
 "f4_t": "iCloud-szinkron",

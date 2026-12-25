@@ -7,7 +7,7 @@
 "f1_t": "Kuvat ja fontit",
 "f1_d": "Lisää kuvia ja videoita ja tyylittele korttisi monilla fonteilla. PRO-versiolla myös liikkuvat Live Photos -kuvat.",
 "f2_t": "Mieliala ja tunnisteet",
-"f2_d": "Tallenna mieliala, tunnisteet ja paikat ja muistele tilastojen ja galleriaan avulla.",
+"f2_d": "Tallenna mieliala, tunnisteet ja paikat ja muistele tilastojen ja galleriaan avulla. Versiosta 12.1.3 alkaen PRO näyttää myös kirjoitusajan ja merkkimäärän.",
 "f3_t": "Lukitus",
 "f3_d": "Pidä päiväkirjasi yksityisenä Face ID:llä tai pääsykoodilla.",
 "f4_t": "iCloud-synkronointi",

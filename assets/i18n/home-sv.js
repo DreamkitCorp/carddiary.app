@@ -7,7 +7,7 @@
 "f1_t": "Bilder och typsnitt",
 "f1_d": "Lägg till bilder och videor och ge kortet stil med många typsnitt. Med PRO även rörliga Live Photos.",
 "f2_t": "Humör och taggar",
-"f2_d": "Spara humör, taggar och platser och se tillbaka med statistik och bildgalleri.",
+"f2_d": "Spara humör, taggar och platser och se tillbaka med statistik och bildgalleri. Från version 12.1.3 visar PRO även skrivtid och antal tecken.",
 "f3_t": "Lås",
 "f3_d": "Håll dagboken privat med Face ID eller lösenkod.",
 "f4_t": "iCloud-synk",

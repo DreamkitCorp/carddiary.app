@@ -7,7 +7,7 @@
 "f1_t": "Fotoğraf ve yazı tipleri",
 "f1_d": "Fotoğraf ve video ekle, kartını birçok yazı tipiyle süsle. PRO ile hareketli Live Photos da ekle.",
 "f2_t": "Ruh hâli ve etiketler",
-"f2_d": "Ruh hâlini, etiketleri ve yerleri kaydet; istatistik ve galeriyle geriye bak.",
+"f2_d": "Ruh hâlini, etiketleri ve yerleri kaydet; istatistik ve galeriyle geriye bak. 12.1.3 sürümünden itibaren PRO, yazma süresini ve karakter sayısını da gösterir.",
 "f3_t": "Kilit",
 "f3_d": "Günlüğünü Face ID veya şifreyle gizli tut.",
 "f4_t": "iCloud eşzamanlama",

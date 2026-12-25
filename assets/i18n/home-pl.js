@@ -7,7 +7,7 @@
 "f1_t": "Zdjęcia i czcionki",
 "f1_d": "Dodawaj zdjęcia i filmy i stylizuj kartę wieloma czcionkami. W PRO także ruchome Live Photos.",
 "f2_t": "Nastrój i tagi",
-"f2_d": "Zapisuj nastrój, tagi i miejsca, wracaj do nich dzięki statystykom i galerii.",
+"f2_d": "Zapisuj nastrój, tagi i miejsca, wracaj do nich dzięki statystykom i galerii. Od wersji 12.1.3 PRO pokazuje też czas pisania i liczbę znaków.",
 "f3_t": "Blokada",
 "f3_d": "Chroń dziennik za pomocą Face ID lub kodu.",
 "f4_t": "Synchronizacja iCloud",

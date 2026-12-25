@@ -7,7 +7,7 @@
 "f1_t": "Billeder og skrifttyper",
 "f1_d": "Tilføj billeder og videoer, og giv kortet stil med mange skrifttyper. Med PRO også levende Live Photos.",
 "f2_t": "Humør og tags",
-"f2_d": "Gem humør, tags og steder, og se tilbage med statistik og billedgalleri.",
+"f2_d": "Gem humør, tags og steder, og se tilbage med statistik og billedgalleri. Fra version 12.1.3 viser PRO også skrivetid og antal tegn.",
 "f3_t": "Lås",
 "f3_d": "Hold din dagbog privat med Face ID eller adgangskode.",
 "f4_t": "iCloud-synk",

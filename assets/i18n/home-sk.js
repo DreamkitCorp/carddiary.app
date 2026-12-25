@@ -7,7 +7,7 @@
 "f1_t": "Fotky a písma",
 "f1_d": "Pridávajte fotky a videá a štýlujte kartu mnohými písmami. S PRO aj pohyblivé Live Photos.",
 "f2_t": "Nálada a štítky",
-"f2_d": "Ukladajte náladu, štítky a miesta a vracajte sa k nim so štatistikami a galériou.",
+"f2_d": "Ukladajte náladu, štítky a miesta a vracajte sa k nim so štatistikami a galériou. Od verzie 12.1.3 PRO ukazuje aj čas písania a počet znakov.",
 "f3_t": "Zámok",
 "f3_d": "Chráňte denník pomocou Face ID alebo kódu.",
 "f4_t": "Synchronizácia iCloud",
