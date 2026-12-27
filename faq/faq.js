@@ -71,6 +71,7 @@ window.FAQ = {
       ["PRO는 무엇이 다른가요?", "일기 하나에 사진·동영상 20개, 동영상 첨부, 라이브 포토, 일기장 여러 개, 다양한 글꼴·텍스트 스타일, 감정 아이콘, 즐겨보는 일기, 비밀번호 잠금, PDF·TXT 내보내기, 태그·장소 무제한, 현재 날씨·현재 장소 넣기 등을 쓸 수 있어요. 12.1.3 버전부터 PRO는 작성 시간과 글자 수도 볼 수 있어요. 12.1.3 버전부터 PRO는 사진마다 설명도 남길 수 있어요.\n가격과 이용권은 앱의 설정 › PRO 기능에서 볼 수 있어요. 이미 평생 이용권을 구매하신 분은 지금처럼 계속 PRO를 쓰실 수 있어요."],
       ["다른 기기나 새 휴대폰에서 PRO를 쓰고 싶어요.", "같은 Apple 계정이라면 한 번 결제로 모든 기기에서 쓸 수 있어요. 새 기기에서 설정 › PRO 기능을 열고 '구매 복원'을 눌러 주세요."],
       ["Apple 계정을 바꿨더니 PRO와 예전 일기가 안 보여요.", "PRO 결제는 결제할 때 쓴 Apple 계정에 묶여 있어요. iCloud는 지금 계정 그대로 두고, 구입용 계정만 예전 계정으로 바꾸면 다시 쓸 수 있어요.\n1. 아이폰 설정 › [내 이름] › 미디어 및 구입 항목에서 로그아웃해요.\n2. '미디어 및 구입 항목'을 다시 눌러 예전 Apple 계정으로 로그인해요.\n3. 카드 다이어리의 설정 › PRO 기능에서 '구매 복원'을 눌러요.\n예전 일기는 예전 계정의 iCloud에 있어요. 예전 계정을 쓰는 기기의 카드 다이어리에서 설정 › 데이터 관리 › 백업 / 복원으로 백업 파일을 만든 뒤, 새 기기에서 그 파일을 복원해 주세요."],
+      ["예전 Apple 계정에서 산 것을 새 계정으로 옮길 수 있나요?", "애플의 '구입 항목 이전'으로 예전 계정에서 산 것을 지금 계정으로 옮길 수 있어요.\n1. 아이폰 설정 › [내 이름] › 미디어 및 구입 항목에서 로그아웃한 뒤 예전 계정으로 로그인해요.\n2. 미디어 및 구입 항목 › 계정 보기 › 구입 항목 이전을 누르고 안내를 따라요.\n3. 끝나면 미디어 및 구입 항목을 지금 계정으로 바꾸고, 카드 다이어리에서 '구매 복원'을 눌러요.\n앱에서 결제한 PRO도 옮겨지는지는 애플 안내에 나와 있지 않아요. 옮긴 뒤에는 예전 계정으로 구매 복원을 할 수 없으니, 바로 위 질문의 방법을 먼저 써 보세요. iCloud의 일기는 옮겨지지 않아요.\n두 계정의 나라가 같아야 하는 등 조건이 있어요. 애플 안내: support.apple.com/ko-kr/117294"],
       ["구독을 해지하고 싶어요.", "구독은 아이폰 설정 › [내 이름] › 구독에서 바꾸거나 해지할 수 있어요. 해지해도 이미 결제한 기간이 끝날 때까지는 PRO를 쓸 수 있어요."],
       ["결제가 잘못됐어요. (이중 결제·환불)", "결제는 애플이 관리해서 저희가 내역을 볼 수 없어요. reportaproblem.apple.com 에서 환불을 요청하거나 애플 고객센터(080-333-4000)에 문의해 주세요."]
     ]}
@@ -122,8 +123,8 @@ window.FAQ_KO_UI = { _title: "카드 다이어리 - 도움말", title: "도움�
   /* 지금 보는 언어를 기억 → 첫 화면·공지·FAQ 어디로 가도 같은 언어 (레인 12-14, 앱 안 화면 ?app=1 은 빼고) */
   try { if (new URLSearchParams(location.search).get('app') !== '1') { localStorage.setItem('notice-lang', lang); localStorage.setItem('site-lang', lang === 'ko' ? 'ko' : 'en'); } } catch (e) {}
 
-  /* 답 안의 주소(reportaproblem.apple.com)는 눌러서 열리게 */
-  var LINK = /((?:reportaproblem\.apple\.com)\/?)/;
+  /* 답 안의 주소(reportaproblem.apple.com · 애플 공식 안내 support.apple.com/<언어>/<번호>)는 눌러서 열리게 */
+  var LINK = /((?:reportaproblem\.apple\.com|support\.apple\.com\/[a-z]{2}-[a-z]{2}\/\d+)\/?)/;
   function addText(el, text) {
     text.split(LINK).forEach(function (part, i) {
       if (i % 2) { var a = document.createElement('a'); a.href = 'https://' + part.replace(/\/$/, ''); a.textContent = part; a.rel = 'noopener'; el.appendChild(a); }
