@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["K344UFP5X4.FuYuan.inkDiary"],
+        "components": [
+          { "/": "/ask", "comment": "1:1 문의 (답변 메일의 [앱에서 문의하기])" },
+          { "/": "/ask/*", "comment": "1:1 문의 (답변 메일의 [앱에서 문의하기])" }
+        ]
+      }
+    ]
+  }
+}
