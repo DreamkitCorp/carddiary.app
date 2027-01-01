@@ -43,6 +43,7 @@
     <p class="note" id="note"></p>
   </main>
 </div>
+<script src="/assets/store-link.js"></script>
 <script>
 (function () {
   var T = {
@@ -65,6 +66,7 @@
   var lang = pick(new URLSearchParams(location.search).get('l')) || pick(navigator.language) || 'en';
   document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
   ['title', 'desc', 'open', 'install', 'note'].forEach(function (id, i) { document.getElementById(id).textContent = T[lang][i]; });
+  document.getElementById('install').href = window.storeLink(lang);
   document.title = T[lang][0] + ' - Card Diary';
 })();
 </script>

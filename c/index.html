@@ -51,6 +51,7 @@
     <main id="main"></main>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/assets/store-link.js"></script>
 <script>
 (function () {
     var ko = /^ko\b/i.test(navigator.language || '');
@@ -74,7 +75,7 @@
     var code = raw.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
     var main = document.getElementById('main');
     if (!/^[A-Z0-9]{6}$/.test(code)) { main.innerHTML = '<p class="bad">' + T.bad + '</p>'; return; }
-    var appStore = 'https://apps.apple.com/app/id1295506659';
+    var appStore = window.storeLink(ko ? 'ko' : 'en');
     var scheme = 'carddiary://coupon?code=' + code;
     main.innerHTML =
         '<section class="hero">' +
